@@ -92,6 +92,7 @@ public class TermuxEnvironment {
         File prootLoader = new File(nativeLibDir, "libproot-loader.so");
 
         StringBuilder sb = new StringBuilder();
+        sb.append("LD_LIBRARY_PATH=\"").append(nativeLibDir).append(":").append(usr).append("/lib:$LD_LIBRARY_PATH\" ");
         if (prootLoader.exists()) {
             sb.append("PROOT_LOADER=\"").append(prootLoader.getAbsolutePath()).append("\" ");
         }
@@ -102,7 +103,7 @@ public class TermuxEnvironment {
           .append(" -b /dev:/dev")
           .append(" -b /proc:/proc")
           .append(" -w ").append(home)
-          .append(" /bin/sh -c '").append(command.replace("'", "'\\''")).append("'");
+          .append(" /system/bin/sh -c '").append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
     }
 

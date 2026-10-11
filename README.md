@@ -2,8 +2,9 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.6_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.6.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.6.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.6.apk)
+[![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.7_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.7.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.7.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.7.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -16,19 +17,19 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Direct APK Download (v1.3.6)**: [Download CodeEditor-v1.3.6.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.6.apk) *(3.38 MB, Clean Signed Build)*
+- ⬇️ **Direct APK Download (v1.3.7)**: [Download CodeEditor-v1.3.7.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.7.apk) *(Clean Signed Build)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.3.6 (Latest Release)
+## 🚀 What's New in Version 1.3.7 (Latest Release)
 
-- 🛡️ **Enhanced Target SDK Compatibility Architecture**:
-  Engineered nativeLibraryDir & JNI library execution path compatibility for Android 10+ (Target SDK 34), preventing SELinux executable permission blocks while maintaining full offline toolchain speed.
-- 🦀 **Offline Rust & Multi-Language Engine Upgrades**:
-  Improved offline Rust code interpreter stability, supporting functions, variables, math, loops, vectors, structs, and `io::stdin` interactive input.
-- 📱 **Indus App Store & Play Store Optimization**:
-  Optimized APK signing, resource compression, and store verification compliance for Indus App Store (`indusappstore.com`).
+- ⚡ **Target SDK 34 & PRoot Native Execution Engine**:
+  Integrated PRoot (`libproot.so`, `libproot-loader.so`, `libtalloc.so.2`) into APK `jniLibs` to bypass Android 10+ (Android 14/15) SELinux W^X restrictions seamlessly, eliminating "CANNOT LINK EXECUTABLE" and permission errors.
+- 📱 **Indus App Store Full Compliance**:
+  Full compatibility with PhonePe Indus App Store publishing policies (Target SDK 34, 64-bit native libraries, and enhanced signing).
+- 🛠️ **Dynamic Linker & Shared Library Resolving**:
+  Automatic `LD_LIBRARY_PATH` configuration ensuring all C/C++, Rust, and toolchain binaries resolve their dependencies instantly.
 
 ---
 
