@@ -46,11 +46,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.documentfile.provider.DocumentFile;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
@@ -108,7 +104,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        setupSystemBarInsets();
 
         drawerLayout = binding.drawerLayout;
         prefs = getSharedPreferences("code_editor_prefs", MODE_PRIVATE);
@@ -128,46 +123,6 @@ public class MainActivity extends AppCompatActivity {
         checkStoragePermissions();
         com.rajkumar.codereditor.util.BinaryCacheManager.cleanupExpiredBinaries(this);
         com.rajkumar.codereditor.util.AppUpdateManager.checkForUpdates(this, false);
-    }
-
-    private void setupSystemBarInsets() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            return;
-        }
-
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-
-        View toolbar = binding.customToolbar;
-        View bottomBar = binding.twoTierBarContainer;
-        int toolbarHeight = toolbar.getLayoutParams().height;
-        int toolbarLeft = toolbar.getPaddingLeft();
-        int toolbarRight = toolbar.getPaddingRight();
-        int toolbarBottom = toolbar.getPaddingBottom();
-        int bottomBarLeft = bottomBar.getPaddingLeft();
-        int bottomBarTop = bottomBar.getPaddingTop();
-        int bottomBarRight = bottomBar.getPaddingRight();
-
-        ViewCompat.setOnApplyWindowInsetsListener(binding.drawerLayout, (view, windowInsets) -> {
-            Insets systemBars = windowInsets.getInsets(
-                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-
-            ViewGroup.LayoutParams toolbarLayoutParams = toolbar.getLayoutParams();
-            toolbarLayoutParams.height = toolbarHeight + systemBars.top;
-            toolbar.setLayoutParams(toolbarLayoutParams);
-            toolbar.setPadding(
-                    toolbarLeft + systemBars.left,
-                    systemBars.top,
-                    toolbarRight + systemBars.right,
-                    toolbarBottom);
-            bottomBar.setPadding(
-                    bottomBarLeft + systemBars.left,
-                    bottomBarTop,
-                    bottomBarRight + systemBars.right,
-                    systemBars.bottom);
-
-            return windowInsets;
-        });
-        ViewCompat.requestApplyInsets(binding.drawerLayout);
     }
 
     private void checkStoragePermissions() {
@@ -1433,11 +1388,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateAppTitle(String language) {
-        binding.tvProjectTitle.setText("Code Editor");
-        binding.tvProjectTitle.setContentDescription(
-                language == null || language.isEmpty()
-                        ? "Code Editor"
-                        : "Code Editor - " + language);
+        if (language == null || language.isEmpty()) {
+            binding.tvProjectTitle.setText("Code Editor - C++");
+        } else {
+            binding.tvProjectTitle.setText("Code Editor - " + language);
+        }
     }
 
     private void loadProject(Project project) {

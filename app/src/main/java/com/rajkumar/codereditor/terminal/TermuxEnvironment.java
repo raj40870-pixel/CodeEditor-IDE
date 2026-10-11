@@ -22,7 +22,6 @@ public class TermuxEnvironment {
     private final File libDir;
     private final File homeDir;
     private final File tmpDir;
-    private final File prootTmpDir;
     private final File projectsDir;
     private final String nativeLibDir;
 
@@ -33,8 +32,7 @@ public class TermuxEnvironment {
         this.binDir = new File(usrDir, "bin");
         this.libDir = new File(usrDir, "lib");
         this.homeDir = new File(filesDir, "home");
-        this.tmpDir = new File(filesDir, "tmp");
-        this.prootTmpDir = new File(filesDir, "proot-tmp");
+        this.tmpDir = new File(usrDir, "tmp");
         this.projectsDir = new File(homeDir, "projects");
         this.nativeLibDir = context.getApplicationInfo().nativeLibraryDir;
 
@@ -46,21 +44,11 @@ public class TermuxEnvironment {
         if (!binDir.exists()) binDir.mkdirs();
         if (!libDir.exists()) libDir.mkdirs();
         if (!homeDir.exists()) homeDir.mkdirs();
-        ensureDirectory(tmpDir);
-        ensureDirectory(prootTmpDir);
+        if (!tmpDir.exists()) tmpDir.mkdirs();
         if (!projectsDir.exists()) projectsDir.mkdirs();
         setupDefaultScripts();
         if (needsExecWorkaround()) {
             setupExecWrappers();
-        }
-    }
-
-    private void ensureDirectory(File directory) {
-        if ((!directory.exists() && !directory.mkdirs())
-                || !directory.isDirectory()
-                || !directory.canWrite()) {
-            throw new IllegalStateException("Unable to create writable directory: "
-                    + directory.getAbsolutePath());
         }
     }
 
@@ -101,40 +89,29 @@ public class TermuxEnvironment {
         String proot = getProotPath();
         String usr = usrDir.getAbsolutePath();
         String home = homeDir.getAbsolutePath();
-        String tmp = tmpDir.getAbsolutePath();
-        String prootTmp = prootTmpDir.getAbsolutePath();
         File prootLoader = new File(nativeLibDir, "libproot-loader.so");
-        String prootLoaderPath = prootLoader.exists() ? prootLoader.getAbsolutePath() : null;
 
-        return buildProotCommand(proot, nativeLibDir, usr, home, tmp, prootTmp,
-                prootLoaderPath, getProotWorkingDirectory(workingDir), command);
-    }
-
-    static String buildProotCommand(String proot, String nativeLibDir, String usr, String home,
-                                   String tmp, String prootTmp, String prootLoaderPath,
-                                   String prootWorkingDir, String command) {
         StringBuilder sb = new StringBuilder();
-        sb.append("PROOT_TMP_DIR=").append(shellQuote(prootTmp)).append(" ");
         sb.append("LD_LIBRARY_PATH=\"").append(nativeLibDir).append(":").append(usr).append("/lib:$LD_LIBRARY_PATH\" ");
-        if (prootLoaderPath != null) {
-            sb.append("PROOT_LOADER=").append(shellQuote(prootLoaderPath)).append(" ");
+        if (prootLoader.exists()) {
+            sb.append("PROOT_LOADER=").append(shellQuote(prootLoader.getAbsolutePath())).append(" ");
         }
         sb.append(shellQuote(proot))
           .append(" -0")
           .append(" -b ").append(shellQuote(usr + ":/usr"))
           .append(" -b ").append(shellQuote(home + ":/home"))
-          .append(" -b ").append(shellQuote(tmp + ":/tmp"))
           .append(" -b ").append(shellQuote("/dev:/dev"))
           .append(" -b ").append(shellQuote("/proc:/proc"));
 
-        if (!isMappedProotPath(prootWorkingDir, "/home")
+        String prootWorkingDir = getProotWorkingDirectory(workingDir);
+        if (workingDir != null && !workingDir.isEmpty()
+                && !isMappedProotPath(prootWorkingDir, "/home")
                 && !isMappedProotPath(prootWorkingDir, "/usr")) {
             sb.append(" -b ").append(shellQuote(prootWorkingDir + ":" + prootWorkingDir));
         }
 
         sb.append(" -w ").append(shellQuote(prootWorkingDir))
-          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; ")
-          .append(command.replace("'", "'\\''")).append("'");
+          .append(" /system/bin/sh -c '").append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
     }
 
@@ -166,11 +143,11 @@ public class TermuxEnvironment {
         return null;
     }
 
-    private static boolean isMappedProotPath(String path, String root) {
+    private boolean isMappedProotPath(String path, String root) {
         return path.equals(root) || path.startsWith(root + "/");
     }
 
-    private static String shellQuote(String value) {
+    private String shellQuote(String value) {
         return "'" + value.replace("'", "'\\''") + "'";
     }
 
@@ -194,7 +171,7 @@ public class TermuxEnvironment {
         try {
             String linker = getLinkerPath();
             String helperScript = "#!/system/bin/sh\n"
-                + "# TermCode exec-wrapper: handles SELinux execution restrictions for targetSdk >= 29\n"
+                + "# TermCode exec-wrapper: bypasses SELinux W^X for targetSdk 34\n"
                 + "BINARY=\"$1\"\n"
                 + "shift\n"
                 + "if [ -x \"$BINARY\" ] 2>/dev/null; then\n"
@@ -211,7 +188,7 @@ public class TermuxEnvironment {
 
     /**
      * After toolchain extraction, call this to make binaries executable.
-     * On Android 10+ with targetSdk >= 29, this also creates wrapper scripts
+     * On Android 10+ with targetSdk 34, this also creates wrapper scripts
      * that use the system linker to bypass SELinux restrictions.
      */
     public void fixBinaryPermissions(File dir) {
@@ -350,7 +327,7 @@ public class TermuxEnvironment {
             env.put("LD_PRELOAD", termuxExec.getAbsolutePath());
         }
 
-        // Shell: On Android 10+ with targetSdk >= 29, prefer bash from nativeLibraryDir if available,
+        // Shell: On Android 10+ with targetSdk 34, prefer bash from nativeLibraryDir if available,
         // then fall back to usr/bin/bash, then /system/bin/sh
         File bashFile = new File(binDir, "bash");
         if (bashFile.exists()) {
@@ -375,14 +352,14 @@ public class TermuxEnvironment {
 
     /**
      * Returns the default shell to use for command execution.
-     * On Android 10+ (targetSdk >= 29), if bash from filesDir can't execute due to SELinux,
+     * On Android 10+ (targetSdk 34), if bash from filesDir can't execute due to SELinux,
      * fall back to /system/bin/sh which is always available.
      */
     public String getDefaultShell() {
         // First try bash from usr/bin (works on Android < 10 or with targetSdk < 29)
         File bashFile = new File(binDir, "bash");
         if (bashFile.exists()) {
-            // Test if bash is actually executable (may fail on Android 10+ with targetSdk >= 29)
+            // Test if bash is actually executable (may fail on Android 10+ with targetSdk 34)
             if (needsExecWorkaround()) {
                 // On Android 10+, try to use bash but have /system/bin/sh as backup
                 // ProcessBuilder will attempt bash first; if SELinux blocks it,
@@ -417,7 +394,7 @@ public class TermuxEnvironment {
 
     /**
      * Returns the native library directory path where APK-bundled .so files reside.
-     * These files have execute permissions even on Android 10+ with targetSdk >= 29.
+     * These files have execute permissions even on Android 10+ with targetSdk 34.
      */
     public String getNativeLibDir() {
         return nativeLibDir;

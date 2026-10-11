@@ -2,9 +2,10 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.0_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.0.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk)
-[![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_16-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
+[![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.9_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.9.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
+[![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
 [![License](https://img.shields.io/badge/License-MIT-orange?style=for-the-badge)](LICENSE)
@@ -16,20 +17,16 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Direct APK Download (v1.4.0, versionCode 20)**: [Download CodeEditor-v1.4.0.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk) *(Signed Build, Target SDK 36, application ID `com.rajkumar.codereditor`)*
+- ⬇️ **Direct APK Download (v1.3.9)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Signed Build, Target SDK 36, application ID `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.4.0 (Latest Release)
+## 🚀 What's New in Version 1.3.9 (Latest Release)
 
 - 📦 **Unique application identity**: Renamed the Android application ID to `com.rajkumar.codereditor` to avoid confusion with the official Termux app.
 - 📱 **Target SDK 36**: Updates the target API level for current Play Store submission requirements.
 - 🛠️ **Terminal and compiler fixes**: Retains the v1.3.8 PRoot, project-directory binding, and C/C++ runner improvements.
-- 📱 **Compact phone toolbar**: Keeps the editor title and actions readable on narrow screens.
-- 🐧 **Custom-package Linux bootstrap fix**: Remaps official Termux bootstrap symlinks to this app's private Linux prefix, repairing command links for the custom package ID.
-- 📲 **Android 15+ system bar layout fix**: Keeps toolbar actions clear of the status bar and the coding accessory bar above navigation controls while retaining the v1.4.0 display version.
-- 🛠️ **PRoot temporary-directory fix**: Uses a writable app-private temporary directory for PRoot glue files, binds it to Linux `/tmp`, and overrides the old Termux `TMPDIR` path.
 
 ---
 
