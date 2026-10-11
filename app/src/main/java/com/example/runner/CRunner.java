@@ -24,6 +24,6 @@ public class CRunner implements LanguageRunner {
     @Override
     public String getRunCommand(String outputPath) {
         String exec = (outputPath.startsWith("/") || outputPath.startsWith("$")) ? "\"" + outputPath + "\"" : "./\"" + outputPath + "\"";
-        return "stdbuf -o0 -e0 " + exec + " 2>/dev/null || " + exec;
+        return "if command -v stdbuf >/dev/null 2>&1; then stdbuf -o0 -e0 " + exec + " 2>/dev/null; else " + exec + "; fi";
     }
 }

@@ -220,9 +220,8 @@ public class MainActivity extends AppCompatActivity {
         }
         if (terminalSession != null) {
             String finalCmd = command;
-            // If PRoot is available and command is not internal setup, execute under PRoot
             if (termuxEnv != null && termuxEnv.isProotAvailable() && command != null && !command.startsWith("pkill")) {
-                finalCmd = termuxEnv.wrapWithProot(command);
+                finalCmd = termuxEnv.wrapWithProot(command, workingDir);
             }
             terminalSession.execute(finalCmd, workingDir, null);
         }

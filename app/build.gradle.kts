@@ -16,8 +16,8 @@ android {
     applicationId = "com.termux"
     minSdk = 24
     targetSdk = 34
-    versionCode = 12
-    versionName = "1.3.7"
+    versionCode = 15
+    versionName = "1.3.8"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -56,6 +56,7 @@ android {
   lint {
     checkReleaseBuilds = false
     abortOnError = false
+    disable.add("ExpiredTargetSdkVersion")
   }
   packaging {
     jniLibs {
@@ -111,6 +112,3 @@ dependencies {
   "ksp"(libs.androidx.room.compiler)
   "ksp"(libs.moshi.kotlin.codegen)
 }
-
-
-

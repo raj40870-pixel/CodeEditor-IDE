@@ -3,8 +3,8 @@
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.7_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.7.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.7.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.7.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.8_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.8.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -17,19 +17,16 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Direct APK Download (v1.3.7)**: [Download CodeEditor-v1.3.7.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.7.apk) *(Clean Signed Build)*
+- ⬇️ **Direct APK Download (v1.3.8)**: [Download CodeEditor-v1.3.8.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk) *(3.42 MB, Target SDK 34, Clean Signed Build)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.3.7 (Latest Release)
+## 🚀 What's New in Version 1.3.8 (Latest Release)
 
-- ⚡ **Target SDK 34 & PRoot Native Execution Engine**:
-  Integrated PRoot (`libproot.so`, `libproot-loader.so`, `libtalloc.so.2`) into APK `jniLibs` to bypass Android 10+ (Android 14/15) SELinux W^X restrictions seamlessly, eliminating "CANNOT LINK EXECUTABLE" and permission errors.
-- 📱 **Indus App Store Full Compliance**:
-  Full compatibility with PhonePe Indus App Store publishing policies (Target SDK 34, 64-bit native libraries, and enhanced signing).
-- 🛠️ **Dynamic Linker & Shared Library Resolving**:
-  Automatic `LD_LIBRARY_PATH` configuration ensuring all C/C++, Rust, and toolchain binaries resolve their dependencies instantly.
+- 🛠️ **Target SDK 34 Linux execution fixes**: Restored valid PRoot ELF metadata and fixed project-directory binding so compiler commands run from the active project.
+- ⚙️ **C/C++ runner reliability**: Avoids retrying a failed compile output and only uses `stdbuf` when it is available.
+- 🔏 **Signed test-to-release build**: Includes the bundled PRoot, loader, shared-memory, and talloc libraries in the production-signed APK.
 
 ---
 

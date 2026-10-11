@@ -82,7 +82,7 @@ public class TermuxEnvironment {
      * Wraps a shell command with PRoot so that binaries in filesDir/usr execute seamlessly
      * on Android 10+ (Target SDK 34) without SELinux W^X permission errors.
      */
-    public String wrapWithProot(String command) {
+    public String wrapWithProot(String command, String workingDir) {
         if (!needsExecWorkaround() || !isProotAvailable()) {
             return command;
         }
@@ -94,17 +94,61 @@ public class TermuxEnvironment {
         StringBuilder sb = new StringBuilder();
         sb.append("LD_LIBRARY_PATH=\"").append(nativeLibDir).append(":").append(usr).append("/lib:$LD_LIBRARY_PATH\" ");
         if (prootLoader.exists()) {
-            sb.append("PROOT_LOADER=\"").append(prootLoader.getAbsolutePath()).append("\" ");
+            sb.append("PROOT_LOADER=").append(shellQuote(prootLoader.getAbsolutePath())).append(" ");
         }
-        sb.append(proot)
+        sb.append(shellQuote(proot))
           .append(" -0")
-          .append(" -b ").append(usr).append(":/usr")
-          .append(" -b ").append(home).append(":/home")
-          .append(" -b /dev:/dev")
-          .append(" -b /proc:/proc")
-          .append(" -w ").append(home)
+          .append(" -b ").append(shellQuote(usr + ":/usr"))
+          .append(" -b ").append(shellQuote(home + ":/home"))
+          .append(" -b ").append(shellQuote("/dev:/dev"))
+          .append(" -b ").append(shellQuote("/proc:/proc"));
+
+        String prootWorkingDir = getProotWorkingDirectory(workingDir);
+        if (workingDir != null && !workingDir.isEmpty()
+                && !isMappedProotPath(prootWorkingDir, "/home")
+                && !isMappedProotPath(prootWorkingDir, "/usr")) {
+            sb.append(" -b ").append(shellQuote(prootWorkingDir + ":" + prootWorkingDir));
+        }
+
+        sb.append(" -w ").append(shellQuote(prootWorkingDir))
           .append(" /system/bin/sh -c '").append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
+    }
+
+    private String getProotWorkingDirectory(String workingDir) {
+        if (workingDir == null || workingDir.isEmpty()) {
+            return "/home";
+        }
+
+        String absoluteWorkingDir = new File(workingDir).getAbsolutePath();
+        String homePath = mapToProotPath(absoluteWorkingDir, homeDir, "/home");
+        if (homePath != null) {
+            return homePath;
+        }
+
+        String usrPath = mapToProotPath(absoluteWorkingDir, usrDir, "/usr");
+        return usrPath != null ? usrPath : absoluteWorkingDir;
+    }
+
+    private String mapToProotPath(String path, File hostDirectory, String prootDirectory) {
+        String hostPath = hostDirectory.getAbsolutePath();
+        if (path.equals(hostPath)) {
+            return prootDirectory;
+        }
+        if (path.startsWith(hostPath + File.separator)) {
+            String relativePath = path.substring(hostPath.length() + 1)
+                    .replace(File.separatorChar, '/');
+            return prootDirectory + "/" + relativePath;
+        }
+        return null;
+    }
+
+    private boolean isMappedProotPath(String path, String root) {
+        return path.equals(root) || path.startsWith(root + "/");
+    }
+
+    private String shellQuote(String value) {
+        return "'" + value.replace("'", "'\\''") + "'";
     }
 
     /**
