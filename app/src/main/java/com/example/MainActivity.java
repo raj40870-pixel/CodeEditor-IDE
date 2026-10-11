@@ -219,7 +219,12 @@ public class MainActivity extends AppCompatActivity {
             termuxEnv.clearAptLocks();
         }
         if (terminalSession != null) {
-            terminalSession.execute(command, workingDir, null);
+            String finalCmd = command;
+            // If PRoot is available and command is not internal setup, execute under PRoot
+            if (termuxEnv != null && termuxEnv.isProotAvailable() && command != null && !command.startsWith("pkill")) {
+                finalCmd = termuxEnv.wrapWithProot(command);
+            }
+            terminalSession.execute(finalCmd, workingDir, null);
         }
     }
 

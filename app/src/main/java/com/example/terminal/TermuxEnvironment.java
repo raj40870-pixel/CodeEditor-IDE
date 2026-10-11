@@ -61,6 +61,52 @@ public class TermuxEnvironment {
     }
 
     /**
+     * Checks if PRoot native engine (libproot.so) is installed and available in nativeLibraryDir.
+     */
+    public boolean isProotAvailable() {
+        if (nativeLibDir == null) return false;
+        File prootFile = new File(nativeLibDir, "libproot.so");
+        return prootFile.exists();
+    }
+
+    /**
+     * Returns the absolute path of libproot.so executable.
+     */
+    public String getProotPath() {
+        if (nativeLibDir == null) return null;
+        File prootFile = new File(nativeLibDir, "libproot.so");
+        return prootFile.exists() ? prootFile.getAbsolutePath() : null;
+    }
+
+    /**
+     * Wraps a shell command with PRoot so that binaries in filesDir/usr execute seamlessly
+     * on Android 10+ (Target SDK 34) without SELinux W^X permission errors.
+     */
+    public String wrapWithProot(String command) {
+        if (!needsExecWorkaround() || !isProotAvailable()) {
+            return command;
+        }
+        String proot = getProotPath();
+        String usr = usrDir.getAbsolutePath();
+        String home = homeDir.getAbsolutePath();
+        File prootLoader = new File(nativeLibDir, "libproot-loader.so");
+
+        StringBuilder sb = new StringBuilder();
+        if (prootLoader.exists()) {
+            sb.append("PROOT_LOADER=\"").append(prootLoader.getAbsolutePath()).append("\" ");
+        }
+        sb.append(proot)
+          .append(" -0")
+          .append(" -b ").append(usr).append(":/usr")
+          .append(" -b ").append(home).append(":/home")
+          .append(" -b /dev:/dev")
+          .append(" -b /proc:/proc")
+          .append(" -w ").append(home)
+          .append(" /bin/sh -c '").append(command.replace("'", "'\\''")).append("'");
+        return sb.toString();
+    }
+
+    /**
      * Returns the path to the dynamic linker for the current architecture.
      * Used to execute ELF binaries from filesDir that would otherwise be blocked by SELinux.
      */
@@ -72,21 +118,10 @@ public class TermuxEnvironment {
         return "/system/bin/linker";
     }
 
-    /**
-     * Creates exec-wrapper scripts for downloaded binaries.
-     * These wrappers use the system dynamic linker to bypass SELinux execution restrictions.
-     * 
-     * The wrapper script approach:
-     * 1. A wrapper script in filesDir/usr/bin/wrappers/ is a regular shell script
-     *    (shell scripts can be run by /system/bin/sh without execve permission on the script itself)
-     * 2. The wrapper calls the real binary through the system linker: /system/bin/linker64 <real_binary> [args]
-     * 3. The linker is a system binary with full execute permissions and can load any ELF
-     */
     private void setupExecWrappers() {
         File wrappersDir = new File(binDir, "wrappers");
         if (!wrappersDir.exists()) wrappersDir.mkdirs();
 
-        // Create the exec-helper script that wraps binary execution
         File execHelper = new File(wrappersDir, "exec-helper.sh");
         try {
             String linker = getLinkerPath();
@@ -97,7 +132,6 @@ public class TermuxEnvironment {
                 + "if [ -x \"$BINARY\" ] 2>/dev/null; then\n"
                 + "  exec \"$BINARY\" \"$@\" 2>/dev/null\n"
                 + "fi\n"
-                + "# Fallback: use system linker to load and exec the binary\n"
                 + "exec " + linker + " \"$BINARY\" \"$@\"\n";
             java.nio.file.Files.write(execHelper.toPath(), helperScript.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             execHelper.setExecutable(true, false);
