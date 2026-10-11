@@ -15,7 +15,7 @@ android {
   defaultConfig {
     applicationId = "com.rajkumar.codereditor"
     minSdk = 24
-    targetSdk = 36
+    targetSdk = 37
     versionCode = 16
     versionName = "1.3.9"
 
