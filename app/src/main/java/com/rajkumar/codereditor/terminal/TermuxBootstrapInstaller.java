@@ -31,11 +31,27 @@ public class TermuxBootstrapInstaller {
 
     public static boolean isInstalled(Context context) {
         checkAndMigrateIfExtractedInRoot(context);
+        repairLegacyBootstrapSymlinks(context);
         File filesDir = context.getFilesDir();
         File usrBin = new File(filesDir, "usr/bin");
         File bash = new File(usrBin, "bash");
         // Real bash binary extracted from Termux bootstrap is ~800KB+
         return bash.exists() && bash.canExecute() && bash.length() > 50000;
+    }
+
+    private static void repairLegacyBootstrapSymlinks(Context context) {
+        File filesDir = context.getFilesDir();
+        File usrDir = new File(filesDir, "usr");
+        File symlinksFile = new File(usrDir, "SYMLINKS.txt");
+        File marker = new File(filesDir, ".termcode-symlinks-v2");
+        if (!symlinksFile.isFile() || marker.exists()) return;
+
+        if (!processSymlinks(usrDir)) return;
+        try (FileWriter writer = new FileWriter(marker)) {
+            writer.write("remapped\n");
+        } catch (IOException e) {
+            Log.e(TAG, "Failed to record bootstrap symlink repair", e);
+        }
     }
 
     public static void checkAndMigrateIfExtractedInRoot(Context context) {
@@ -65,7 +81,9 @@ public class TermuxBootstrapInstaller {
                 srcSymlinks.renameTo(destSymlinks);
             }
 
-            processSymlinks(usrDir);
+            if (!processSymlinks(usrDir)) {
+                Log.e(TAG, "Could not repair legacy bootstrap symlinks during migration");
+            }
             makeExecutables(new File(usrDir, "bin"));
             makeExecutables(new File(usrDir, "libexec"));
             makeExecutables(new File(usrDir, "lib/apt/methods"));
@@ -151,7 +169,9 @@ public class TermuxBootstrapInstaller {
                 unzip(tempZip, usrDir, callback);
 
                 callback.onProgress("Configuring permissions and symlinks...", 90);
-                processSymlinks(usrDir);
+                if (!processSymlinks(usrDir)) {
+                    throw new IOException("Could not configure Linux bootstrap symlinks for this app");
+                }
                 makeExecutables(new File(usrDir, "bin"));
                 makeExecutables(new File(usrDir, "libexec"));
                 makeExecutables(new File(usrDir, "lib/apt/methods"));
@@ -228,7 +248,7 @@ public class TermuxBootstrapInstaller {
         }
     }
 
-    private static void processSymlinks(File targetDir) {
+    private static boolean processSymlinks(File targetDir) {
         File symlinksFile = new File(targetDir, "SYMLINKS.txt");
         if (!symlinksFile.exists()) {
             symlinksFile = new File(targetDir, "usr/SYMLINKS.txt");
@@ -236,8 +256,13 @@ public class TermuxBootstrapInstaller {
         if (!symlinksFile.exists() && targetDir.getParentFile() != null) {
             symlinksFile = new File(targetDir.getParentFile(), "SYMLINKS.txt");
         }
-        if (!symlinksFile.exists()) return;
+        if (!symlinksFile.isFile()) {
+            Log.e(TAG, "Bootstrap symlink list is missing from " + targetDir);
+            return false;
+        }
 
+        boolean success = true;
+        int symlinkCount = 0;
         try (BufferedReader reader = new BufferedReader(new FileReader(symlinksFile))) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -253,31 +278,56 @@ public class TermuxBootstrapInstaller {
                     parts = line.split("<-");
                 }
                 if (parts.length == 2) {
-                    String target = parts[0].trim();
+                    symlinkCount++;
+                    String target = remapBootstrapSymlinkTarget(parts[0].trim(), targetDir);
                     String symlinkRel = parts[1].trim();
                     if (symlinkRel.startsWith("./")) {
                         symlinkRel = symlinkRel.substring(2);
                     }
 
                     File linkFile = new File(targetDir, symlinkRel);
-                    if (linkFile.exists()) {
-                        linkFile.delete();
-                    }
                     File parent = linkFile.getParentFile();
                     if (parent != null && !parent.exists()) {
                         parent.mkdirs();
                     }
 
                     try {
+                        Os.remove(linkFile.getAbsolutePath());
+                    } catch (Exception ignored) {
+                        linkFile.delete();
+                    }
+                    try {
                         Os.symlink(target, linkFile.getAbsolutePath());
                     } catch (Exception e) {
-                        Log.w(TAG, "Symlink failed: " + linkFile + " -> " + target, e);
+                        Log.e(TAG, "Symlink failed: " + linkFile + " -> " + target, e);
+                        success = false;
                     }
                 }
             }
         } catch (Exception e) {
             Log.e(TAG, "Error processing symlinks", e);
+            return false;
         }
+        return success && symlinkCount > 0;
+    }
+
+    static String remapBootstrapSymlinkTarget(String target, File usrDir) {
+        String[] legacyPrefixes = {
+                "/data/data/com.termux/files/usr",
+                "/data/user/0/com.termux/files/usr",
+                "/data/user_de/0/com.termux/files/usr"
+        };
+        for (String legacyPrefix : legacyPrefixes) {
+            if (target.equals(legacyPrefix) || target.startsWith(legacyPrefix + "/")) {
+                String relativePath = target.substring(legacyPrefix.length());
+                if (relativePath.isEmpty()) {
+                    return usrDir.getAbsolutePath();
+                }
+                return new File(usrDir, relativePath.substring(1)
+                        .replace('/', File.separatorChar)).getAbsolutePath();
+            }
+        }
+        return target;
     }
 
     private static void makeExecutables(File dir) {
