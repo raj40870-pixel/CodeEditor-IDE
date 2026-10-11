@@ -17,17 +17,18 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Direct APK Download (v1.3.8, versionCode 22)**: [Download CodeEditor-v1.3.8.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk) *(Target SDK 37, Signed Build, application ID `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.3.8)**: [Download CodeEditor-v1.3.8.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk) *(APK versionCode 15, target SDK 34, package `com.termux`; this legacy package may not update a build with a different application ID)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.3.8 (Latest Release)
+## 🚀 Version 1.3.8 Source and Download
 
 - 🛠️ **Restored v1.3.8 source**: Uses the original v1.3.8 app code, migrated to the unique `com.rajkumar.codereditor` package ID.
 - 📱 **Target SDK 37 and OTA upgrade**: Builds the restored source for SDK 37 with versionCode 22 so it can update existing versionCode 21 installations.
 - ⚙️ **C/C++ runner reliability**: Avoids retrying a failed compile output and only uses `stdbuf` when it is available.
 - 🔏 **Signed test-to-release build**: Includes the bundled PRoot, loader, shared-memory, and talloc libraries in the production-signed APK.
+- ⚠️ **Download package differs from this source configuration**: The linked legacy APK uses package `com.termux`, versionCode 15, and target SDK 34; it is not the custom-identity versionCode 22 build described above.
 
 ---
 
