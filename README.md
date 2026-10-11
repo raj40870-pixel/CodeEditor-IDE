@@ -16,7 +16,7 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Direct APK Download (v1.4.0, versionCode 19)**: [Download CodeEditor-v1.4.0.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk) *(Signed Build, Target SDK 36, application ID `com.rajkumar.codereditor`)*
+- ⬇️ **Direct APK Download (v1.4.0, versionCode 20)**: [Download CodeEditor-v1.4.0.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk) *(Signed Build, Target SDK 36, application ID `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
@@ -28,7 +28,8 @@ Visit our official web portal for setup tutorials, interactive screenshots, and 
 - 🛠️ **Terminal and compiler fixes**: Retains the v1.3.8 PRoot, project-directory binding, and C/C++ runner improvements.
 - 📱 **Compact phone toolbar**: Keeps the editor title and actions readable on narrow screens.
 - 🐧 **Custom-package Linux bootstrap fix**: Remaps official Termux bootstrap symlinks to this app's private Linux prefix, repairing command links for the custom package ID.
-- 📲 **Android 15+ system bar layout fix**: Keeps toolbar actions clear of the status bar and the coding accessory bar above navigation controls while retaining the v1.4.0 display version (versionCode 19).
+- 📲 **Android 15+ system bar layout fix**: Keeps toolbar actions clear of the status bar and the coding accessory bar above navigation controls while retaining the v1.4.0 display version.
+- 🛠️ **PRoot temporary-directory fix**: Uses a writable app-private temporary directory for PRoot glue files, binds it to Linux `/tmp`, and overrides the old Termux `TMPDIR` path.
 
 ---
 
