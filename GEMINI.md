@@ -14,6 +14,7 @@ Whenever any new version, APK build, or release is created in this project, the 
 - [ ] Commit all changes to `main`.
 - [ ] Create annotated git tag `vX.X.X`: `git tag -a vX.X.X -m "Release vX.X.X: <summary>"`.
 - [ ] Push commit and tag to GitHub: `git push origin main` & `git push origin vX.X.X`.
+- [ ] Verify GitHub Repository About / Description section & Releases reflect the latest version `vX.X.X`.
 
 ### 2. Official Website & OTA Update Portal (`Code-eidter-apk-website`)
 - [ ] Copy the newly built release APK to:
@@ -39,3 +40,4 @@ Whenever any new version, APK build, or release is created in this project, the 
 - [ ] Commit `README.md` changes.
 - [ ] Create annotated git tag `vX.X.X` for GitHub Releases: `git tag -a vX.X.X -m "CodeEditor IDE Compiler & Toolchain Suite vX.X.X Compatible"`.
 - [ ] Push commit and tag to GitHub: `git push origin main` & `git push origin vX.X.X` so GitHub Releases is immediately updated.
+- [ ] Ensure GitHub Releases section under `library` officially displays the latest `vX.X.X` version tag.

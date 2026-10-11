@@ -15,7 +15,7 @@ android {
   defaultConfig {
     applicationId = "com.termux"
     minSdk = 24
-    targetSdk = 28
+    targetSdk = 34
     versionCode = 11
     versionName = "1.3.6"
 
@@ -56,7 +56,11 @@ android {
   lint {
     checkReleaseBuilds = false
     abortOnError = false
-    disable.add("ExpiredTargetSdkVersion")
+  }
+  packaging {
+    jniLibs {
+      useLegacyPackaging = true
+    }
   }
 }
 

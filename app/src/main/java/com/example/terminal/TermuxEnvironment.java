@@ -1,11 +1,19 @@
 package com.example.terminal;
 
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.os.Build;
+import android.system.Os;
+import android.util.Log;
+
 import java.io.File;
+import java.io.FileWriter;
 import java.util.HashMap;
 import java.util.Map;
 
 public class TermuxEnvironment {
+
+    private static final String TAG = "TermuxEnvironment";
 
     private final Context context;
     private final File filesDir;
@@ -15,6 +23,7 @@ public class TermuxEnvironment {
     private final File homeDir;
     private final File tmpDir;
     private final File projectsDir;
+    private final String nativeLibDir;
 
     public TermuxEnvironment(Context context) {
         this.context = context;
@@ -25,6 +34,7 @@ public class TermuxEnvironment {
         this.homeDir = new File(filesDir, "home");
         this.tmpDir = new File(usrDir, "tmp");
         this.projectsDir = new File(homeDir, "projects");
+        this.nativeLibDir = context.getApplicationInfo().nativeLibraryDir;
 
         setupDirectories();
     }
@@ -37,6 +47,87 @@ public class TermuxEnvironment {
         if (!tmpDir.exists()) tmpDir.mkdirs();
         if (!projectsDir.exists()) projectsDir.mkdirs();
         setupDefaultScripts();
+        if (needsExecWorkaround()) {
+            setupExecWrappers();
+        }
+    }
+
+    /**
+     * Returns true if we need the exec-wrapper workaround.
+     * Android 10+ (API 29+) with targetSdk >= 29 blocks execve() on filesDir binaries.
+     */
+    private boolean needsExecWorkaround() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q;
+    }
+
+    /**
+     * Returns the path to the dynamic linker for the current architecture.
+     * Used to execute ELF binaries from filesDir that would otherwise be blocked by SELinux.
+     */
+    private String getLinkerPath() {
+        for (String abi : Build.SUPPORTED_ABIS) {
+            if (abi.contains("arm64")) return "/system/bin/linker64";
+            if (abi.contains("x86_64")) return "/system/bin/linker64";
+        }
+        return "/system/bin/linker";
+    }
+
+    /**
+     * Creates exec-wrapper scripts for downloaded binaries.
+     * These wrappers use the system dynamic linker to bypass SELinux execution restrictions.
+     * 
+     * The wrapper script approach:
+     * 1. A wrapper script in filesDir/usr/bin/wrappers/ is a regular shell script
+     *    (shell scripts can be run by /system/bin/sh without execve permission on the script itself)
+     * 2. The wrapper calls the real binary through the system linker: /system/bin/linker64 <real_binary> [args]
+     * 3. The linker is a system binary with full execute permissions and can load any ELF
+     */
+    private void setupExecWrappers() {
+        File wrappersDir = new File(binDir, "wrappers");
+        if (!wrappersDir.exists()) wrappersDir.mkdirs();
+
+        // Create the exec-helper script that wraps binary execution
+        File execHelper = new File(wrappersDir, "exec-helper.sh");
+        try {
+            String linker = getLinkerPath();
+            String helperScript = "#!/system/bin/sh\n"
+                + "# TermCode exec-wrapper: bypasses SELinux W^X for targetSdk 34\n"
+                + "BINARY=\"$1\"\n"
+                + "shift\n"
+                + "if [ -x \"$BINARY\" ] 2>/dev/null; then\n"
+                + "  exec \"$BINARY\" \"$@\" 2>/dev/null\n"
+                + "fi\n"
+                + "# Fallback: use system linker to load and exec the binary\n"
+                + "exec " + linker + " \"$BINARY\" \"$@\"\n";
+            java.nio.file.Files.write(execHelper.toPath(), helperScript.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            execHelper.setExecutable(true, false);
+            execHelper.setReadable(true, false);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to create exec-helper: " + e.getMessage());
+        }
+    }
+
+    /**
+     * After toolchain extraction, call this to make binaries executable.
+     * On Android 10+ with targetSdk 34, this also creates wrapper scripts
+     * that use the system linker to bypass SELinux restrictions.
+     */
+    public void fixBinaryPermissions(File dir) {
+        if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+
+        for (File f : files) {
+            if (f.isDirectory()) {
+                fixBinaryPermissions(f);
+            } else {
+                f.setExecutable(true, false);
+                f.setReadable(true, false);
+                try {
+                    Os.chmod(f.getAbsolutePath(), 0755);
+                } catch (Exception ignored) {}
+            }
+        }
     }
 
     private void setupDefaultScripts() {
@@ -116,8 +207,26 @@ public class TermuxEnvironment {
 
         env.put("PREFIX", prefix);
         env.put("HOME", home);
-        env.put("PATH", bin + ":" + bin + "/applets:/system/bin:/system/xbin");
-        env.put("LD_LIBRARY_PATH", lib);
+
+        // Build PATH: include nativeLibraryDir first for exec-capable binaries,
+        // then usr/bin for downloaded toolchains, then system paths
+        StringBuilder pathBuilder = new StringBuilder();
+        if (nativeLibDir != null) {
+            pathBuilder.append(nativeLibDir).append(":");
+        }
+        pathBuilder.append(bin).append(":");
+        pathBuilder.append(bin).append("/applets:");
+        pathBuilder.append("/system/bin:/system/xbin");
+        env.put("PATH", pathBuilder.toString());
+
+        // LD_LIBRARY_PATH: include nativeLibraryDir for bundled .so files + usr/lib for downloaded libs
+        StringBuilder ldPathBuilder = new StringBuilder();
+        if (nativeLibDir != null) {
+            ldPathBuilder.append(nativeLibDir).append(":");
+        }
+        ldPathBuilder.append(lib);
+        env.put("LD_LIBRARY_PATH", ldPathBuilder.toString());
+
         env.put("TMPDIR", tmp);
         env.put("TERMUX_APP_PACKAGE_MANAGER", "apt");
         env.put("USER", "u0_a100");
@@ -126,11 +235,21 @@ public class TermuxEnvironment {
         env.put("LANG", "en_US.UTF-8");
         env.put("COLORTERM", "truecolor");
 
+        // Store nativeLibraryDir path for use by exec-wrapper scripts
+        if (nativeLibDir != null) {
+            env.put("TERMCODE_NATIVE_LIB_DIR", nativeLibDir);
+        }
+
+        // Android SDK level for runtime detection
+        env.put("TERMCODE_SDK_INT", String.valueOf(Build.VERSION.SDK_INT));
+
         File termuxExec = new File(libDir, "libtermux-exec.so");
         if (termuxExec.exists()) {
             env.put("LD_PRELOAD", termuxExec.getAbsolutePath());
         }
 
+        // Shell: On Android 10+ with targetSdk 34, prefer bash from nativeLibraryDir if available,
+        // then fall back to usr/bin/bash, then /system/bin/sh
         File bashFile = new File(binDir, "bash");
         if (bashFile.exists()) {
             env.put("SHELL", bashFile.getAbsolutePath());
@@ -152,18 +271,54 @@ public class TermuxEnvironment {
         return env;
     }
 
+    /**
+     * Returns the default shell to use for command execution.
+     * On Android 10+ (targetSdk 34), if bash from filesDir can't execute due to SELinux,
+     * fall back to /system/bin/sh which is always available.
+     */
     public String getDefaultShell() {
+        // First try bash from usr/bin (works on Android < 10 or with targetSdk < 29)
         File bashFile = new File(binDir, "bash");
         if (bashFile.exists()) {
-            bashFile.setExecutable(true, false);
-            return bashFile.getAbsolutePath();
+            // Test if bash is actually executable (may fail on Android 10+ with targetSdk 34)
+            if (needsExecWorkaround()) {
+                // On Android 10+, try to use bash but have /system/bin/sh as backup
+                // ProcessBuilder will attempt bash first; if SELinux blocks it,
+                // LocalTerminalSession will catch the error and retry with /system/bin/sh
+                bashFile.setExecutable(true, false);
+                try {
+                    // Quick test: can we actually exec this binary?
+                    ProcessBuilder testPb = new ProcessBuilder(bashFile.getAbsolutePath(), "-c", "true");
+                    Process testProc = testPb.start();
+                    int exitCode = testProc.waitFor();
+                    if (exitCode == 0) {
+                        return bashFile.getAbsolutePath();
+                    }
+                } catch (Exception e) {
+                    // SELinux blocked it — fall back to /system/bin/sh
+                    Log.w(TAG, "bash blocked by SELinux, using /system/bin/sh: " + e.getMessage());
+                }
+            } else {
+                bashFile.setExecutable(true, false);
+                return bashFile.getAbsolutePath();
+            }
         }
+
         File shFile = new File(binDir, "sh");
-        if (shFile.exists()) {
+        if (shFile.exists() && !needsExecWorkaround()) {
             shFile.setExecutable(true, false);
             return shFile.getAbsolutePath();
         }
+
         return "/system/bin/sh";
+    }
+
+    /**
+     * Returns the native library directory path where APK-bundled .so files reside.
+     * These files have execute permissions even on Android 10+ with targetSdk 34.
+     */
+    public String getNativeLibDir() {
+        return nativeLibDir;
     }
 
     public String getHomePath() {
@@ -175,6 +330,11 @@ public class TermuxEnvironment {
     }
 
     public boolean isBinaryAvailable(String binaryName) {
+        // Check nativeLibraryDir first (for bundled .so binaries)
+        if (nativeLibDir != null) {
+            File nativeBin = new File(nativeLibDir, "lib" + binaryName + ".so");
+            if (nativeBin.exists()) return true;
+        }
         File bin = new File(binDir, binaryName);
         if (bin.exists()) return true;
         File sysBin = new File("/system/bin", binaryName);

@@ -93,17 +93,42 @@ public class LocalTerminalSession implements TerminalSession {
                     workDir.mkdirs();
                 }
 
-                ProcessBuilder pb = new ProcessBuilder(shellPath, "-c", command);
-                if (workDir.exists()) {
-                    pb.directory(workDir);
+                // Try to start process with configured shell first
+                Process process = null;
+                boolean usedFallbackShell = false;
+                try {
+                    ProcessBuilder pb = new ProcessBuilder(shellPath, "-c", command);
+                    if (workDir != null && workDir.exists()) {
+                        pb.directory(workDir);
+                    }
+                    if (environment != null && !environment.isEmpty()) {
+                        pb.environment().putAll(environment);
+                    }
+                    pb.redirectErrorStream(true);
+                    process = pb.start();
+                } catch (IOException e) {
+                    // Shell execution failed — likely SELinux blocking bash from filesDir
+                    // Fall back to /system/bin/sh which is always executable
+                    if (!shellPath.equals("/system/bin/sh")) {
+                        Log.w(TAG, "Shell '" + shellPath + "' blocked (SELinux?), falling back to /system/bin/sh: " + e.getMessage());
+                        shellPath = "/system/bin/sh";
+                        usedFallbackShell = true;
+                        ProcessBuilder pb = new ProcessBuilder(shellPath, "-c", command);
+                        if (workDir != null && workDir.exists()) {
+                            pb.directory(workDir);
+                        }
+                        if (environment != null && !environment.isEmpty()) {
+                            pb.environment().putAll(environment);
+                        }
+                        pb.redirectErrorStream(true);
+                        process = pb.start();
+                    } else {
+                        throw e;
+                    }
                 }
-                if (environment != null && !environment.isEmpty()) {
-                    pb.environment().putAll(environment);
-                }
-                pb.redirectErrorStream(true);
 
                 long startMs = System.currentTimeMillis();
-                activeProcess = pb.start();
+                activeProcess = process;
 
                 // Live read stdout + stderr with immediate flushing
                 try (InputStream in = activeProcess.getInputStream();
@@ -135,7 +160,13 @@ public class LocalTerminalSession implements TerminalSession {
                 Log.e(TAG, "Command execution error", e);
                 initError = e.getMessage();
                 if (outputListener != null) {
-                    outputListener.onOutput("\n\u001B[31m[Execution Error: " + (e.getMessage() != null ? e.getMessage() : "Unknown error") + "]\u001B[0m\n");
+                    String errMsg = e.getMessage() != null ? e.getMessage() : "Unknown error";
+                    // Provide helpful error message for SELinux-related failures
+                    if (errMsg.contains("Permission denied") || errMsg.contains("EACCES")) {
+                        outputListener.onOutput("\n\u001B[31m[SELinux Error: Binary execution blocked. The Linux environment may need reinstallation.]\u001B[0m\n");
+                    } else {
+                        outputListener.onOutput("\n\u001B[31m[Execution Error: " + errMsg + "]\u001B[0m\n");
+                    }
                 }
             } finally {
                 isBusy = false;
