@@ -9,15 +9,15 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.rajkumar.codereditor"
   compileSdk = 36
 
   defaultConfig {
-    applicationId = "com.termux"
+    applicationId = "com.rajkumar.codereditor"
     minSdk = 24
-    targetSdk = 34
-    versionCode = 15
-    versionName = "1.3.8"
+    targetSdk = 36
+    versionCode = 16
+    versionName = "1.3.9"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

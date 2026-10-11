@@ -30,4 +30,4 @@
 -keep class com.squareup.moshi.** { *; }
 
 # Keep AppUpdateManager model fields for update JSON serialization
--keepclassmembers class com.example.util.AppUpdateManager { *; }
+-keepclassmembers class com.rajkumar.codereditor.util.AppUpdateManager { *; }
