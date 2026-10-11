@@ -180,6 +180,7 @@
             android:id="@+id/two_tier_bar_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@color/tier2_symbols_bg"
             android:orientation="vertical">
 
             <!-- Tier 1: Keywords Bar (Blue Text) -->
