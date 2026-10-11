@@ -10,13 +10,13 @@ plugins {
 
 android {
   namespace = "com.rajkumar.codereditor"
-  compileSdk = 36
+  compileSdk = 37
 
   defaultConfig {
     applicationId = "com.rajkumar.codereditor"
     minSdk = 24
     targetSdk = 37
-    versionCode = 16
+    versionCode = 21
     versionName = "1.3.9"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -17,7 +17,7 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Direct APK Download (v1.3.9)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Signed Build, Target SDK 36, application ID `com.rajkumar.codereditor`)*
+- ⬇️ **Direct APK Download (v1.3.9, versionCode 21)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Signed Build, Target SDK 37, application ID `com.rajkumar.codereditor`, 3.42 MiB)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
@@ -25,7 +25,7 @@ Visit our official web portal for setup tutorials, interactive screenshots, and 
 ## 🚀 What's New in Version 1.3.9 (Latest Release)
 
 - 📦 **Unique application identity**: Renamed the Android application ID to `com.rajkumar.codereditor` to avoid confusion with the official Termux app.
-- 📱 **Target SDK 36**: Updates the target API level for current Play Store submission requirements.
+- 📱 **Target SDK 37**: Restores the requested v1.3.9 source and targets API 37; versionCode 21 supports OTA upgrades over the earlier code 20 install.
 - 🛠️ **Terminal and compiler fixes**: Retains the v1.3.8 PRoot, project-directory binding, and C/C++ runner improvements.
 
 ---
