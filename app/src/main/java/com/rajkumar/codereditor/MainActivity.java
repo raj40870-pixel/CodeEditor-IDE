@@ -122,7 +122,6 @@ public class MainActivity extends AppCompatActivity {
         com.rajkumar.codereditor.util.AppSecurity.checkTamperAndEnforce(this);
         checkStoragePermissions();
         com.rajkumar.codereditor.util.BinaryCacheManager.cleanupExpiredBinaries(this);
-        com.rajkumar.codereditor.util.AppUpdateManager.checkForUpdates(this, false);
     }
 
     private void checkStoragePermissions() {
@@ -758,7 +757,7 @@ public class MainActivity extends AppCompatActivity {
         popup.getMenu().add(0, 7, 6, "🔄 Restart");
         popup.getMenu().add(0, 8, 7, "🌐 Official Website");
         popup.getMenu().add(0, 10, 8, "🐙 Official GitHub Repository");
-        popup.getMenu().add(0, 9, 9, "🔄 Check for Updates");
+        popup.getMenu().add(0, 9, 9, "📦 Verify Latest APK (GitHub Releases)");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
@@ -791,7 +790,7 @@ public class MainActivity extends AppCompatActivity {
                     com.rajkumar.codereditor.util.AppUpdateManager.openGitHubRepo(this);
                     break;
                 case 9:
-                    com.rajkumar.codereditor.util.AppUpdateManager.checkForUpdates(this, true);
+                    com.rajkumar.codereditor.util.AppUpdateManager.openGitHubReleases(this);
                     break;
             }
             return true;

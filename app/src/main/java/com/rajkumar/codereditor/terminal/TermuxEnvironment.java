@@ -80,7 +80,7 @@ public class TermuxEnvironment {
 
     /**
      * Wraps a shell command with PRoot so that binaries in filesDir/usr execute seamlessly
-     * on Android 10+ (Target SDK 36) without SELinux W^X permission errors.
+     * on Android 10+ (Target SDK 34) without SELinux W^X permission errors.
      */
     public String wrapWithProot(String command, String workingDir) {
         if (!needsExecWorkaround() || !isProotAvailable()) {

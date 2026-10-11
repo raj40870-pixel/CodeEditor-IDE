@@ -3,8 +3,8 @@
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.9_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.9.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.8_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.8.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -17,16 +17,17 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Direct APK Download (v1.3.9, versionCode 21)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Signed Build, Target SDK 37, application ID `com.rajkumar.codereditor`, 3.42 MiB)*
+- ⬇️ **Direct APK Download (v1.3.8, versionCode 22)**: [Download CodeEditor-v1.3.8.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk) *(Target SDK 37, Signed Build, application ID `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.3.9 (Latest Release)
+## 🚀 What's New in Version 1.3.8 (Latest Release)
 
-- 📦 **Unique application identity**: Renamed the Android application ID to `com.rajkumar.codereditor` to avoid confusion with the official Termux app.
-- 📱 **Target SDK 37**: Restores the requested v1.3.9 source and targets API 37; versionCode 21 supports OTA upgrades over the earlier code 20 install.
-- 🛠️ **Terminal and compiler fixes**: Retains the v1.3.8 PRoot, project-directory binding, and C/C++ runner improvements.
+- 🛠️ **Restored v1.3.8 source**: Uses the original v1.3.8 app code, migrated to the unique `com.rajkumar.codereditor` package ID.
+- 📱 **Target SDK 37 and OTA upgrade**: Builds the restored source for SDK 37 with versionCode 22 so it can update existing versionCode 21 installations.
+- ⚙️ **C/C++ runner reliability**: Avoids retrying a failed compile output and only uses `stdbuf` when it is available.
+- 🔏 **Signed test-to-release build**: Includes the bundled PRoot, loader, shared-memory, and talloc libraries in the production-signed APK.
 
 ---
 
