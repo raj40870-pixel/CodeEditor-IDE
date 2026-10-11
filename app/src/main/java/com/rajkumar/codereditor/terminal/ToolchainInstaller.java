@@ -298,10 +298,10 @@ public class ToolchainInstaller {
                 makeExecutables(new File(usrDir, "lib/go"));
                 makeExecutables(new File(usrDir, "lib/rustlib"));
 
-                // On Android 10+ (targetSdk 34), ensure binaries have proper exec flags
+                // On Android 10+ (targetSdk >= 29), ensure binaries have proper exec flags
                 // and LD_LIBRARY_PATH will find shared libraries
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                    Log.d(TAG, "Android 10+ detected: applying additional exec permissions for targetSdk 34 compatibility");
+                    Log.d(TAG, "Android 10+ detected: applying additional executable permissions");
                     File binDirCheck = new File(usrDir, "bin");
                     if (binDirCheck.exists()) {
                         File[] binFiles = binDirCheck.listFiles();

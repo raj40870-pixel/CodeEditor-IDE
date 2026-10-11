@@ -171,7 +171,7 @@ public class TermuxEnvironment {
         try {
             String linker = getLinkerPath();
             String helperScript = "#!/system/bin/sh\n"
-                + "# TermCode exec-wrapper: bypasses SELinux W^X for targetSdk 34\n"
+                + "# TermCode exec-wrapper: handles SELinux execution restrictions for targetSdk >= 29\n"
                 + "BINARY=\"$1\"\n"
                 + "shift\n"
                 + "if [ -x \"$BINARY\" ] 2>/dev/null; then\n"
@@ -188,7 +188,7 @@ public class TermuxEnvironment {
 
     /**
      * After toolchain extraction, call this to make binaries executable.
-     * On Android 10+ with targetSdk 34, this also creates wrapper scripts
+     * On Android 10+ with targetSdk >= 29, this also creates wrapper scripts
      * that use the system linker to bypass SELinux restrictions.
      */
     public void fixBinaryPermissions(File dir) {
@@ -327,7 +327,7 @@ public class TermuxEnvironment {
             env.put("LD_PRELOAD", termuxExec.getAbsolutePath());
         }
 
-        // Shell: On Android 10+ with targetSdk 34, prefer bash from nativeLibraryDir if available,
+        // Shell: On Android 10+ with targetSdk >= 29, prefer bash from nativeLibraryDir if available,
         // then fall back to usr/bin/bash, then /system/bin/sh
         File bashFile = new File(binDir, "bash");
         if (bashFile.exists()) {
@@ -352,14 +352,14 @@ public class TermuxEnvironment {
 
     /**
      * Returns the default shell to use for command execution.
-     * On Android 10+ (targetSdk 34), if bash from filesDir can't execute due to SELinux,
+     * On Android 10+ (targetSdk >= 29), if bash from filesDir can't execute due to SELinux,
      * fall back to /system/bin/sh which is always available.
      */
     public String getDefaultShell() {
         // First try bash from usr/bin (works on Android < 10 or with targetSdk < 29)
         File bashFile = new File(binDir, "bash");
         if (bashFile.exists()) {
-            // Test if bash is actually executable (may fail on Android 10+ with targetSdk 34)
+            // Test if bash is actually executable (may fail on Android 10+ with targetSdk >= 29)
             if (needsExecWorkaround()) {
                 // On Android 10+, try to use bash but have /system/bin/sh as backup
                 // ProcessBuilder will attempt bash first; if SELinux blocks it,
@@ -394,7 +394,7 @@ public class TermuxEnvironment {
 
     /**
      * Returns the native library directory path where APK-bundled .so files reside.
-     * These files have execute permissions even on Android 10+ with targetSdk 34.
+     * These files have execute permissions even on Android 10+ with targetSdk >= 29.
      */
     public String getNativeLibDir() {
         return nativeLibDir;

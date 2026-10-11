@@ -1388,11 +1388,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateAppTitle(String language) {
-        if (language == null || language.isEmpty()) {
-            binding.tvProjectTitle.setText("Code Editor - C++");
-        } else {
-            binding.tvProjectTitle.setText("Code Editor - " + language);
-        }
+        binding.tvProjectTitle.setText("Code Editor");
+        binding.tvProjectTitle.setContentDescription(
+                language == null || language.isEmpty()
+                        ? "Code Editor"
+                        : "Code Editor - " + language);
     }
 
     private void loadProject(Project project) {
