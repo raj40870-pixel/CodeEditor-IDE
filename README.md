@@ -2,9 +2,8 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.10_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.10.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.10.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.10.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.9_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.9.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -17,18 +16,18 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.3.10, versionCode 25)**: [Download CodeEditor-v1.3.10.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.10.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.3.9, versionCode 26)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.3.10 (versionCode 25)
+## 🚀 What's New in Version 1.3.9 (versionCode 26)
 
-- 🛠️ **v1.3.8 source base**: Continues from the restored editor source and keeps the `com.rajkumar.codereditor` application identity.
-- 📱 **Target SDK 37**: Version 1.3.10 uses versionCode 25 to upgrade the previous custom-identity app.
-- 🔎 **Manual latest-version check**: Checks the official website's version manifest and reports the installed and published versions; it never downloads or installs an update.
-- 🧹 **Simplified menu**: Removes the GitHub shortcut; keeps the Official Website shortcut and manual latest-version check.
-- 📦 **Verified compiler downloads**: SHA-256 checks pinned GitHub toolchain archives and reports failed or incomplete installs instead of showing a false success.
+- 🛠️ **Stable v1.3.8 source base restored**: Cleaned up experimental changes and restored the reliable v1.3.8 codebase under application identity `com.rajkumar.codereditor`.
+- 📱 **Android Target SDK 37**: Fully compiled and targeted for modern Android with `targetSdk = 37` and `compileSdk = 37`.
+- 🔎 **Official Website Update Flow**: Manual update check queries the official website. When a newer version is available, it gives a direct "Update" button linking straight to the web portal. No automatic background APK download or installation.
+- 🧹 **Clean UI & Navigation**: Removed raw GitHub repository links from application menus and dialogs; now directs cleanly to the official website portal.
+- 📦 **Verified Toolchains CDN**: SHA-256 verified package downloads with explicit error reporting to guarantee toolchain integrity.
 
 ---
 

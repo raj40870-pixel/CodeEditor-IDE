@@ -105,29 +105,26 @@ public class AppUpdateManager {
         }
 
         int installedVersionCode = BuildConfig.VERSION_CODE;
-        String message = "Latest version on the official website: "
-                + latestVersion.versionName
-                + " ("
-                + latestVersion.versionCode
-                + ")\nInstalled version: "
-                + BuildConfig.VERSION_NAME
-                + " ("
-                + installedVersionCode
-                + ")\n\n";
-
         if (latestVersion.versionCode > installedVersionCode) {
-            message += "A newer version is available. This check will not download or install it.";
-        } else if (latestVersion.versionCode == installedVersionCode) {
-            message += "You are using the latest version.";
-        } else {
-            message += "This installed app is newer than the version listed on the website.";
-        }
+            String message = "A new version of Code Editor is available on the official website!\n\n"
+                    + "• Latest: v" + latestVersion.versionName + " (Build " + latestVersion.versionCode + ")\n"
+                    + "• Installed: v" + BuildConfig.VERSION_NAME + " (Build " + installedVersionCode + ")\n\n"
+                    + "Tap 'Update' to visit the official website and download the APK.";
 
-        new AlertDialog.Builder(activity)
-                .setTitle("Latest Version Check")
-                .setMessage(message)
-                .setPositiveButton("OK", null)
-                .show();
+            new AlertDialog.Builder(activity)
+                    .setTitle("Update Available")
+                    .setMessage(message)
+                    .setPositiveButton("Update", (dialog, which) -> openWebsite(activity))
+                    .setNegativeButton("Later", null)
+                    .show();
+        } else {
+            String message = "You are using the latest version of Code Editor (v" + BuildConfig.VERSION_NAME + ").";
+            new AlertDialog.Builder(activity)
+                    .setTitle("Latest Version Check")
+                    .setMessage(message)
+                    .setPositiveButton("OK", null)
+                    .show();
+        }
     }
 
     private static void openUrl(Activity activity, String url) {
