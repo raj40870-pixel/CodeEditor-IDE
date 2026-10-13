@@ -17,17 +17,17 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.3.9, versionCode 23)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.3.9, versionCode 24)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.3.9
+## 🚀 What's New in Version 1.3.9 (versionCode 24)
 
 - 🛠️ **v1.3.8 source base**: Continues from the restored editor source and keeps the `com.rajkumar.codereditor` application identity.
-- 📱 **Target SDK 37**: Version 1.3.9 uses versionCode 23 to upgrade the previous custom-identity v1.3.8/code 22 build.
+- 📱 **Target SDK 37**: Version 1.3.9 uses versionCode 24 to upgrade the previous custom-identity app.
 - 🔎 **Manual latest-version check**: Checks the official website's version manifest and reports the installed and published versions; it never downloads or installs an update.
-- 🧹 **Simplified menu**: Removes the standalone Official Website shortcut; the website remains the read-only version-check source.
+- 🧹 **Simplified menu**: Removes the GitHub shortcut; keeps the Official Website shortcut and manual latest-version check.
 - 📦 **Verified compiler downloads**: SHA-256 checks pinned GitHub toolchain archives and reports failed or incomplete installs instead of showing a false success.
 
 ---

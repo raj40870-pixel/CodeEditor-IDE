@@ -26,16 +26,14 @@ public class AppUpdateManager {
 
     public static final String WEBSITE_URL = "https://code-eidter-apk-website.vercel.app/";
     public static final String VERSION_API_URL = WEBSITE_URL + "version.json";
-    public static final String GITHUB_REPO_URL = "https://github.com/raj40870-pixel/code-eidter-app";
-
     private static final int CONNECTION_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 15_000;
     private static final int MAX_RESPONSE_CHARS = 64 * 1024;
     private static final ExecutorService VERSION_CHECK_EXECUTOR =
             Executors.newSingleThreadExecutor();
 
-    public static void openGitHubRepo(Activity activity) {
-        openUrl(activity, GITHUB_REPO_URL);
+    public static void openWebsite(Activity activity) {
+        openUrl(activity, WEBSITE_URL);
     }
 
     public static void checkLatestVersion(Activity activity) {
