@@ -26,7 +26,7 @@ public class TermuxEnvironmentTest {
         assertTrue(command.contains(
                 "-b '/data/user/0/com.rajkumar.codereditor/files/tmp:/tmp'"));
         assertTrue(command.contains(
-                "/system/bin/sh -c 'export TMPDIR=/tmp; clang++ --version'"));
+                "/system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/usr/lib:$LD_LIBRARY_PATH; clang++ --version'"));
         assertFalse(command.contains("/data/data/com.termux/files/usr/tmp"));
     }
 

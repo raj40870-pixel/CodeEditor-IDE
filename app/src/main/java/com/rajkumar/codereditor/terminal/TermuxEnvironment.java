@@ -49,6 +49,12 @@ public class TermuxEnvironment {
         ensureDirectory(tmpDir);
         ensureDirectory(prootTmpDir);
         if (!projectsDir.exists()) projectsDir.mkdirs();
+        File binCacheDir = new File(homeDir, ".bin_cache");
+        if (!binCacheDir.exists()) binCacheDir.mkdirs();
+        binCacheDir.setExecutable(true, false);
+        binCacheDir.setWritable(true, false);
+        binCacheDir.setReadable(true, false);
+        fixBinaryPermissions(binDir);
         setupDefaultScripts();
         if (needsExecWorkaround()) {
             setupExecWrappers();
@@ -122,8 +128,11 @@ public class TermuxEnvironment {
         sb.append(shellQuote(proot))
           .append(" -0")
           .append(" -b ").append(shellQuote(usr + ":/usr"))
+          .append(" -b ").append(shellQuote(usr + "/bin:/bin"))
           .append(" -b ").append(shellQuote(home + ":/home"))
           .append(" -b ").append(shellQuote(tmp + ":/tmp"))
+          .append(" -b ").append(shellQuote(usr + ":/data/data/com.termux/files/usr"))
+          .append(" -b ").append(shellQuote(home + ":/data/data/com.termux/files/home"))
           .append(" -b ").append(shellQuote("/dev:/dev"))
           .append(" -b ").append(shellQuote("/proc:/proc"));
 
@@ -133,7 +142,7 @@ public class TermuxEnvironment {
         }
 
         sb.append(" -w ").append(shellQuote(prootWorkingDir))
-          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; ")
+          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/usr/lib:$LD_LIBRARY_PATH; ")
           .append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
     }
