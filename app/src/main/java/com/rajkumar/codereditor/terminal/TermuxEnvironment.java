@@ -138,13 +138,26 @@ public class TermuxEnvironment {
           .append(" -b ").append(shellQuote("/dev:/dev"))
           .append(" -b ").append(shellQuote("/proc:/proc"));
 
+        if (new File("/system").exists()) {
+            sb.append(" -b ").append(shellQuote("/system:/system"));
+        }
+        if (new File("/apex").exists()) {
+            sb.append(" -b ").append(shellQuote("/apex:/apex"));
+        }
+        if (new File("/vendor").exists()) {
+            sb.append(" -b ").append(shellQuote("/vendor:/vendor"));
+        }
+        if (new File("/linkerconfig").exists()) {
+            sb.append(" -b ").append(shellQuote("/linkerconfig:/linkerconfig"));
+        }
+
         if (!isMappedProotPath(prootWorkingDir, "/home")
                 && !isMappedProotPath(prootWorkingDir, "/usr")) {
             sb.append(" -b ").append(shellQuote(prootWorkingDir + ":" + prootWorkingDir));
         }
 
         sb.append(" -w ").append(shellQuote(prootWorkingDir))
-          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:/lib:$LD_LIBRARY_PATH; ")
+          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:/lib:$LD_LIBRARY_PATH; if [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; elif [ -d /usr/lib/jvm/java-17-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-17-openjdk; fi; if [ -n \"$JAVA_HOME\" ]; then export PATH=$JAVA_HOME/bin:$PATH; export LD_LIBRARY_PATH=$JAVA_HOME/lib:$JAVA_HOME/lib/server:$LD_LIBRARY_PATH; fi; ")
           .append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
     }
@@ -215,6 +228,20 @@ public class TermuxEnvironment {
             java.nio.file.Files.write(execHelper.toPath(), helperScript.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             execHelper.setExecutable(true, false);
             execHelper.setReadable(true, false);
+
+            String[] tools = {"clang", "clang++", "gcc", "g++", "python", "python3", "node", "java", "javac", "bash", "sh", "rustc", "go"};
+            for (String tool : tools) {
+                File toolWrapper = new File(wrappersDir, tool);
+                String script = "#!/system/bin/sh\n"
+                    + "REAL_BIN=\"" + binDir.getAbsolutePath() + "/" + tool + "\"\n"
+                    + "if [ -f \"$REAL_BIN\" ]; then\n"
+                    + "  exec " + linker + " \"$REAL_BIN\" \"$@\"\n"
+                    + "fi\n"
+                    + "exec " + tool + " \"$@\"\n";
+                java.nio.file.Files.write(toolWrapper.toPath(), script.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                toolWrapper.setExecutable(true, false);
+                toolWrapper.setReadable(true, false);
+            }
         } catch (Exception e) {
             Log.w(TAG, "Failed to create exec-helper: " + e.getMessage());
         }
@@ -240,6 +267,9 @@ public class TermuxEnvironment {
                     Os.chmod(f.getAbsolutePath(), 0755);
                 } catch (Exception ignored) {}
             }
+        }
+        if (needsExecWorkaround()) {
+            setupExecWrappers();
         }
     }
 
@@ -322,11 +352,13 @@ public class TermuxEnvironment {
         env.put("HOME", home);
 
         // Build PATH: include nativeLibraryDir first for exec-capable binaries,
-        // then usr/bin for downloaded toolchains, then system paths
+        // then wrappers for dynamic linker bypass, then usr/bin for downloaded toolchains, then system paths
         StringBuilder pathBuilder = new StringBuilder();
         if (nativeLibDir != null) {
             pathBuilder.append(nativeLibDir).append(":");
         }
+        File wrappersDir = new File(binDir, "wrappers");
+        pathBuilder.append(wrappersDir.getAbsolutePath()).append(":");
         pathBuilder.append(bin).append(":");
         pathBuilder.append(bin).append("/applets:");
         pathBuilder.append("/system/bin:/system/xbin");

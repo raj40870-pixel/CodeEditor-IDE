@@ -32,7 +32,7 @@ public class TermuxEnvironmentTest {
         assertTrue(command.contains(
                 "-b '/data/user/0/com.rajkumar.codereditor/files/usr:/data/data/com.termux/files/usr'"));
         assertTrue(command.contains(
-                "/system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:/lib:$LD_LIBRARY_PATH; clang++ --version'"));
+                "/system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:/lib:$LD_LIBRARY_PATH; if [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; elif [ -d /usr/lib/jvm/java-17-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-17-openjdk; fi; if [ -n \"$JAVA_HOME\" ]; then export PATH=$JAVA_HOME/bin:$PATH; export LD_LIBRARY_PATH=$JAVA_HOME/lib:$JAVA_HOME/lib/server:$LD_LIBRARY_PATH; fi; clang++ --version'"));
         assertFalse(command.contains("/data/data/com.termux/files/usr/tmp"));
     }
 
