@@ -46,7 +46,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.documentfile.provider.DocumentFile;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
@@ -104,6 +109,54 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        // Ensure status bar icons and nav bar buttons are clearly visible (light icons on dark background)
+        WindowInsetsControllerCompat insetsController = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (insetsController != null) {
+            insetsController.setAppearanceLightStatusBars(false);
+            insetsController.setAppearanceLightNavigationBars(false);
+        }
+
+        // WindowInsets handling for edge-to-edge layout across Android 15/16 (targetSdk 37)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.drawerLayout, (v, windowInsets) -> {
+            Insets statusBars = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars());
+            Insets navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+
+            // 1. Top status bar insets (toolbar and drawer header)
+            int topInset = statusBars.top;
+            binding.customToolbar.setPadding(
+                    binding.customToolbar.getPaddingLeft(),
+                    topInset,
+                    binding.customToolbar.getPaddingRight(),
+                    0
+            );
+
+            binding.explorerHeader.setPadding(
+                    binding.explorerHeader.getPaddingLeft(),
+                    topInset,
+                    binding.explorerHeader.getPaddingRight(),
+                    0
+            );
+
+            // 2. Bottom navigation bar and IME (soft keyboard) insets
+            int bottomInset = ime.bottom > 0 ? ime.bottom : navBars.bottom;
+            binding.mainContentContainer.setPadding(
+                    0,
+                    0,
+                    0,
+                    bottomInset
+            );
+
+            binding.navViewContainer.setPadding(
+                    0,
+                    0,
+                    0,
+                    navBars.bottom
+            );
+
+            return windowInsets;
+        });
 
         drawerLayout = binding.drawerLayout;
         prefs = getSharedPreferences("code_editor_prefs", MODE_PRIVATE);

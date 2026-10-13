@@ -2,8 +2,8 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.9_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.9.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.0_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.0.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -16,18 +16,19 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.3.9, versionCode 26)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.4.0, versionCode 27)**: [Download CodeEditor-v1.4.0.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 What's New in Version 1.3.9 (versionCode 26)
+## 🚀 What's New in Version 1.4.0 (versionCode 27)
 
-- 🛠️ **Stable v1.3.8 source base restored**: Cleaned up experimental changes and restored the reliable v1.3.8 codebase under application identity `com.rajkumar.codereditor`.
-- 📱 **Android Target SDK 37**: Fully compiled and targeted for modern Android with `targetSdk = 37` and `compileSdk = 37`.
-- 🔎 **Official Website Update Flow**: Manual update check queries the official website. When a newer version is available, it gives a direct "Update" button linking straight to the web portal. No automatic background APK download or installation.
-- 🧹 **Clean UI & Navigation**: Removed raw GitHub repository links from application menus and dialogs; now directs cleanly to the official website portal.
-- 📦 **Verified Toolchains CDN**: SHA-256 verified package downloads with explicit error reporting to guarantee toolchain integrity.
+- 📱 **Full Edge-to-Edge & System WindowInsets Fix**:
+  - **Status Bar Collision Fixed**: Resolved status bar overlap on Android 15/16 (targetSdk 37). Top IDE toolbar and Explorer drawer header now properly pad below the system clock, battery, and camera punch-holes.
+  - **Navigation Bar Collision Fixed**: Bottom accessory bar (symbols & keywords) and terminal command input now sit safely above the system 3-button navigation bar and gesture pill.
+  - **IME / Keyboard Insets**: Dynamically adjusts content when the soft keyboard appears so accessory buttons remain accessible.
+- 🎨 **Refined Toolbar Sizing**: Optimized spacing for PASTE, TERM, RUN, and Save buttons; title scales gracefully without truncation.
+- 🛠️ **Stable Engine & Package Identity**: Built cleanly on `com.rajkumar.codereditor` with Target SDK 37 and verified offline compiler toolchains.
 
 ---
 
