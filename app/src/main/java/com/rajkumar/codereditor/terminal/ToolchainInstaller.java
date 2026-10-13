@@ -12,10 +12,14 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.zip.ZipException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -23,10 +27,10 @@ public class ToolchainInstaller {
 
     private static final String TAG = "ToolchainInstaller";
     private static final String GITHUB_RELEASE_BASE = "https://github.com/raj40870-pixel/library/releases/download/v1.3.1/";
-    private static final String GITHUB_RELEASE_BASE_FALLBACK = "https://github.com/raj40870-pixel/library/releases/download/v1.3.0/";
 
     private static final Map<String, String> PACKAGE_TO_TARGET = new HashMap<>();
     private static final Map<String, String> TARGET_DISPLAY_NAMES = new HashMap<>();
+    private static final Map<String, String> TARGET_SHA256 = new HashMap<>();
 
     static {
         // C & C++
@@ -102,6 +106,18 @@ public class ToolchainInstaller {
         TARGET_DISPLAY_NAMES.put("php", "PHP Interpreter");
         TARGET_DISPLAY_NAMES.put("ruby", "Ruby Interpreter");
         TARGET_DISPLAY_NAMES.put("lua", "Lua Interpreter");
+
+        TARGET_SHA256.put("csharp", "c924a246495b94d50e3ba4ffa53f398d7e35ae8ad46fd42d9c2134cf0c7c2db9");
+        TARGET_SHA256.put("c_cpp", "08f1140dbf605f77be5125c6b9012dd40b9ff99f0f766d82413176885f03aed6");
+        TARGET_SHA256.put("go", "7e160720732d5263e99ee34f1a398300f87672e4f8fad09e15edf3ef277ba255");
+        TARGET_SHA256.put("java", "12383d6f911f47fc55472412f58f6458236bb67a344186cbf6c2a6cc70a78e6c");
+        TARGET_SHA256.put("kotlin", "ceb43fcb95a2672beaeb088fdbfee2c59bf4e24140d7c3e6d42b4d58dccd1af7");
+        TARGET_SHA256.put("lua", "d31346606c0a06c3c4dab870b74d722081147ddef3751d93ee84148e80f392a2");
+        TARGET_SHA256.put("nodejs", "36d318500bce1be9d5048851d642755f09bea16d20ce4aa66bd3dbcebfc3fa58");
+        TARGET_SHA256.put("php", "a0b09ffac8b2928c53dc935f077d8a0a48badcbc41d99f392c23e0af939a0fe4");
+        TARGET_SHA256.put("python", "530aea72801e0f11bd4b8a810f537e1cc50827ca115bbeb0720009777cf1fe6a");
+        TARGET_SHA256.put("ruby", "7d73424ae0bd7848ab554340d264f96b7f4062ba4e811f15f46d77affaf88dac");
+        TARGET_SHA256.put("rust", "05df11c9f8239bac001caa073bfb5150b8037cf18f3a74a03382598122a2cc62");
     }
 
     public interface InstallCallback {
@@ -112,11 +128,11 @@ public class ToolchainInstaller {
 
     public static String normalizeTarget(String inputPkg) {
         if (inputPkg == null) return null;
-        String key = inputPkg.trim().toLowerCase();
+        String key = inputPkg.trim().toLowerCase(Locale.ROOT);
         if (PACKAGE_TO_TARGET.containsKey(key)) {
             return PACKAGE_TO_TARGET.get(key);
         }
-        return key;
+        return TARGET_DISPLAY_NAMES.containsKey(key) ? key : null;
     }
 
     public static String getDisplayName(String target) {
@@ -124,42 +140,51 @@ public class ToolchainInstaller {
         if (TARGET_DISPLAY_NAMES.containsKey(norm)) {
             return TARGET_DISPLAY_NAMES.get(norm);
         }
-        return target;
+        return target == null || target.trim().isEmpty() ? "Unknown package" : target;
     }
 
     public static boolean isToolchainInstalled(Context context, String pkgOrTarget) {
         String target = normalizeTarget(pkgOrTarget);
+        if (target == null) return false;
         File filesDir = context.getFilesDir();
         File usrBin = new File(filesDir, "usr/bin");
 
         if ("c_cpp".equals(target)) {
-            return new File(usrBin, "clang").exists() || new File(usrBin, "gcc").exists();
+            return isExecutable(new File(usrBin, "clang")) || isExecutable(new File(usrBin, "gcc"));
         } else if ("python".equals(target)) {
-            return new File(usrBin, "python").exists() || new File(usrBin, "python3").exists();
+            return isExecutable(new File(usrBin, "python")) || isExecutable(new File(usrBin, "python3"));
         } else if ("nodejs".equals(target)) {
-            return new File(usrBin, "node").exists();
+            return isExecutable(new File(usrBin, "node"));
         } else if ("java".equals(target)) {
-            return new File(usrBin, "javac").exists() || new File(usrBin, "java").exists();
+            return isExecutable(new File(usrBin, "javac")) || isExecutable(new File(usrBin, "java"));
         } else if ("go".equals(target)) {
-            return new File(usrBin, "go").exists();
+            return isExecutable(new File(usrBin, "go"));
         } else if ("rust".equals(target)) {
-            return new File(usrBin, "rustc").exists();
+            return isExecutable(new File(usrBin, "rustc"));
         } else if ("kotlin".equals(target)) {
-            return new File(usrBin, "kotlinc").exists();
+            return isExecutable(new File(usrBin, "kotlinc"));
         } else if ("csharp".equals(target)) {
-            return new File(usrBin, "mono").exists() || new File(usrBin, "mcs").exists();
+            return isExecutable(new File(usrBin, "mono")) || isExecutable(new File(usrBin, "mcs"));
         } else if ("php".equals(target)) {
-            return new File(usrBin, "php").exists();
+            return isExecutable(new File(usrBin, "php"));
         } else if ("ruby".equals(target)) {
-            return new File(usrBin, "ruby").exists();
+            return isExecutable(new File(usrBin, "ruby"));
         } else if ("lua".equals(target)) {
-            return new File(usrBin, "lua").exists();
+            return isExecutable(new File(usrBin, "lua"));
         }
         return false;
     }
 
+    private static boolean isExecutable(File file) {
+        return file.isFile() && file.canExecute();
+    }
+
     public static void install(Context context, String pkgOrTarget, InstallCallback callback) {
         final String target = normalizeTarget(pkgOrTarget);
+        if (target == null) {
+            callback.onError(pkgOrTarget, "Unsupported package. Use a supported compiler/runtime package name.");
+            return;
+        }
         final String displayName = getDisplayName(target);
 
         new Thread(() -> {
@@ -168,11 +193,10 @@ public class ToolchainInstaller {
             File filesDir = context.getFilesDir();
             File usrDir = new File(filesDir, "usr");
 
-            if (!usrDir.exists()) {
-                usrDir.mkdirs();
-            }
-
             try {
+                if (!usrDir.exists() && !usrDir.mkdirs()) {
+                    throw new IOException("Unable to create the Linux library directory.");
+                }
                 String downloadUrl = GITHUB_RELEASE_BASE + target + ".zip";
                 Log.d(TAG, "Downloading toolchain from: " + downloadUrl);
 
@@ -239,14 +263,27 @@ public class ToolchainInstaller {
                             totalDownloaded = 0;
                             totalSize = conn.getContentLengthLong();
                         } else if (responseCode == 416) {
-                            if (existingLength > 0) {
+                            if (existingLength > 0 && hasExpectedSha256(tempZip, target)) {
                                 downloadSuccess = true;
                                 break;
-                            } else {
-                                throw new IOException("HTTP 416 for " + downloadUrl);
                             }
+                            if (tempZip.exists() && !tempZip.delete()) {
+                                throw new IOException("Unable to discard the incomplete package download.");
+                            }
+                            continue;
                         } else {
                             throw new IOException("Server returned HTTP " + responseCode + " for " + downloadUrl);
+                        }
+
+                        String contentRange = conn.getHeaderField("Content-Range");
+                        if (responseCode == 206
+                                && (existingLength == 0
+                                || contentRange == null
+                                || !contentRange.startsWith("bytes " + existingLength + "-"))) {
+                            if (tempZip.exists() && !tempZip.delete()) {
+                                throw new IOException("The server returned an invalid partial package download.");
+                            }
+                            throw new IOException("The server returned an invalid partial package download.");
                         }
 
                         in = conn.getInputStream();
@@ -280,7 +317,10 @@ public class ToolchainInstaller {
                         }
                         try {
                             Thread.sleep(2000);
-                        } catch (InterruptedException ignored) {}
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                            throw new IOException("Package installation was interrupted.", interrupted);
+                        }
                     } finally {
                         if (in != null) try { in.close(); } catch (Exception ignored) {}
                         if (out != null) try { out.close(); } catch (Exception ignored) {}
@@ -288,11 +328,23 @@ public class ToolchainInstaller {
                     }
                 }
 
+                if (!downloadSuccess) {
+                    throw new IOException("The package download did not complete.");
+                }
+                if (!hasExpectedSha256(tempZip, target)) {
+                    if (!tempZip.delete() && tempZip.exists()) {
+                        Log.w(TAG, "Could not delete the package with an invalid checksum: " + tempZip);
+                    }
+                    throw new IOException("The downloaded package failed its SHA-256 integrity check.");
+                }
+
                 callback.onProgress("Extracting " + displayName + " into Linux environment...", 68);
                 extractZip(tempZip, usrDir, callback);
 
                 callback.onProgress("Configuring permissions and dynamic linker symlinks...", 92);
-                processSymlinks(usrDir);
+                if (!processSymlinks(usrDir)) {
+                    throw new IOException("Could not configure the compiler package's symbolic links.");
+                }
                 makeExecutables(new File(usrDir, "bin"));
                 makeExecutables(new File(usrDir, "libexec"));
                 makeExecutables(new File(usrDir, "lib/go"));
@@ -318,6 +370,11 @@ public class ToolchainInstaller {
                             }
                         }
                     }
+                }
+
+                if (!isToolchainInstalled(context, target)) {
+                    throw new IOException("Installation finished, but the " + displayName
+                            + " executable was not found or is not executable.");
                 }
 
                 if (tempZip.exists()) {
@@ -352,15 +409,7 @@ public class ToolchainInstaller {
             int count = 0;
 
             while ((entry = zis.getNextEntry()) != null) {
-                String name = entry.getName().replace('\\', '/');
-                while (name.startsWith("./")) {
-                    name = name.substring(2);
-                }
-                while (name.startsWith("/")) {
-                    name = name.substring(1);
-                }
-
-                File destination = new File(targetDir, name);
+                File destination = resolveArchiveEntry(targetDir, entry.getName());
                 if (entry.isDirectory()) {
                     if (destination.exists() && !destination.isDirectory()) {
                         try { Os.remove(destination.getAbsolutePath()); } catch (Exception ignored) {}
@@ -375,7 +424,9 @@ public class ToolchainInstaller {
                             parent.delete();
                         }
                         if (!parent.exists()) {
-                            parent.mkdirs();
+                            if (!parent.mkdirs()) {
+                                throw new IOException("Unable to create package directory: " + parent);
+                            }
                         }
                     }
 
@@ -400,15 +451,70 @@ public class ToolchainInstaller {
                     callback.onProgress("Extracting files (" + count + " files extracted)...", pct);
                 }
             }
+            if (count == 0) {
+                throw new ZipException("The downloaded toolchain archive is empty or invalid.");
+            }
         }
     }
 
-    private static void processSymlinks(File targetDir) {
+    static File resolveArchiveEntry(File targetDir, String entryName) throws IOException {
+        String normalized = entryName.replace('\\', '/');
+        if (normalized.startsWith("/") || normalized.matches("^[A-Za-z]:.*")) {
+            throw new IOException("The toolchain archive contains an absolute file path.");
+        }
+        while (normalized.startsWith("./")) {
+            normalized = normalized.substring(2);
+        }
+        for (String segment : normalized.split("/")) {
+            if ("..".equals(segment)) {
+                throw new IOException("The toolchain archive contains a path outside its install directory.");
+            }
+        }
+
+        File canonicalRoot = targetDir.getCanonicalFile();
+        File destination = new File(canonicalRoot, normalized).getCanonicalFile();
+        String rootPath = canonicalRoot.getPath();
+        if (!destination.equals(canonicalRoot)
+                && !destination.getPath().startsWith(rootPath + File.separator)) {
+            throw new IOException("The toolchain archive contains a path outside its install directory.");
+        }
+        return destination;
+    }
+
+    static String expectedSha256(String target) {
+        return TARGET_SHA256.get(normalizeTarget(target));
+    }
+
+    private static boolean hasExpectedSha256(File archive, String target) throws IOException {
+        String expected = expectedSha256(target);
+        if (expected == null) return false;
+        try (InputStream input = new FileInputStream(archive)) {
+            MessageDigest digest;
+            try {
+                digest = MessageDigest.getInstance("SHA-256");
+            } catch (NoSuchAlgorithmException e) {
+                throw new IllegalStateException("SHA-256 is unavailable on this device.", e);
+            }
+            byte[] buffer = new byte[32768];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                digest.update(buffer, 0, read);
+            }
+            StringBuilder actual = new StringBuilder();
+            for (byte value : digest.digest()) {
+                actual.append(String.format(Locale.ROOT, "%02x", value & 0xff));
+            }
+            return expected.equals(actual.toString());
+        }
+    }
+
+    private static boolean processSymlinks(File targetDir) {
         File symlinksFile = new File(targetDir, "SYMLINKS.txt");
-        if (!symlinksFile.exists()) return;
+        if (!symlinksFile.exists()) return true;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(symlinksFile))) {
             String line;
+            int processed = 0;
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
                 if (line.isEmpty()) continue;
@@ -444,26 +550,38 @@ public class ToolchainInstaller {
                         linkRel = linkRel.substring(1);
                     }
 
-                    File linkFile = new File(targetDir, linkRel);
-                    if (linkFile.exists()) {
-                        linkFile.delete();
-                    }
+                    File linkFile = resolveArchiveEntry(targetDir, linkRel);
                     File parent = linkFile.getParentFile();
                     if (parent != null && !parent.exists()) {
-                        parent.mkdirs();
+                        if (!parent.mkdirs()) {
+                            throw new IOException("Unable to create symbolic-link directory: " + parent);
+                        }
                     }
 
                     try {
+                        try {
+                            Os.remove(linkFile.getAbsolutePath());
+                        } catch (Exception ignored) {
+                        }
                         Os.symlink(target, linkFile.getAbsolutePath());
+                        processed++;
                     } catch (Exception e) {
                         Log.w(TAG, "Symlink failed: " + linkFile + " -> " + target, e);
+                        return false;
                     }
+                } else {
+                    Log.e(TAG, "Unrecognized symlink entry: " + line);
+                    return false;
                 }
             }
+            return processed > 0;
         } catch (Exception e) {
             Log.e(TAG, "Error processing symlinks", e);
+            return false;
         } finally {
-            symlinksFile.delete();
+            if (!symlinksFile.delete() && symlinksFile.exists()) {
+                Log.w(TAG, "Could not remove processed symlink manifest: " + symlinksFile);
+            }
         }
     }
 

@@ -755,9 +755,8 @@ public class MainActivity extends AppCompatActivity {
         popup.getMenu().add(0, 5, 4, "📜 Open Source Licenses & Credits");
         popup.getMenu().add(0, 6, 5, "ℹ️ About Code Editor");
         popup.getMenu().add(0, 7, 6, "🔄 Restart");
-        popup.getMenu().add(0, 8, 7, "🌐 Official Website");
         popup.getMenu().add(0, 10, 8, "🐙 Official GitHub Repository");
-        popup.getMenu().add(0, 9, 9, "📦 Verify Latest APK (GitHub Releases)");
+        popup.getMenu().add(0, 9, 9, "🔎 Check Latest Version");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
@@ -783,14 +782,11 @@ public class MainActivity extends AppCompatActivity {
                 case 7:
                     showRestartConfirmDialog();
                     break;
-                case 8:
-                    com.rajkumar.codereditor.util.AppUpdateManager.openWebsite(this);
-                    break;
                 case 10:
                     com.rajkumar.codereditor.util.AppUpdateManager.openGitHubRepo(this);
                     break;
                 case 9:
-                    com.rajkumar.codereditor.util.AppUpdateManager.openGitHubReleases(this);
+                    com.rajkumar.codereditor.util.AppUpdateManager.checkLatestVersion(this);
                     break;
             }
             return true;

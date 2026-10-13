@@ -3,8 +3,8 @@
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.8_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.8.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.3.9_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.3.9.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -17,18 +17,18 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.3.8)**: [Download CodeEditor-v1.3.8.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.8.apk) *(APK versionCode 15, target SDK 34, package `com.termux`; this legacy package may not update a build with a different application ID)*
+- ⬇️ **Latest APK Download (v1.3.9, versionCode 23)**: [Download CodeEditor-v1.3.9.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.3.9.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
-## 🚀 Version 1.3.8 Source and Download
+## 🚀 What's New in Version 1.3.9
 
-- 🛠️ **Restored v1.3.8 source**: Uses the original v1.3.8 app code, migrated to the unique `com.rajkumar.codereditor` package ID.
-- 📱 **Target SDK 37 and OTA upgrade**: Builds the restored source for SDK 37 with versionCode 22 so it can update existing versionCode 21 installations.
-- ⚙️ **C/C++ runner reliability**: Avoids retrying a failed compile output and only uses `stdbuf` when it is available.
-- 🔏 **Signed test-to-release build**: Includes the bundled PRoot, loader, shared-memory, and talloc libraries in the production-signed APK.
-- ⚠️ **Download package differs from this source configuration**: The linked legacy APK uses package `com.termux`, versionCode 15, and target SDK 34; it is not the custom-identity versionCode 22 build described above.
+- 🛠️ **v1.3.8 source base**: Continues from the restored editor source and keeps the `com.rajkumar.codereditor` application identity.
+- 📱 **Target SDK 37**: Version 1.3.9 uses versionCode 23 to upgrade the previous custom-identity v1.3.8/code 22 build.
+- 🔎 **Manual latest-version check**: Checks the official website's version manifest and reports the installed and published versions; it never downloads or installs an update.
+- 🧹 **Simplified menu**: Removes the standalone Official Website shortcut; the website remains the read-only version-check source.
+- 📦 **Verified compiler downloads**: SHA-256 checks pinned GitHub toolchain archives and reports failed or incomplete installs instead of showing a false success.
 
 ---
 
