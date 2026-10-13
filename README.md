@@ -25,6 +25,7 @@ Visit our official web portal for setup tutorials, interactive screenshots, and 
 
 - ⚡ **Seamless Linux Compilers & PRoot (Target SDK 34 Compatibility Mode)**:
   - Configured `targetSdk = 34` with `compileSdk = 36` to activate Android OS Linker Compatibility Mode.
+  - Resolved libc++ header lookup and Clang builtin includes (`stddef.h`, `stdarg.h`) inside PRoot environment by mounting complete compiler `/lib` and `/include` sysroots alongside `/data/data/com.termux/files/usr` compatibility aliases.
   - Completely resolves Android dynamic linker crashes (`empty/missing DT_HASH/DT_GNU_HASH in libproot.so`) so C, C++, and Python offline compilers execute cleanly without errors.
 - 🔄 **Direct In-App Automatic Updates from Official Website**:
   - Automatically checks `version.json` on the official website.

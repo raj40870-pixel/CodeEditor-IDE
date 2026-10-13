@@ -129,6 +129,8 @@ public class TermuxEnvironment {
           .append(" -0")
           .append(" -b ").append(shellQuote(usr + ":/usr"))
           .append(" -b ").append(shellQuote(usr + "/bin:/bin"))
+          .append(" -b ").append(shellQuote(usr + "/lib:/lib"))
+          .append(" -b ").append(shellQuote(usr + "/include:/include"))
           .append(" -b ").append(shellQuote(home + ":/home"))
           .append(" -b ").append(shellQuote(tmp + ":/tmp"))
           .append(" -b ").append(shellQuote(usr + ":/data/data/com.termux/files/usr"))
@@ -142,7 +144,7 @@ public class TermuxEnvironment {
         }
 
         sb.append(" -w ").append(shellQuote(prootWorkingDir))
-          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/usr/lib:$LD_LIBRARY_PATH; ")
+          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:/lib:$LD_LIBRARY_PATH; ")
           .append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
     }
