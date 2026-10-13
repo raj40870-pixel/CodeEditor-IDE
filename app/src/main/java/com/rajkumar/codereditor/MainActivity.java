@@ -202,7 +202,7 @@ public class MainActivity extends AppCompatActivity {
         binding.terminalView.attachSession(terminalSession);
 
         if (com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.isInstalled(this)) {
-            binding.terminalView.appendOutput("\u001B[32m[Termux Linux Ready - bash 5.2]\u001B[0m\n");
+            binding.terminalView.appendOutput("\u001B[32m[Linux Environment Ready - bash 5.2]\u001B[0m\n");
             binding.terminalView.appendOutput("\u001B[36mTry: 'pkg install clang' or 'pkg install python'\u001B[0m\n");
         } else {
             binding.terminalView.appendOutput("\u001B[32m[Terminal Ready - Base Shell]\u001B[0m\n");
@@ -653,7 +653,7 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
             new AlertDialog.Builder(this)
                     .setTitle("📁 Storage Access (Recommended)")
-                    .setMessage("For direct execution in Termux and editing phone folders, consider allowing 'All files access'.\n\nTap 'Allow' to open settings, or 'Continue' to pick folder right away.")
+                    .setMessage("For direct execution and editing phone folders, consider allowing 'All files access'.\n\nTap 'Allow' to open settings, or 'Continue' to pick folder right away.")
                     .setPositiveButton("Allow", (d, w) -> {
                         try {
                             Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
@@ -910,14 +910,14 @@ public class MainActivity extends AppCompatActivity {
     private void showBootstrapInstallDialog() {
         if (com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.isInstalled(this)) {
             new AlertDialog.Builder(this)
-                    .setTitle("Termux Linux Environment")
+                    .setTitle("Embedded Linux Environment")
                     .setMessage("The embedded Linux environment is installed and operational!\n\nYou can run packages and compilers in the terminal:\n• pkg install clang (C/C++)\n• pkg install python (Python 3)\n• pkg install nodejs (JavaScript)")
                     .setPositiveButton("OK", null)
                     .setNeutralButton("Reinstall", (dialog, which) -> startBootstrapInstallation())
                     .show();
         } else {
             new AlertDialog.Builder(this)
-                    .setTitle("⚡ Install Termux Linux Environment")
+                    .setTitle("⚡ Install Linux Environment")
                     .setMessage("Install the official embedded Linux package system (~31 MB)?\n\n• Installs bash, apt, and pkg package manager\n• Offline compilers: Clang (C/C++), Python, Node.js\n• Runs 100% inside this app without third-party apps")
                     .setPositiveButton("Install Now", (dialog, which) -> startBootstrapInstallation())
                     .setNegativeButton("Cancel", null)
@@ -927,7 +927,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void startBootstrapInstallation() {
         android.app.ProgressDialog progress = new android.app.ProgressDialog(this);
-        progress.setTitle("Installing Termux Linux");
+        progress.setTitle("Installing Linux Environment");
         progress.setMessage("Connecting to repository...");
         progress.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
         progress.setMax(100);
@@ -947,7 +947,7 @@ public class MainActivity extends AppCompatActivity {
             public void onSuccess() {
                 runOnUiThread(() -> {
                     if (progress.isShowing()) progress.dismiss();
-                    Toast.makeText(MainActivity.this, "Termux Linux environment installed successfully!", Toast.LENGTH_LONG).show();
+                    Toast.makeText(MainActivity.this, "Linux environment installed successfully!", Toast.LENGTH_LONG).show();
                     termuxEnv.clearAptLocks();
                     if (terminalSession != null) {
                         terminalSession.restart(
@@ -957,7 +957,7 @@ public class MainActivity extends AppCompatActivity {
                         );
                     }
                     binding.terminalSection.setVisibility(View.VISIBLE);
-                    binding.terminalView.appendOutput("\n\u001B[32m[Termux Linux Ready - " + termuxEnv.getDefaultShell() + "]\u001B[0m\n");
+                    binding.terminalView.appendOutput("\n\u001B[32m[Linux Environment Ready - " + termuxEnv.getDefaultShell() + "]\u001B[0m\n");
                     binding.terminalView.appendOutput("\u001B[36mTry: 'pkg install clang' or 'pkg install python'\u001B[0m\n");
                 });
             }

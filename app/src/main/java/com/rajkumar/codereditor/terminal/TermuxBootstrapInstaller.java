@@ -95,7 +95,7 @@ public class TermuxBootstrapInstaller {
                 String arch = getArch();
                 String downloadUrl = getBootstrapUrl(arch);
 
-                callback.onProgress("Connecting to Termux Linux repository...", 5);
+                callback.onProgress("Connecting to Linux package repository...", 5);
                 Log.d(TAG, "Downloading bootstrap from: " + downloadUrl);
 
                 URL url = new URL(downloadUrl);
