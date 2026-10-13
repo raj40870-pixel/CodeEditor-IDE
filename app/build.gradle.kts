@@ -10,12 +10,12 @@ plugins {
 
 android {
   namespace = "com.rajkumar.codereditor"
-  compileSdk = 37
+  compileSdk = 36
 
   defaultConfig {
     applicationId = "com.rajkumar.codereditor"
     minSdk = 24
-    targetSdk = 37
+    targetSdk = 34
     versionCode = 27
     versionName = "1.4.0"
 

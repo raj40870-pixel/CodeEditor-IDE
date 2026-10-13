@@ -16,19 +16,25 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.4.0, versionCode 27)**: [Download CodeEditor-v1.4.0.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk) *(Target SDK 37, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.4.0, versionCode 27)**: [Download CodeEditor-v1.4.0.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.0.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
 
 ## 🚀 What's New in Version 1.4.0 (versionCode 27)
 
+- ⚡ **Seamless Linux Compilers & PRoot (Target SDK 34 Compatibility Mode)**:
+  - Configured `targetSdk = 34` with `compileSdk = 36` to activate Android OS Linker Compatibility Mode.
+  - Completely resolves Android dynamic linker crashes (`empty/missing DT_HASH/DT_GNU_HASH in libproot.so`) so C, C++, and Python offline compilers execute cleanly without errors.
+- 🔄 **Direct In-App Automatic Updates from Official Website**:
+  - Automatically checks `version.json` on the official website.
+  - One-tap direct APK download with progress dialog and automated package installer launch right inside the app.
 - 📱 **Full Edge-to-Edge & System WindowInsets Fix**:
-  - **Status Bar Collision Fixed**: Resolved status bar overlap on Android 15/16 (targetSdk 37). Top IDE toolbar and Explorer drawer header now properly pad below the system clock, battery, and camera punch-holes.
-  - **Navigation Bar Collision Fixed**: Bottom accessory bar (symbols & keywords) and terminal command input now sit safely above the system 3-button navigation bar and gesture pill.
-  - **IME / Keyboard Insets**: Dynamically adjusts content when the soft keyboard appears so accessory buttons remain accessible.
+  - **Status Bar Collision Fixed**: Resolved status bar overlap on modern Android devices. Top IDE toolbar and Explorer drawer header properly pad below the system clock, battery, and camera punch-holes.
+  - **Navigation Bar Collision Fixed**: Bottom accessory bar (symbols & keywords) and terminal command input sit safely above the system navigation bar and gesture pill.
+  - **IME / Keyboard Insets**: Dynamically adjusts content when the soft keyboard appears.
 - 🎨 **Refined Toolbar Sizing**: Optimized spacing for PASTE, TERM, RUN, and Save buttons; title scales gracefully without truncation.
-- 🛠️ **Stable Engine & Package Identity**: Built cleanly on `com.rajkumar.codereditor` with Target SDK 37 and verified offline compiler toolchains.
+- 🛠️ **Clean Package Identity**: Strictly built under `com.rajkumar.codereditor`.
 
 ---
 

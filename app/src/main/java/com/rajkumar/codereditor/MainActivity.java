@@ -175,6 +175,7 @@ public class MainActivity extends AppCompatActivity {
         com.rajkumar.codereditor.util.AppSecurity.checkTamperAndEnforce(this);
         checkStoragePermissions();
         com.rajkumar.codereditor.util.BinaryCacheManager.cleanupExpiredBinaries(this);
+        com.rajkumar.codereditor.util.AppUpdateManager.checkForUpdates(this, false);
     }
 
     private void checkStoragePermissions() {
