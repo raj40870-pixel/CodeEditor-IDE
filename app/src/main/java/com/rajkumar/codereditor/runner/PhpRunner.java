@@ -23,6 +23,6 @@ public class PhpRunner implements LanguageRunner {
 
     @Override
     public String getRunCommand(String sourcePath) {
-        return "php \"" + sourcePath + "\"";
+        return "export LD_LIBRARY_PATH=\"/usr/lib:/data/data/com.termux/files/usr/lib:$LD_LIBRARY_PATH\" && php \"" + sourcePath + "\"";
     }
 }
