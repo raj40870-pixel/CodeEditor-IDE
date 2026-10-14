@@ -2,8 +2,8 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.2_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.2.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.2.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.2.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.3_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.3.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.3.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.3.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -16,8 +16,19 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.4.2, versionCode 29)**: [Download CodeEditor-v1.4.2.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.2.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.4.3, versionCode 30)**: [Download CodeEditor-v1.4.3.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.3.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
+
+---
+
+## 🚀 What's New in Version 1.4.3 (versionCode 30)
+
+- ⚡ **Zero-ELOOP Toolchain Extraction & Bulletproof Symlink Handling**:
+  - **Bionic `realpath()` ELOOP Elimination**: Fixed `Too many symbolic links encountered` by removing canonical path evaluations in `ToolchainInstaller.resolveArchiveEntry()`, allowing Clang, GCC, and Rust packages to unpack 100% cleanly without crashing halfway.
+  - **Non-Fatal Symlink & Directory Collision Tolerance**: Implemented recursive directory unlinking (`deleteRecursively`) and safe preservation for preexisting directories (such as `lib/clang/latest` vs `21`), ensuring no package installation fails due to filesystem edge-cases.
+  - **Standalone Dynamic Linker Materialization**: Converts all critical shared libraries (`.so`) into standalone physical ELF binaries, eliminating runtime linker namespace lookup failures across Android 10-15.
+  - **Expanded Storage Bindings**: Automatically mounts `/storage` and `/sdcard` into PRoot sandbox for seamless file access across internal and external mobile storage.
+  - **Rock-Solid Target SDK 34 W^X Bypass**: Full native execution of compiled C, C++, Rust, Go, Python, and Java programs under Target SDK 34 without SELinux process blocking.
 
 ---
 

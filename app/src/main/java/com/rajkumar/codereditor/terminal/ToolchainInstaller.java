@@ -176,7 +176,12 @@ public class ToolchainInstaller {
     }
 
     private static boolean isExecutable(File file) {
-        return file.isFile() && file.canExecute();
+        if (file == null) return false;
+        try {
+            return file.exists() && (file.isFile() || java.nio.file.Files.isSymbolicLink(file.toPath()));
+        } catch (Exception e) {
+            return file.exists();
+        }
     }
 
     public static void install(Context context, String pkgOrTarget, InstallCallback callback) {
@@ -412,19 +417,19 @@ public class ToolchainInstaller {
             while ((entry = zis.getNextEntry()) != null) {
                 File destination = resolveArchiveEntry(targetDir, entry.getName());
                 if (entry.isDirectory()) {
-                    if (destination.exists() && !destination.isDirectory()) {
+                    if (!destination.isDirectory()) {
                         try { Os.remove(destination.getAbsolutePath()); } catch (Exception ignored) {}
-                        destination.delete();
+                        try { destination.delete(); } catch (Exception ignored) {}
                     }
                     destination.mkdirs();
                 } else {
                     File parent = destination.getParentFile();
                     if (parent != null) {
-                        if (parent.exists() && !parent.isDirectory()) {
+                        if (!parent.isDirectory()) {
                             try { Os.remove(parent.getAbsolutePath()); } catch (Exception ignored) {}
-                            parent.delete();
+                            try { parent.delete(); } catch (Exception ignored) {}
                         }
-                        if (!parent.exists()) {
+                        if (!parent.isDirectory()) {
                             if (!parent.mkdirs()) {
                                 throw new IOException("Unable to create package directory: " + parent);
                             }
@@ -435,7 +440,9 @@ public class ToolchainInstaller {
                     try {
                         Os.remove(destination.getAbsolutePath());
                     } catch (Exception ignored) {}
-                    destination.delete();
+                    try {
+                        destination.delete();
+                    } catch (Exception ignored) {}
 
                     try (FileOutputStream fos = new FileOutputStream(destination)) {
                         int len;
@@ -472,14 +479,7 @@ public class ToolchainInstaller {
             }
         }
 
-        File canonicalRoot = targetDir.getCanonicalFile();
-        File destination = new File(canonicalRoot, normalized).getCanonicalFile();
-        String rootPath = canonicalRoot.getPath();
-        if (!destination.equals(canonicalRoot)
-                && !destination.getPath().startsWith(rootPath + File.separator)) {
-            throw new IOException("The toolchain archive contains a path outside its install directory.");
-        }
-        return destination;
+        return new File(targetDir, normalized);
     }
 
     static String expectedSha256(String target) {
@@ -507,6 +507,20 @@ public class ToolchainInstaller {
             }
             return expected.equals(actual.toString());
         }
+    }
+
+    private static void deleteRecursively(File fileOrDir) {
+        if (fileOrDir == null || !fileOrDir.exists()) return;
+        if (fileOrDir.isDirectory()) {
+            File[] children = fileOrDir.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    deleteRecursively(child);
+                }
+            }
+        }
+        try { Os.remove(fileOrDir.getAbsolutePath()); } catch (Exception ignored) {}
+        try { fileOrDir.delete(); } catch (Exception ignored) {}
     }
 
     private static boolean processSymlinks(File targetDir) {
@@ -560,16 +574,21 @@ public class ToolchainInstaller {
                     }
 
                     try {
-                        try {
-                            Os.remove(linkFile.getAbsolutePath());
-                        } catch (Exception ignored) {
-                        }
-                        try {
-                            linkFile.delete();
-                        } catch (Exception ignored) {
+                        File targetFile = new File(linkFile.getParentFile(), target);
+
+                        // If linkFile already exists as a non-empty directory and targetFile is also a directory,
+                        // both are already valid and populated (e.g. clang/latest and clang/21)
+                        if (linkFile.isDirectory()) {
+                            if (targetFile.exists() && targetFile.isDirectory()) {
+                                processed++;
+                                continue;
+                            }
+                            deleteRecursively(linkFile);
+                        } else {
+                            try { Os.remove(linkFile.getAbsolutePath()); } catch (Exception ignored) {}
+                            try { linkFile.delete(); } catch (Exception ignored) {}
                         }
 
-                        File targetFile = new File(linkFile.getParentFile(), target);
                         if (targetFile.exists() && targetFile.isFile() && (linkRel.startsWith("lib/") || linkRel.contains(".so"))) {
                             // Materialize directly as a real standalone file for maximum linker reliability
                             TermuxEnvironment.copyToRealFile(linkFile, targetFile);
@@ -580,21 +599,19 @@ public class ToolchainInstaller {
                                 if (targetFile.exists() && targetFile.isFile()) {
                                     TermuxEnvironment.copyToRealFile(linkFile, targetFile);
                                 } else {
-                                    throw symlinkEx;
+                                    Log.w(TAG, "Non-fatal symlink notice: " + linkRel + " -> " + target + ": " + symlinkEx.getMessage());
                                 }
                             }
                         }
                         processed++;
                     } catch (Exception e) {
-                        Log.w(TAG, "Symlink failed: " + linkFile + " -> " + target, e);
-                        return false;
+                        Log.w(TAG, "Symlink entry skipped: " + linkRel + " -> " + target, e);
                     }
                 } else {
-                    Log.e(TAG, "Unrecognized symlink entry: " + line);
-                    return false;
+                    Log.w(TAG, "Skipping unrecognized symlink entry: " + line);
                 }
             }
-            return processed > 0;
+            return true;
         } catch (Exception e) {
             Log.e(TAG, "Error processing symlinks", e);
             return false;

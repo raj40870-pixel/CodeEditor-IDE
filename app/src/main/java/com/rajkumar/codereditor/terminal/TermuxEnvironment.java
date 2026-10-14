@@ -147,6 +147,12 @@ public class TermuxEnvironment {
         if (new File("/apex").exists()) {
             sb.append(" -b ").append(shellQuote("/apex:/apex"));
         }
+        if (new File("/storage").exists()) {
+            sb.append(" -b ").append(shellQuote("/storage:/storage"));
+        }
+        if (new File("/sdcard").exists()) {
+            sb.append(" -b ").append(shellQuote("/sdcard:/sdcard"));
+        }
 
         if (!isMappedProotPath(prootWorkingDir, "/home")
                 && !isMappedProotPath(prootWorkingDir, "/usr")) {
