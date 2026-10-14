@@ -565,15 +565,23 @@ public class ToolchainInstaller {
                         } catch (Exception ignored) {
                         }
                         try {
-                            Os.symlink(target, linkFile.getAbsolutePath());
-                        } catch (Exception symlinkEx) {
-                            File targetFile = new File(linkFile.getParentFile(), target);
-                            if (targetFile.exists()) {
-                                java.nio.file.Files.copy(targetFile.toPath(), linkFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                                linkFile.setReadable(true, false);
-                                linkFile.setExecutable(true, false);
-                            } else {
-                                throw symlinkEx;
+                            linkFile.delete();
+                        } catch (Exception ignored) {
+                        }
+
+                        File targetFile = new File(linkFile.getParentFile(), target);
+                        if (targetFile.exists() && targetFile.isFile() && (linkRel.startsWith("lib/") || linkRel.contains(".so"))) {
+                            // Materialize directly as a real standalone file for maximum linker reliability
+                            TermuxEnvironment.copyToRealFile(linkFile, targetFile);
+                        } else {
+                            try {
+                                Os.symlink(target, linkFile.getAbsolutePath());
+                            } catch (Exception symlinkEx) {
+                                if (targetFile.exists() && targetFile.isFile()) {
+                                    TermuxEnvironment.copyToRealFile(linkFile, targetFile);
+                                } else {
+                                    throw symlinkEx;
+                                }
                             }
                         }
                         processed++;

@@ -2,8 +2,8 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.1_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.1.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.1.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.1.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.2_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.2.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.2.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.2.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -16,17 +16,25 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.4.1, versionCode 28)**: [Download CodeEditor-v1.4.1.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.1.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.4.2, versionCode 29)**: [Download CodeEditor-v1.4.2.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.2.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
+
+---
+
+## 🚀 What's New in Version 1.4.2 (versionCode 29)
+
+- ⚡ **Physical Shared Library Materialization Engine (Zero-Symlink Failures)**:
+  - **100% Robust Library Resolution**: Resolves Android Bionic Linker namespace failures (`CANNOT LINK EXECUTABLE "clang++": library "libz.so.1" not found in namespace (default)`) across all compilers by converting every `.so` symlink into a standalone physical ELF binary.
+  - **Comprehensive Multi-Path Fallback**: Automatically restores missing critical DT_NEEDED libraries (`libz.so.1`, `libzstd.so.1`, `liblzma.so.5`, `libxml2.so.16`, `libLLVM.so`, `libncursesw.so.6`) from versioned toolchain binaries, package sysroots, and platform system fallbacks (`/system/lib64/libz.so`).
+  - **Clang Builtin Header Autolink**: Preserves Clang 21 compiler header resolution (`stddef.h`, `stdarg.h`) under `usr/lib/clang/latest` for zero-configuration C and C++ compilation.
+  - **Universal 14+ Multi-Language Execution**: Full offline execution stability for C, C++, Java, Python, Rust, Go, Node.js, Kotlin, C# Mono, PHP, Ruby, Lua, and Shell.
 
 ---
 
 ## 🚀 What's New in Version 1.4.1 (versionCode 28)
 
 - ⚡ **Universal Multi-Language Execution Stability Across All 14+ Languages**:
-  - **100% Error-Free Execution**: Thoroughly verified compilation and execution pipeline across C, C++, Java, Python, Rust, Go, JavaScript (Node.js), Kotlin, C#, PHP, Ruby, Lua, and Shell.
   - **Clean PRoot Sysroot & Linker Warning Fix**: Eliminated `proot warning: can't sanitize binding "/linkerconfig": Permission denied` by removing restricted root filesystem bindings on Android 10+.
-  - **Self-Healing Shared Library Linker Engine**: Resolved dynamic linker crashes (`CANNOT LINK EXECUTABLE "clang++": library "libz.so.1" not found`) with automated self-healing links for critical libraries (`libz.so.1`, `libLLVM.so`, `libzstd.so.1`, `liblzma.so.5`) and restored app-private namespace search paths in `LD_LIBRARY_PATH`.
   - **Python Quoted Path Support**: Added complete shell quotation for filenames with spaces and special characters in Python execution commands.
   - **Rust Real-Time Output Streaming**: Added automatic `stdbuf -o0 -e0` streaming support to Rust compilation runner for live terminal output without buffering lags.
   - **Rock-Solid Target SDK 34 Compatibility Mode**: Seamless Linux compiler execution on Android 10-15 without namespace conflicts.

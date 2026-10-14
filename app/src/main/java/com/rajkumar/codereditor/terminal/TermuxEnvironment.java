@@ -7,7 +7,11 @@ import android.system.Os;
 import android.util.Log;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.FileWriter;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -105,6 +109,7 @@ public class TermuxEnvironment {
         if (!needsExecWorkaround() || !isProotAvailable()) {
             return command;
         }
+        ensureEssentialLibraries(usrDir);
         String proot = getProotPath();
         String usr = usrDir.getAbsolutePath();
         String home = homeDir.getAbsolutePath();
@@ -267,42 +272,118 @@ public class TermuxEnvironment {
     }
 
     /**
-     * Checks and restores key shared libraries (like libz.so.1, libLLVM.so) in usr/lib.
-     * If broken symlinks or missing files are detected, copies from the real versioned
-     * file so the Android dynamic linker can always resolve DT_NEEDED dependencies.
+     * Checks and restores key shared libraries in usr/lib by converting symlinks into real physical files
+     * and providing system fallbacks. This ensures the Android Bionic dynamic linker can always
+     * resolve DT_NEEDED dependencies across all 14+ languages without namespace or symlink resolution errors.
      */
     public static void ensureEssentialLibraries(File usrDir) {
         if (usrDir == null || !usrDir.exists()) return;
         File libDir = new File(usrDir, "lib");
         if (!libDir.exists() || !libDir.isDirectory()) return;
 
+        // 1. Materialize any existing symlinks in libDir into real regular files
+        File[] allLibs = libDir.listFiles();
+        if (allLibs != null) {
+            for (File f : allLibs) {
+                try {
+                    if (java.nio.file.Files.isSymbolicLink(f.toPath())) {
+                        java.nio.file.Path targetPath = java.nio.file.Files.readSymbolicLink(f.toPath());
+                        File targetFile = targetPath.isAbsolute() ? targetPath.toFile() : new File(libDir, targetPath.toString());
+                        if (targetFile.exists() && targetFile.isFile() && targetFile.length() > 0) {
+                            copyToRealFile(f, targetFile);
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+
+        // 2. Specific essentials list with versioned and system fallbacks
         String[][] essentials = {
-            {"libz.so.1", "libz.so.1.3.2", "libz.so"},
-            {"libz.so", "libz.so.1.3.2", "libz.so.1"},
+            {"libz.so.1", "libz.so.1.3.2", "libz.so", "/system/lib64/libz.so", "/apex/com.android.runtime/lib64/bionic/libz.so", "/system/lib/libz.so"},
+            {"libz.so", "libz.so.1.3.2", "libz.so.1", "/system/lib64/libz.so", "/apex/com.android.runtime/lib64/bionic/libz.so", "/system/lib/libz.so"},
             {"libLLVM.so", "libLLVM-21.so"},
+            {"libLLVM-21.so", "libLLVM.so"},
             {"libzstd.so.1", "libzstd.so.1.5.7", "libzstd.so"},
             {"libzstd.so", "libzstd.so.1.5.7", "libzstd.so.1"},
             {"liblzma.so.5", "liblzma.so.5.8.4", "liblzma.so"},
-            {"liblzma.so", "liblzma.so.5.8.4", "liblzma.so.5"}
+            {"liblzma.so", "liblzma.so.5.8.4", "liblzma.so.5"},
+            {"libxml2.so.16", "libxml2.so.16.1.4", "libxml2.so"},
+            {"libxml2.so", "libxml2.so.16.1.4", "libxml2.so.16"},
+            {"libncursesw.so", "libncursesw.so.6.5", "libncursesw.so.6"},
+            {"libncursesw.so.6", "libncursesw.so.6.5", "libncursesw.so"},
+            {"libncurses.so", "libncursesw.so.6.5", "libncursesw.so.6", "libncursesw.so"},
+            {"libcurses.so", "libncursesw.so.6.5", "libncursesw.so.6", "libncursesw.so"},
+            {"libtinfo.so", "libncursesw.so.6.5", "libncursesw.so.6", "libtinfo.so.6"},
+            {"libtinfo.so.6", "libncursesw.so.6.5", "libncursesw.so.6"}
         };
 
         for (String[] pair : essentials) {
             String linkName = pair[0];
             File linkFile = new File(libDir, linkName);
-            if (!linkFile.exists() || linkFile.length() == 0) {
+            if (!isRealRegularFile(linkFile)) {
                 for (int i = 1; i < pair.length; i++) {
-                    File target = new File(libDir, pair[i]);
-                    if (target.exists() && target.length() > 0) {
-                        try {
-                            if (linkFile.exists()) linkFile.delete();
-                            java.nio.file.Files.copy(target.toPath(), linkFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                            linkFile.setReadable(true, false);
-                            linkFile.setExecutable(true, false);
+                    String candidate = pair[i];
+                    File target = candidate.startsWith("/") ? new File(candidate) : new File(libDir, candidate);
+                    if (target.exists() && target.isFile() && target.length() > 0) {
+                        if (copyToRealFile(linkFile, target)) {
                             break;
-                        } catch (Exception ignored) {}
+                        }
                     }
                 }
             }
+        }
+
+        // 3. Ensure Clang's builtin header directory lib/clang/latest -> 21
+        File clangDir = new File(libDir, "clang");
+        if (clangDir.exists() && clangDir.isDirectory()) {
+            File v21 = new File(clangDir, "21");
+            File latest = new File(clangDir, "latest");
+            if (v21.exists() && (!latest.exists() || java.nio.file.Files.isSymbolicLink(latest.toPath()))) {
+                try {
+                    try { Os.remove(latest.getAbsolutePath()); } catch (Exception ignored) {}
+                    try { latest.delete(); } catch (Exception ignored) {}
+                    Os.symlink("21", latest.getAbsolutePath());
+                } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    public static boolean isRealRegularFile(File file) {
+        if (file == null) return false;
+        try {
+            java.nio.file.Path path = file.toPath();
+            if (java.nio.file.Files.isSymbolicLink(path)) {
+                return false;
+            }
+            return file.exists() && file.isFile() && file.length() > 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public static boolean copyToRealFile(File dest, File src) {
+        if (src == null || !src.exists() || src.length() == 0) return false;
+        try {
+            try { Os.remove(dest.getAbsolutePath()); } catch (Exception ignored) {}
+            try { dest.delete(); } catch (Exception ignored) {}
+
+            try (InputStream in = new FileInputStream(src);
+                 OutputStream out = new FileOutputStream(dest)) {
+                byte[] buf = new byte[65536];
+                int len;
+                while ((len = in.read(buf)) > 0) {
+                    out.write(buf, 0, len);
+                }
+                out.flush();
+            }
+            dest.setReadable(true, false);
+            dest.setExecutable(true, false);
+            dest.setWritable(true, false);
+            try { Os.chmod(dest.getAbsolutePath(), 0755); } catch (Exception ignored) {}
+            return true;
+        } catch (Exception e) {
+            Log.e(TAG, "Failed copying to real file: " + dest + " from " + src, e);
+            return false;
         }
     }
 
