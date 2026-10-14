@@ -16,8 +16,8 @@ android {
     applicationId = "com.rajkumar.codereditor"
     minSdk = 24
     targetSdk = 34
-    versionCode = 27
-    versionName = "1.4.0"
+    versionCode = 28
+    versionName = "1.4.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

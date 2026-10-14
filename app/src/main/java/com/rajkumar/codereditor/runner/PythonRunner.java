@@ -23,6 +23,6 @@ public class PythonRunner implements LanguageRunner {
 
     @Override
     public String getRunCommand(String sourcePath) {
-        return "python " + sourcePath;
+        return "python \"" + sourcePath + "\"";
     }
 }
