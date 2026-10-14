@@ -349,6 +349,7 @@ public class ToolchainInstaller {
                 makeExecutables(new File(usrDir, "libexec"));
                 makeExecutables(new File(usrDir, "lib/go"));
                 makeExecutables(new File(usrDir, "lib/rustlib"));
+                TermuxEnvironment.ensureEssentialLibraries(usrDir);
 
                 // On Android 10+ (targetSdk 34), ensure binaries have proper exec flags
                 // and LD_LIBRARY_PATH will find shared libraries
@@ -563,7 +564,18 @@ public class ToolchainInstaller {
                             Os.remove(linkFile.getAbsolutePath());
                         } catch (Exception ignored) {
                         }
-                        Os.symlink(target, linkFile.getAbsolutePath());
+                        try {
+                            Os.symlink(target, linkFile.getAbsolutePath());
+                        } catch (Exception symlinkEx) {
+                            File targetFile = new File(linkFile.getParentFile(), target);
+                            if (targetFile.exists()) {
+                                java.nio.file.Files.copy(targetFile.toPath(), linkFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                                linkFile.setReadable(true, false);
+                                linkFile.setExecutable(true, false);
+                            } else {
+                                throw symlinkEx;
+                            }
+                        }
                         processed++;
                     } catch (Exception e) {
                         Log.w(TAG, "Symlink failed: " + linkFile + " -> " + target, e);

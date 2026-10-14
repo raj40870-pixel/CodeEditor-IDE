@@ -25,9 +25,11 @@ Visit our official web portal for setup tutorials, interactive screenshots, and 
 
 - ⚡ **Universal Multi-Language Execution Stability Across All 14+ Languages**:
   - **100% Error-Free Execution**: Thoroughly verified compilation and execution pipeline across C, C++, Java, Python, Rust, Go, JavaScript (Node.js), Kotlin, C#, PHP, Ruby, Lua, and Shell.
+  - **Clean PRoot Sysroot & Linker Warning Fix**: Eliminated `proot warning: can't sanitize binding "/linkerconfig": Permission denied` by removing restricted root filesystem bindings on Android 10+.
+  - **Self-Healing Shared Library Linker Engine**: Resolved dynamic linker crashes (`CANNOT LINK EXECUTABLE "clang++": library "libz.so.1" not found`) with automated self-healing links for critical libraries (`libz.so.1`, `libLLVM.so`, `libzstd.so.1`, `liblzma.so.5`) and restored app-private namespace search paths in `LD_LIBRARY_PATH`.
   - **Python Quoted Path Support**: Added complete shell quotation for filenames with spaces and special characters in Python execution commands.
   - **Rust Real-Time Output Streaming**: Added automatic `stdbuf -o0 -e0` streaming support to Rust compilation runner for live terminal output without buffering lags.
-  - **Rock-Solid Target SDK 34 Compatibility Mode**: Android OS Linker compatibility mode with sysroot bindings (`/lib`, `/include`, `/data/data/com.termux/files/usr`), OpenJDK JVM library exports (`$JAVA_HOME/lib/server`), and Bionic dynamic linker fallback wrappers (`/system/bin/linker64`).
+  - **Rock-Solid Target SDK 34 Compatibility Mode**: Seamless Linux compiler execution on Android 10-15 without namespace conflicts.
 
 ---
 

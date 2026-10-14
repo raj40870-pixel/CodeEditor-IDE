@@ -54,6 +54,7 @@ public class TermuxEnvironment {
         binCacheDir.setExecutable(true, false);
         binCacheDir.setWritable(true, false);
         binCacheDir.setReadable(true, false);
+        ensureEssentialLibraries(usrDir);
         fixBinaryPermissions(binDir);
         setupDefaultScripts();
         if (needsExecWorkaround()) {
@@ -128,13 +129,10 @@ public class TermuxEnvironment {
         sb.append(shellQuote(proot))
           .append(" -0")
           .append(" -b ").append(shellQuote(usr + ":/usr"))
-          .append(" -b ").append(shellQuote(usr + "/bin:/bin"))
-          .append(" -b ").append(shellQuote(usr + "/lib:/lib"))
-          .append(" -b ").append(shellQuote(usr + "/include:/include"))
-          .append(" -b ").append(shellQuote(home + ":/home"))
-          .append(" -b ").append(shellQuote(tmp + ":/tmp"))
           .append(" -b ").append(shellQuote(usr + ":/data/data/com.termux/files/usr"))
+          .append(" -b ").append(shellQuote(home + ":/home"))
           .append(" -b ").append(shellQuote(home + ":/data/data/com.termux/files/home"))
+          .append(" -b ").append(shellQuote(tmp + ":/tmp"))
           .append(" -b ").append(shellQuote("/dev:/dev"))
           .append(" -b ").append(shellQuote("/proc:/proc"));
 
@@ -144,12 +142,6 @@ public class TermuxEnvironment {
         if (new File("/apex").exists()) {
             sb.append(" -b ").append(shellQuote("/apex:/apex"));
         }
-        if (new File("/vendor").exists()) {
-            sb.append(" -b ").append(shellQuote("/vendor:/vendor"));
-        }
-        if (new File("/linkerconfig").exists()) {
-            sb.append(" -b ").append(shellQuote("/linkerconfig:/linkerconfig"));
-        }
 
         if (!isMappedProotPath(prootWorkingDir, "/home")
                 && !isMappedProotPath(prootWorkingDir, "/usr")) {
@@ -157,7 +149,7 @@ public class TermuxEnvironment {
         }
 
         sb.append(" -w ").append(shellQuote(prootWorkingDir))
-          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:/bin:/system/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:/lib:$LD_LIBRARY_PATH; if [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; elif [ -d /usr/lib/jvm/java-17-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-17-openjdk; fi; if [ -n \"$JAVA_HOME\" ]; then export PATH=$JAVA_HOME/bin:$PATH; export LD_LIBRARY_PATH=$JAVA_HOME/lib:$JAVA_HOME/lib/server:$LD_LIBRARY_PATH; fi; ")
+          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:").append(usr).append("/lib:$LD_LIBRARY_PATH; if [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; elif [ -d /usr/lib/jvm/java-17-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-17-openjdk; fi; if [ -n \"$JAVA_HOME\" ]; then export PATH=$JAVA_HOME/bin:$PATH; export LD_LIBRARY_PATH=$JAVA_HOME/lib:$JAVA_HOME/lib/server:$LD_LIBRARY_PATH; fi; ")
           .append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
     }
@@ -268,8 +260,49 @@ public class TermuxEnvironment {
                 } catch (Exception ignored) {}
             }
         }
+        ensureEssentialLibraries(usrDir);
         if (needsExecWorkaround()) {
             setupExecWrappers();
+        }
+    }
+
+    /**
+     * Checks and restores key shared libraries (like libz.so.1, libLLVM.so) in usr/lib.
+     * If broken symlinks or missing files are detected, copies from the real versioned
+     * file so the Android dynamic linker can always resolve DT_NEEDED dependencies.
+     */
+    public static void ensureEssentialLibraries(File usrDir) {
+        if (usrDir == null || !usrDir.exists()) return;
+        File libDir = new File(usrDir, "lib");
+        if (!libDir.exists() || !libDir.isDirectory()) return;
+
+        String[][] essentials = {
+            {"libz.so.1", "libz.so.1.3.2", "libz.so"},
+            {"libz.so", "libz.so.1.3.2", "libz.so.1"},
+            {"libLLVM.so", "libLLVM-21.so"},
+            {"libzstd.so.1", "libzstd.so.1.5.7", "libzstd.so"},
+            {"libzstd.so", "libzstd.so.1.5.7", "libzstd.so.1"},
+            {"liblzma.so.5", "liblzma.so.5.8.4", "liblzma.so"},
+            {"liblzma.so", "liblzma.so.5.8.4", "liblzma.so.5"}
+        };
+
+        for (String[] pair : essentials) {
+            String linkName = pair[0];
+            File linkFile = new File(libDir, linkName);
+            if (!linkFile.exists() || linkFile.length() == 0) {
+                for (int i = 1; i < pair.length; i++) {
+                    File target = new File(libDir, pair[i]);
+                    if (target.exists() && target.length() > 0) {
+                        try {
+                            if (linkFile.exists()) linkFile.delete();
+                            java.nio.file.Files.copy(target.toPath(), linkFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                            linkFile.setReadable(true, false);
+                            linkFile.setExecutable(true, false);
+                            break;
+                        } catch (Exception ignored) {}
+                    }
+                }
+            }
         }
     }
 
@@ -352,13 +385,11 @@ public class TermuxEnvironment {
         env.put("HOME", home);
 
         // Build PATH: include nativeLibraryDir first for exec-capable binaries,
-        // then wrappers for dynamic linker bypass, then usr/bin for downloaded toolchains, then system paths
+        // then usr/bin for downloaded toolchains, then system paths
         StringBuilder pathBuilder = new StringBuilder();
         if (nativeLibDir != null) {
             pathBuilder.append(nativeLibDir).append(":");
         }
-        File wrappersDir = new File(binDir, "wrappers");
-        pathBuilder.append(wrappersDir.getAbsolutePath()).append(":");
         pathBuilder.append(bin).append(":");
         pathBuilder.append(bin).append("/applets:");
         pathBuilder.append("/system/bin:/system/xbin");
