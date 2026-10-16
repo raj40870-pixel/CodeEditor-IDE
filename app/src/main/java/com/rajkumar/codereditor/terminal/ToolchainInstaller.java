@@ -354,6 +354,8 @@ public class ToolchainInstaller {
                 makeExecutables(new File(usrDir, "libexec"));
                 makeExecutables(new File(usrDir, "lib/go"));
                 makeExecutables(new File(usrDir, "lib/rustlib"));
+                makeExecutables(new File(usrDir, "lib/jvm"));
+                makeExecutables(new File(usrDir, "opt"));
                 TermuxEnvironment.ensureEssentialLibraries(usrDir);
 
                 // On Android 10+ (targetSdk 34), ensure binaries have proper exec flags
