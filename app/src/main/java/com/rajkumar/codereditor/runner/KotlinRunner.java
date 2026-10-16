@@ -13,12 +13,12 @@ public class KotlinRunner implements LanguageRunner {
 
     @Override
     public String getVersionCommand() {
-        return "kotlinc -version";
+        return "export KOTLIN_HOME=\"$(if [ -d /usr/opt/kotlin ]; then echo /usr/opt/kotlin; elif [ -d \"$PREFIX/opt/kotlin\" ]; then echo \"$PREFIX/opt/kotlin\"; else echo \"$PREFIX\"; fi)\" && bash \"$(if [ -f \"$KOTLIN_HOME/bin/kotlinc\" ]; then echo \"$KOTLIN_HOME/bin/kotlinc\"; else command -v kotlinc 2>/dev/null || echo \"kotlinc\"; fi)\" -version";
     }
 
     @Override
     public String getCompileCommand(String sourcePath, String outputPath) {
-        return "mkdir -p \"$HOME/.bin_cache\" && export KOTLIN_HOME=\"$(if [ -d /usr/opt/kotlin ]; then echo /usr/opt/kotlin; elif [ -d \"$PREFIX/opt/kotlin\" ]; then echo \"$PREFIX/opt/kotlin\"; else echo \"$PREFIX\"; fi)\" && kotlinc -J-Djansi.graceful=true -J-Djansi.passthrough=true -J-Dkotlin.colors.enabled=false \"" + sourcePath + "\" -include-runtime -d \"$HOME/.bin_cache/app.jar\"";
+        return "mkdir -p \"$HOME/.bin_cache\" && export KOTLIN_HOME=\"$(if [ -d /usr/opt/kotlin ]; then echo /usr/opt/kotlin; elif [ -d \"$PREFIX/opt/kotlin\" ]; then echo \"$PREFIX/opt/kotlin\"; else echo \"$PREFIX\"; fi)\" && bash \"$(if [ -f \"$KOTLIN_HOME/bin/kotlinc\" ]; then echo \"$KOTLIN_HOME/bin/kotlinc\"; else command -v kotlinc 2>/dev/null || echo \"kotlinc\"; fi)\" -J-Djansi.graceful=true -J-Djansi.passthrough=true -J-Dkotlin.colors.enabled=false \"" + sourcePath + "\" -include-runtime -d \"$HOME/.bin_cache/app.jar\"";
     }
 
     @Override

@@ -134,12 +134,9 @@ public class AppUpdateManager {
         if (activity.isFinishing() || activity.isDestroyed()) return;
 
         new AlertDialog.Builder(activity)
-                .setTitle("🚀 New Update Available (v" + versionName + ")")
-                .setMessage(releaseNotes + "\n\nDo you want to download and install this update directly in the app?")
-                .setPositiveButton("Update Now", (dialog, which) -> {
-                    startInAppDownloadAndInstall(activity, apkUrl, versionName);
-                })
-                .setNeutralButton("Visit Website", (dialog, which) -> {
+                .setTitle("🚀 New Update Available: v" + versionName)
+                .setMessage(releaseNotes + "\n\nA newer version is available. Please visit our official website to download the latest update.")
+                .setPositiveButton("🌐 Open Website", (dialog, which) -> {
                     openWebsite(activity);
                 })
                 .setNegativeButton("Later", null)
