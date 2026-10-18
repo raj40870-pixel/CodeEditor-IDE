@@ -2,8 +2,8 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.5_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.5.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.5.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.5.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.6_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.6.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.6.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.6.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -16,8 +16,17 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.4.5, versionCode 32)**: [Download CodeEditor-v1.4.5.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.5.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.4.6, versionCode 33)**: [Download CodeEditor-v1.4.6.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.6.apk) *(Target SDK 34 Compatibility Mode, package `app.code.editor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
+
+---
+
+## 🚀 What's New in Version 1.4.6 (versionCode 33)
+
+- 📦 **Standardized Modern Package Name (`app.code.editor`)**:
+  - Transitioned package namespace to `app.code.editor` for clean, professional store listings (Indus Appstore & Google Play compliance).
+  - Fully detached from legacy developer handles with zero dots/formatting conflicts.
+  - Retained full cryptographic signing keystore compatibility and FileProvider authorities.
 
 ---
 

@@ -13,11 +13,11 @@ android {
   compileSdk = 36
 
   defaultConfig {
-    applicationId = "com.rajkumar.codereditor"
+    applicationId = "app.code.editor"
     minSdk = 24
     targetSdk = 34
-    versionCode = 32
-    versionName = "1.4.5"
+    versionCode = 33
+    versionName = "1.4.6"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
