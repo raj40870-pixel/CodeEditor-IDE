@@ -23,7 +23,7 @@ public class CSharpRunner implements LanguageRunner {
             base = base.substring(base.lastIndexOf('/') + 1);
         }
         String exe = "$HOME/.bin_cache/" + base + ".exe";
-        return "mkdir -p \"$HOME/.bin_cache\" && mcs \"" + sourcePath + "\" -out:\"" + exe + "\"";
+        return "mkdir -p \"$HOME/.bin_cache\" && export MONO_PATH=\"$(if [ -f /usr/lib/mono/4.5/mcs.exe ]; then echo /usr/lib/mono/4.5; elif [ -f \"$PREFIX/lib/mono/4.5/mcs.exe\" ]; then echo \"$PREFIX/lib/mono/4.5\"; elif [ -f /data/data/com.termux/files/usr/lib/mono/4.5/mcs.exe ]; then echo /data/data/com.termux/files/usr/lib/mono/4.5; else echo \"$PREFIX/lib/mono/4.5\"; fi)\" && if [ -f \"$MONO_PATH/mcs.exe\" ]; then mono \"$MONO_PATH/mcs.exe\" \"" + sourcePath + "\" -out:\"" + exe + "\"; else mcs \"" + sourcePath + "\" -out:\"" + exe + "\"; fi";
     }
 
     @Override

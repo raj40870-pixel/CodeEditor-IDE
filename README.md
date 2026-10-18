@@ -2,8 +2,8 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.4_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.4.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.4.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.4.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.5_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.5.apk)
+[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.5.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.5.apk)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -16,8 +16,22 @@
 Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
 
 - 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.4.4, versionCode 31)**: [Download CodeEditor-v1.4.4.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.4.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
+- ⬇️ **Latest APK Download (v1.4.5, versionCode 32)**: [Download CodeEditor-v1.4.5.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.5.apk) *(Target SDK 34 Compatibility Mode, package `com.rajkumar.codereditor`)*
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
+
+---
+
+## 🚀 What's New in Version 1.4.5 (versionCode 32)
+
+- ⚡ **Pure Java Kotlin Compilation Engine (Zero-Bash Dependency)**:
+  - **Eliminated `bash: inaccessible or not found`**: Compiles Kotlin source files directly using OpenJDK 21 runtime and the standalone `kotlin-compiler.jar` (`org.jetbrains.kotlin.cli.jvm.K2JVMCompiler`), entirely bypassing external bash shell script dependencies and packaging into `$HOME/.bin_cache/app.jar` with native `java -jar` execution.
+- ⚡ **Direct Mono C# (`mcs.exe`) Compilation Engine**:
+  - **Eliminated Exit Code 126 (`/data/data/com.termux/files/usr/bin/mcs: No such file or directory`)**: Bypasses the broken Termux shell shebang by executing `mono` directly with `mcs.exe` (`mono "$MONO_PATH/mcs.exe" "$sourcePath" -out:"$exe"`), providing flawless C# compilation and execution across all Android devices.
+- ⚡ **Universal Shell Script (`.sh`) Execution**:
+  - Updated `ShellRunner` with transparent fallback to Android's native `/system/bin/sh` whenever Termux `bash` is not installed, allowing `.sh` scripts to run out of the box.
+- 🛡️ **Self-Healing Environment Wrappers & PRoot Sysroot Enhancements**:
+  - Automatically provisions self-healing `/bin/sh` and `/bin/bash` wrapper scripts in `$PREFIX/bin` during initialization.
+  - Added `-b /system/bin/sh:/bin/sh` and `-b usr/etc:/etc` mounts into PRoot execution sandbox with automatic `MONO_PATH` configuration.
 
 ---
 

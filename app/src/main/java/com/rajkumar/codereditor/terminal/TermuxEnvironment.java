@@ -144,6 +144,12 @@ public class TermuxEnvironment {
         if (new File("/system").exists()) {
             sb.append(" -b ").append(shellQuote("/system:/system"));
         }
+        if (new File("/system/bin/sh").exists()) {
+            sb.append(" -b ").append(shellQuote("/system/bin/sh:/bin/sh"));
+        }
+        if (new File(usr, "etc").exists()) {
+            sb.append(" -b ").append(shellQuote(usr + "/etc:/etc"));
+        }
         if (new File("/apex").exists()) {
             sb.append(" -b ").append(shellQuote("/apex:/apex"));
         }
@@ -160,7 +166,7 @@ public class TermuxEnvironment {
         }
 
         sb.append(" -w ").append(shellQuote(prootWorkingDir))
-          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:").append(usr).append("/lib:$LD_LIBRARY_PATH; if [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; elif [ -d /usr/lib/jvm/java-17-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-17-openjdk; fi; if [ -n \"$JAVA_HOME\" ]; then export PATH=$PATH:$JAVA_HOME/bin; export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$JAVA_HOME/lib:$JAVA_HOME/lib/server; export JAVA_OPTS=\"-Djansi.graceful=true -Djansi.passthrough=true -Dkotlin.colors.enabled=false $JAVA_OPTS\"; fi; if [ -d /usr/opt/kotlin ]; then export KOTLIN_HOME=/usr/opt/kotlin; export PATH=/usr/opt/kotlin/bin:$PATH; elif [ -d \"$PREFIX/opt/kotlin\" ]; then export KOTLIN_HOME=\"$PREFIX/opt/kotlin\"; export PATH=\"$PREFIX/opt/kotlin/bin:$PATH\"; elif [ -d /data/data/com.termux/files/usr/opt/kotlin ]; then export KOTLIN_HOME=/data/data/com.termux/files/usr/opt/kotlin; export PATH=/data/data/com.termux/files/usr/opt/kotlin/bin:$PATH; fi; ")
+          .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:").append(usr).append("/lib:$LD_LIBRARY_PATH; export MONO_PATH=/usr/lib/mono/4.5:/data/data/com.termux/files/usr/lib/mono/4.5; if [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; elif [ -d /usr/lib/jvm/java-17-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-17-openjdk; fi; if [ -n \"$JAVA_HOME\" ]; then export PATH=$PATH:$JAVA_HOME/bin; export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$JAVA_HOME/lib:$JAVA_HOME/lib/server; export JAVA_OPTS=\"-Djansi.graceful=true -Djansi.passthrough=true -Dkotlin.colors.enabled=false $JAVA_OPTS\"; fi; if [ -d /usr/opt/kotlin ]; then export KOTLIN_HOME=/usr/opt/kotlin; export PATH=/usr/opt/kotlin/bin:$PATH; elif [ -d \"$PREFIX/opt/kotlin\" ]; then export KOTLIN_HOME=\"$PREFIX/opt/kotlin\"; export PATH=\"$PREFIX/opt/kotlin/bin:$PATH\"; elif [ -d /data/data/com.termux/files/usr/opt/kotlin ]; then export KOTLIN_HOME=/data/data/com.termux/files/usr/opt/kotlin; export PATH=/data/data/com.termux/files/usr/opt/kotlin/bin:$PATH; fi; ")
           .append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
     }
@@ -456,6 +462,38 @@ public class TermuxEnvironment {
                 java.nio.file.Files.write(aptFile.toPath(), aptScript.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 aptFile.setExecutable(true, false);
                 aptFile.setReadable(true, false);
+            }
+
+            // Ensure sh and bash exist in binDir so shebangs like #!/data/data/com.termux/files/usr/bin/sh, #!/bin/sh and bash scripts always work!
+            File shFile = new File(binDir, "sh");
+            if (!shFile.exists() || shFile.length() == 0) {
+                String shScript = "#!/system/bin/sh\nexec /system/bin/sh \"$@\"\n";
+                java.nio.file.Files.write(shFile.toPath(), shScript.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                shFile.setExecutable(true, false);
+                shFile.setReadable(true, false);
+                try { Os.chmod(shFile.getAbsolutePath(), 0755); } catch (Exception ignored) {}
+            }
+
+            File bashFile = new File(binDir, "bash");
+            if (!bashFile.exists() || bashFile.length() == 0) {
+                String bashScript = "#!/system/bin/sh\nexec /system/bin/sh \"$@\"\n";
+                java.nio.file.Files.write(bashFile.toPath(), bashScript.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                bashFile.setExecutable(true, false);
+                bashFile.setReadable(true, false);
+                try { Os.chmod(bashFile.getAbsolutePath(), 0755); } catch (Exception ignored) {}
+            }
+
+            // Ensure mcs wrapper script doesn't fail with inaccessible /data/data/com.termux shebang
+            File mcsFile = new File(binDir, "mcs");
+            if (mcsFile.exists()) {
+                String mcsScript = "#!/system/bin/sh\n"
+                    + "MONO_BIN=\"$(if command -v mono >/dev/null 2>&1; then command -v mono; elif [ -x /usr/bin/mono ]; then echo /usr/bin/mono; elif [ -x \"$PREFIX/bin/mono\" ]; then echo \"$PREFIX/bin/mono\"; else echo /data/data/com.termux/files/usr/bin/mono; fi)\"\n"
+                    + "MCS_EXE=\"$(if [ -f /usr/lib/mono/4.5/mcs.exe ]; then echo /usr/lib/mono/4.5/mcs.exe; elif [ -f \"$PREFIX/lib/mono/4.5/mcs.exe\" ]; then echo \"$PREFIX/lib/mono/4.5/mcs.exe\"; else echo /data/data/com.termux/files/usr/lib/mono/4.5/mcs.exe; fi)\"\n"
+                    + "exec \"$MONO_BIN\" $MONO_OPTIONS \"$MCS_EXE\" \"$@\"\n";
+                java.nio.file.Files.write(mcsFile.toPath(), mcsScript.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                mcsFile.setExecutable(true, false);
+                mcsFile.setReadable(true, false);
+                try { Os.chmod(mcsFile.getAbsolutePath(), 0755); } catch (Exception ignored) {}
             }
         } catch (Exception ignored) {}
     }

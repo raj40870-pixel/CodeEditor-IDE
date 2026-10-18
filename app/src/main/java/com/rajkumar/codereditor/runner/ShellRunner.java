@@ -13,7 +13,7 @@ public class ShellRunner implements LanguageRunner {
 
     @Override
     public String getVersionCommand() {
-        return "bash --version";
+        return "if command -v bash >/dev/null 2>&1; then bash --version; else sh --version 2>/dev/null || echo \"Shell: /system/bin/sh\"; fi";
     }
 
     @Override
@@ -23,6 +23,6 @@ public class ShellRunner implements LanguageRunner {
 
     @Override
     public String getRunCommand(String sourcePath) {
-        return "bash \"" + sourcePath + "\"";
+        return "if command -v bash >/dev/null 2>&1; then bash \"" + sourcePath + "\"; else sh \"" + sourcePath + "\"; fi";
     }
 }
