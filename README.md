@@ -2,8 +2,7 @@
 ### *A Powerful, Standalone Multi-Language Mobile IDE & Compiler for Android*
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.6_Signed-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.6.apk)
-[![Direct APK Download](https://img.shields.io/badge/Direct_Download-CodeEditor--v1.4.6.apk-blue?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.6.apk)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.6_Portal-success?style=for-the-badge&logo=android&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_15-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -11,12 +10,12 @@
 
 ---
 
-## 🌐 Official Website & Direct APK Download
+## 🌐 Official Website Portal
 
-Visit our official web portal for setup tutorials, interactive screenshots, and one-tap APK installation:
+Download the APK, view visual setup tutorials, and explore compiler documentation exclusively on our official web portal:
 
-- 🔗 **Official Website**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
-- ⬇️ **Latest APK Download (v1.4.6, versionCode 33)**: [Download CodeEditor-v1.4.6.apk](https://code-eidter-apk-website.vercel.app/apk/CodeEditor-v1.4.6.apk) *(Target SDK 34 Compatibility Mode, package `app.code.editor`)*
+- 🔗 **Official Website & Download Hub**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
+- 📱 **Latest Release**: Version 1.4.6 (versionCode 33, Target SDK 34 Compatibility Mode, package `app.code.editor`) — available directly on the web portal.
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
 
 ---
