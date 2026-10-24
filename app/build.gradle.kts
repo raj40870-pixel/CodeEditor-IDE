@@ -15,9 +15,9 @@ android {
   defaultConfig {
     applicationId = "app.code.editor"
     minSdk = 24
-    targetSdk = 34
-    versionCode = 34
-    versionName = "1.4.7"
+    targetSdk = 36
+    versionCode = 35
+    versionName = "1.4.8"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
