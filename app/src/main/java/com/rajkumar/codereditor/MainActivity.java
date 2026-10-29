@@ -1650,6 +1650,9 @@ public class MainActivity extends AppCompatActivity {
                 return "rust";
             }
         } else if ("Kotlin".equalsIgnoreCase(langName)) {
+            if (!new File(usrBin, "java").exists()) {
+                return "java";
+            }
             if (!new File(usrBin, "kotlinc").exists()) {
                 return "kotlin";
             }
