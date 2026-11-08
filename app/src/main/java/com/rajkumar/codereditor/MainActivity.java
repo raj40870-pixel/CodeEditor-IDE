@@ -1071,12 +1071,6 @@ public class MainActivity extends AppCompatActivity {
                     String rawName = etInput.getText().toString().trim();
                     if (!rawName.isEmpty()) {
                         String name = rawName.replaceAll("\\s*\\.\\s*", ".");
-                        if (name.toLowerCase().endsWith(".java")) {
-                            String base = name.substring(0, name.length() - 5);
-                            if (!base.isEmpty() && Character.isLowerCase(base.charAt(0))) {
-                                name = Character.toUpperCase(base.charAt(0)) + (base.length() > 1 ? base.substring(1) : "") + ".java";
-                            }
-                        }
                         FSNode newFileNode = parentNode.createChildFile(this, name);
                         if (newFileNode != null) {
                             String template = TemplateManager.getTemplate(name);
@@ -1759,7 +1753,7 @@ public class MainActivity extends AppCompatActivity {
         String runFile = fileName;
         String runOutput = outputBinary;
 
-        // 4. Smart Java class name synchronization
+        // 4. Smart Java class name synchronization via build cache (prevents duplicate files in workspace)
         if ("Java".equalsIgnoreCase(langName)) {
             String editorText = binding.codeEditor.getText().toString();
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("public\\s+class\\s+([A-Za-z0-9_]+)").matcher(editorText);
@@ -1767,15 +1761,21 @@ public class MainActivity extends AppCompatActivity {
                 String publicClass = m.group(1);
                 String expectedName = publicClass + ".java";
                 if (!fileName.equals(expectedName)) {
-                    File properFile = new File(workingDir, expectedName);
                     try {
+                        File binCacheDir = com.rajkumar.codereditor.util.BinaryCacheManager.getBinaryCacheDir(this);
+                        File properFile = new File(binCacheDir, expectedName);
                         java.nio.file.Files.write(properFile.toPath(), editorText.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                        runFile = expectedName;
+                        runFile = binDir + "/" + expectedName;
                         runOutput = binDir + "/" + publicClass + ".out";
-                        binding.terminalView.appendOutput("\u001B[33mℹ️ Java public class '" + publicClass + "' matched: syncing '" + expectedName + "'\u001B[0m\n");
                     } catch (Exception ignored) {}
                 } else {
                     runOutput = binDir + "/" + publicClass + ".out";
+                }
+            } else {
+                java.util.regex.Matcher mClass = java.util.regex.Pattern.compile("class\\s+([A-Za-z0-9_]+)").matcher(editorText);
+                if (mClass.find()) {
+                    String className = mClass.group(1);
+                    runOutput = binDir + "/" + className + ".out";
                 }
             }
         }

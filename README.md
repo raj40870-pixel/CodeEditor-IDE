@@ -3,11 +3,12 @@
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
 [![Indus Appstore](https://img.shields.io/badge/Indus_Appstore-Live_on_Store-00C853?style=for-the-badge&logo=googleplay&logoColor=white)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.8_Store_Build-success?style=for-the-badge&logo=android&logoColor=white)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.9_Store_Build-success?style=for-the-badge&logo=android&logoColor=white)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_16-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
 [![License](https://img.shields.io/badge/License-MIT-orange?style=for-the-badge)](LICENSE)
+[![Source Backup](https://img.shields.io/badge/Source_Backup-Latest_ZIP-blueviolet?style=for-the-badge&logo=archive&logoColor=white)](TermCode-IDE-Latest-Source.zip)
 
 ---
 
@@ -17,8 +18,18 @@ Download the APK, view visual setup tutorials, and explore compiler documentatio
 
 - 🔗 **Official Website Portal**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
 - 🏪 **Official Store Listing (Indus Appstore)**: [CodeEditor IDE on Indus Appstore](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
-- 📱 **Latest Release**: Version 1.4.8 (versionCode 35, Target SDK 36 Compatibility Mode, package `app.code.editor`) — Live on Indian App Store.
+- 📱 **Latest Release**: Version 1.4.9 (versionCode 36, Target SDK 36 Compatibility Mode, package `app.code.editor`) — Live on Indian App Store.
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
+
+---
+
+## 🚀 What's New in Version 1.4.9 (versionCode 36)
+
+- 🛠️ **Smart Java Class Sync to Build Cache (`$HOME/.bin_cache`)**:
+  - **Zero Duplicate Files in User Workspace**: Completely resolved the duplicate Java file creation bug where running files like `class.java` or `main.java` previously generated extra `.java` source files in the project directory.
+  - **Isolated Build Cache Execution**: All class synchronization and compilation artifacts are strictly routed to the isolated `$HOME/.bin_cache` sandbox, keeping user workspace pristine.
+  - **Exact Filename Retention**: File creation preserves exact user-typed names without forced casing modifications.
+  - **Automated 24-Hour Cache Lifecycle**: Temporary compilation artifacts in `$HOME/.bin_cache` are managed and automatically purged after 24 hours.
 
 ---
 
