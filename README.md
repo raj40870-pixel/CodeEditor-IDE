@@ -3,7 +3,7 @@
 
 [![Official Website](https://img.shields.io/badge/Official_Website-Live_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://code-eidter-apk-website.vercel.app/)
 [![Indus Appstore](https://img.shields.io/badge/Indus_Appstore-Live_on_Store-00C853?style=for-the-badge&logo=googleplay&logoColor=white)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
-[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.4.9_Store_Build-success?style=for-the-badge&logo=android&logoColor=white)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
+[![Latest Release](https://img.shields.io/badge/Latest_Release-v1.40_Store_Build-success?style=for-the-badge&logo=android&logoColor=white)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
 [![Platform](https://img.shields.io/badge/Platform-Android_7.0_to_16-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://android.com)
 [![Languages](https://img.shields.io/badge/Languages-14+-blue?style=for-the-badge&logo=codeforces&logoColor=white)](#-supported-languages--starter-files)
 [![Compiler CDN](https://img.shields.io/badge/Compiler_Library-Official_CDN-purple?style=for-the-badge&logo=gnubash&logoColor=white)](https://github.com/raj40870-pixel/library)
@@ -18,8 +18,23 @@ Download the APK, view visual setup tutorials, and explore compiler documentatio
 
 - 🔗 **Official Website Portal**: [https://code-eidter-apk-website.vercel.app/](https://code-eidter-apk-website.vercel.app/)
 - 🏪 **Official Store Listing (Indus Appstore)**: [CodeEditor IDE on Indus Appstore](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
-- 📱 **Latest Release**: Version 1.4.9 (versionCode 36, Target SDK 36 Compatibility Mode, package `app.code.editor`) — Live on Indian App Store.
+- 📱 **Latest Release**: Version 1.40 (versionCode 37, Target SDK 36 Compatibility Mode, package `app.code.editor`) — Indus Appstore Build with Linux Environment CDN Integration.
 - 🗃️ **Compiler Toolchains CDN**: [Library Toolchain Packages](https://github.com/raj40870-pixel/library)
+
+---
+
+## 🚀 What's New in Version 1.40 (versionCode 37)
+
+- 🌐 **Built-in Linux Environment CDN Integration**:
+  - **Direct Official CDN Download**: Full official Linux bootstrap environment (`bootstrap-aarch64.zip`, 32.8 MB) is now hosted directly on the official `library` CDN (`v1.3.1`), eliminating external Termux server 504 Gateway Time-out errors.
+  - **Multi-Hop Network Redirect Engine**: Upgraded `TermuxBootstrapInstaller.java` with automatic multi-hop redirect resolution (up to 6 hops) and 45s/60s network timeouts for fast, resilient installation.
+- ⚡ **Multi-Hop CDN Redirect Handling for Compiler Toolchains**:
+  - Upgraded `ToolchainInstaller.java` to support multi-hop redirect chains across GitHub CDN and Azure cloud storage blobs.
+  - Generous timeouts (45s connect, 120s read) and real SHA-256 integrity verification ensuring zero corrupted toolchain downloads.
+- 🏪 **Indus Appstore Version Code 37 Compliance**:
+  - Incremented `versionCode` to 37 and `versionName` to `1.40` for seamless in-progress app update submission on Indus Appstore (PhonePe) without draft conflicts.
+- 🛠️ **Official Terminal `install.sh` Integration**:
+  - Deployed official `install.sh` on `main` branch of library repository for terminal-based toolchain installations supporting both `app.code.editor` and custom `$PREFIX` paths.
 
 ---
 
