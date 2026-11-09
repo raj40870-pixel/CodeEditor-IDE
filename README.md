@@ -34,20 +34,15 @@ Download the APK, view visual setup tutorials, and explore compiler documentatio
   - Generous timeouts (45s connect, 120s read) and real SHA-256 integrity verification ensuring zero corrupted toolchain downloads.
 - 🏪 **Indus Appstore Version Code 37 Compliance**:
   - Incremented `versionCode` to 37 and `versionName` to `1.40` for seamless in-progress app update submission on Indus Appstore (PhonePe) without draft conflicts.
+- 🛠️ **Smart Java Class Sync to Build Cache (`$HOME/.bin_cache`)**:
+  - Zero duplicate files in user workspaces by routing class compilation and symbol artifacts to an isolated cache.
+  - Automated 24-hour cache lifecycle and exact filename preservation.
 - 🛠️ **Official Terminal `install.sh` Integration**:
   - Deployed official `install.sh` on `main` branch of library repository for terminal-based toolchain installations supporting both `app.code.editor` and custom `$PREFIX` paths.
 
 ---
 
-## 🚀 What's New in Version 1.4.9 (versionCode 36)
 
-- 🛠️ **Smart Java Class Sync to Build Cache (`$HOME/.bin_cache`)**:
-  - **Zero Duplicate Files in User Workspace**: Completely resolved the duplicate Java file creation bug where running files like `class.java` or `main.java` previously generated extra `.java` source files in the project directory.
-  - **Isolated Build Cache Execution**: All class synchronization and compilation artifacts are strictly routed to the isolated `$HOME/.bin_cache` sandbox, keeping user workspace pristine.
-  - **Exact Filename Retention**: File creation preserves exact user-typed names without forced casing modifications.
-  - **Automated 24-Hour Cache Lifecycle**: Temporary compilation artifacts in `$HOME/.bin_cache` are managed and automatically purged after 24 hours.
-
----
 
 ## 🚀 What's New in Version 1.4.8 (versionCode 35)
 
