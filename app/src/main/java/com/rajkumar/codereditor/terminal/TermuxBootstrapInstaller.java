@@ -85,7 +85,15 @@ public class TermuxBootstrapInstaller {
     }
 
     public static String getBootstrapUrl(String arch) {
-        return "https://github.com/termux/termux-packages/releases/download/bootstrap-2026.09.20-r1%2Bapt.android-7/bootstrap-" + arch + ".zip";
+        return "https://github.com/raj40870-pixel/library/releases/download/v1.3.1/bootstrap-" + arch + ".zip";
+    }
+
+    public static String[] getBootstrapUrls(String arch) {
+        return new String[] {
+            "https://github.com/raj40870-pixel/library/releases/download/v1.3.1/bootstrap-" + arch + ".zip",
+            "https://github.com/termux/termux-packages/releases/download/bootstrap-2026.09.20-r1%2Bapt.android-7/bootstrap-" + arch + ".zip",
+            "https://github.com/termux/termux-packages/releases/download/bootstrap-2026.11.08-r1%2Bapt.android-7/bootstrap-" + arch + ".zip"
+        };
     }
 
     public static void install(Context context, InstallCallback callback) {
@@ -93,56 +101,94 @@ public class TermuxBootstrapInstaller {
             File tempZip = new File(context.getCacheDir(), "bootstrap.zip");
             try {
                 String arch = getArch();
-                String downloadUrl = getBootstrapUrl(arch);
+                String[] candidateUrls = getBootstrapUrls(arch);
+                boolean downloaded = false;
+                Exception lastException = null;
 
-                callback.onProgress("Connecting to Linux package repository...", 5);
-                Log.d(TAG, "Downloading bootstrap from: " + downloadUrl);
+                for (String downloadUrl : candidateUrls) {
+                    try {
+                        callback.onProgress("Connecting to Linux package repository...", 5);
+                        Log.d(TAG, "Attempting bootstrap download from: " + downloadUrl);
 
-                URL url = new URL(downloadUrl);
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; CodeEditor)");
-                conn.setInstanceFollowRedirects(true);
-                conn.setConnectTimeout(20000);
-                conn.setReadTimeout(30000);
+                        URL currentUrl = new URL(downloadUrl);
+                        HttpURLConnection conn = null;
+                        int redirects = 0;
 
-                int responseCode = conn.getResponseCode();
-                if (responseCode == HttpURLConnection.HTTP_MOVED_TEMP || responseCode == HttpURLConnection.HTTP_MOVED_PERM || responseCode == 307 || responseCode == 308) {
-                    String redirect = conn.getHeaderField("Location");
-                    if (redirect != null) {
-                        conn.disconnect();
-                        url = new URL(redirect);
-                        conn = (HttpURLConnection) url.openConnection();
-                        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; CodeEditor)");
-                        conn.setConnectTimeout(20000);
-                        conn.setReadTimeout(30000);
-                    }
-                }
+                        while (redirects < 6) {
+                            conn = (HttpURLConnection) currentUrl.openConnection();
+                            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; CodeEditor)");
+                            conn.setInstanceFollowRedirects(true);
+                            conn.setConnectTimeout(45000);
+                            conn.setReadTimeout(60000);
 
-                int totalSize = conn.getContentLength();
-                InputStream in = conn.getInputStream();
-                OutputStream out = new FileOutputStream(tempZip);
-
-                byte[] buffer = new byte[8192];
-                int read;
-                long totalDownloaded = 0;
-                int lastPercent = -1;
-
-                while ((read = in.read(buffer)) != -1) {
-                    out.write(buffer, 0, read);
-                    totalDownloaded += read;
-                    if (totalSize > 0) {
-                        int percent = (int) ((totalDownloaded * 60) / totalSize);
-                        if (percent != lastPercent) {
-                            lastPercent = percent;
-                            callback.onProgress("Downloading core Linux packages (" + (totalDownloaded / (1024 * 1024)) + "MB / " + (totalSize / (1024 * 1024)) + "MB)...", 5 + percent);
+                            int responseCode = conn.getResponseCode();
+                            if (responseCode == HttpURLConnection.HTTP_MOVED_TEMP
+                                    || responseCode == HttpURLConnection.HTTP_MOVED_PERM
+                                    || responseCode == 307
+                                    || responseCode == 308) {
+                                String redirect = conn.getHeaderField("Location");
+                                if (redirect != null) {
+                                    conn.disconnect();
+                                    currentUrl = new URL(redirect);
+                                    redirects++;
+                                    continue;
+                                }
+                            }
+                            if (responseCode != 200 && responseCode != 206) {
+                                throw new IOException("Server returned HTTP " + responseCode);
+                            }
+                            break;
                         }
+
+                        if (conn == null) {
+                            throw new IOException("Failed to establish HTTP connection");
+                        }
+
+                        int totalSize = conn.getContentLength();
+                        try (InputStream in = conn.getInputStream();
+                             OutputStream out = new FileOutputStream(tempZip)) {
+
+                            byte[] buffer = new byte[32768];
+                            int read;
+                            long totalDownloaded = 0;
+                            int lastPercent = -1;
+
+                            while ((read = in.read(buffer)) != -1) {
+                                out.write(buffer, 0, read);
+                                totalDownloaded += read;
+                                if (totalSize > 0) {
+                                    int percent = (int) ((totalDownloaded * 60) / totalSize);
+                                    if (percent != lastPercent) {
+                                        lastPercent = percent;
+                                        callback.onProgress("Downloading core Linux packages ("
+                                                + (totalDownloaded / (1024 * 1024)) + "MB / "
+                                                + (totalSize / (1024 * 1024)) + "MB)...", 5 + percent);
+                                    }
+                                }
+                            }
+                            out.flush();
+                        } finally {
+                            conn.disconnect();
+                        }
+
+                        if (tempZip.exists() && tempZip.length() > 1024 * 1024) {
+                            try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(tempZip)) {
+                                if (zf.size() > 0) {
+                                    downloaded = true;
+                                    break;
+                                }
+                            }
+                        }
+                    } catch (Exception ex) {
+                        Log.w(TAG, "Download failed from " + downloadUrl + ": " + ex.getMessage());
+                        lastException = ex;
+                        if (tempZip.exists()) tempZip.delete();
                     }
                 }
 
-                in.close();
-                out.flush();
-                out.close();
-                conn.disconnect();
+                if (!downloaded) {
+                    throw lastException != null ? lastException : new IOException("All package repository mirrors failed to download Linux environment.");
+                }
 
                 callback.onProgress("Unpacking Linux environment...", 70);
                 File filesDir = context.getFilesDir();
