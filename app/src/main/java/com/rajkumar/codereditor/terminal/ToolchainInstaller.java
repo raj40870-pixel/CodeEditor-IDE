@@ -223,34 +223,35 @@ public class ToolchainInstaller {
                             callback.onProgress("Connecting to GitHub CDN for " + displayName + "...", 5);
                         }
 
-                        URL url = new URL(downloadUrl);
-                        conn = (HttpURLConnection) url.openConnection();
-                        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; CodeEditor)");
-                        conn.setInstanceFollowRedirects(true);
-                        conn.setConnectTimeout(30000);
-                        conn.setReadTimeout(120000);
+                        URL currentUrl = new URL(downloadUrl);
+                        int redirects = 0;
+                        int responseCode = -1;
 
-                        if (existingLength > 0) {
-                            conn.setRequestProperty("Range", "bytes=" + existingLength + "-");
-                        }
+                        while (redirects < 6) {
+                            conn = (HttpURLConnection) currentUrl.openConnection();
+                            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; CodeEditor)");
+                            conn.setInstanceFollowRedirects(true);
+                            conn.setConnectTimeout(45000);
+                            conn.setReadTimeout(120000);
 
-                        int responseCode = conn.getResponseCode();
-                        if (responseCode == HttpURLConnection.HTTP_MOVED_TEMP || 
-                            responseCode == HttpURLConnection.HTTP_MOVED_PERM || 
-                            responseCode == 307 || responseCode == 308) {
-                            String redirect = conn.getHeaderField("Location");
-                            if (redirect != null) {
-                                conn.disconnect();
-                                url = new URL(redirect);
-                                conn = (HttpURLConnection) url.openConnection();
-                                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; CodeEditor)");
-                                conn.setConnectTimeout(30000);
-                                conn.setReadTimeout(120000);
-                                if (existingLength > 0) {
-                                    conn.setRequestProperty("Range", "bytes=" + existingLength + "-");
-                                }
-                                responseCode = conn.getResponseCode();
+                            if (existingLength > 0) {
+                                conn.setRequestProperty("Range", "bytes=" + existingLength + "-");
                             }
+
+                            responseCode = conn.getResponseCode();
+                            if (responseCode == HttpURLConnection.HTTP_MOVED_TEMP
+                                    || responseCode == HttpURLConnection.HTTP_MOVED_PERM
+                                    || responseCode == 307
+                                    || responseCode == 308) {
+                                String redirect = conn.getHeaderField("Location");
+                                if (redirect != null) {
+                                    conn.disconnect();
+                                    currentUrl = new URL(redirect);
+                                    redirects++;
+                                    continue;
+                                }
+                            }
+                            break;
                         }
 
                         boolean append = false;
