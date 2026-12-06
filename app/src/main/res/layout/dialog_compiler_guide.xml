@@ -714,7 +714,176 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- 16. General Package Search & Install Section -->
+        <!-- 16. Deno & Bun (TypeScript / Full-Stack JS) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#252525"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="16. TypeScript &amp; Modern JS (Deno / Bun)"
+                android:textColor="#38BDF8"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Files: main.ts, app.tsx, main.mts"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#181818"
+                android:padding="8dp"
+                android:text="pkg install deno&#10;pkg install bun"
+                android:textColor="#80D8FF"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- 17. Dart & Zig -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#252525"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="17. Dart &amp; Zig (Files: main.dart, main.zig)"
+                android:textColor="#60A5FA"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#181818"
+                android:padding="8dp"
+                android:text="pkg install dart&#10;pkg install zig"
+                android:textColor="#80D8FF"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- 18. Nim, Crystal, Fortran & NASM -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#252525"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="18. Nim, Crystal, Fortran &amp; NASM Assembly"
+                android:textColor="#FBBF24"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Files: main.nim, app.cr, main.f90, hello.asm"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#181818"
+                android:padding="8dp"
+                android:text="pkg install nim&#10;pkg install crystal&#10;pkg install fortran&#10;pkg install nasm"
+                android:textColor="#80D8FF"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- 19. Elixir, Erlang, Groovy, Racket, Prolog, Perl, Tcl & AWK -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#252525"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="19. Elixir, Erlang, Groovy, Racket, Prolog, Perl, Tcl &amp; AWK"
+                android:textColor="#C084FC"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Files: app.ex, Main.erl, Main.groovy, main.rkt, logic.pro, main.pl, script.tcl, script.awk"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#181818"
+                android:padding="8dp"
+                android:text="pkg install elixir&#10;pkg install groovy&#10;pkg install racket&#10;pkg install prolog&#10;pkg install perl&#10;pkg install tcl&#10;pkg install gawk"
+                android:textColor="#80D8FF"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- 20. Git CLI (GitHub) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#252525"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="20. Git &amp; GitHub CLI"
+                android:textColor="#F472B6"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#181818"
+                android:padding="8dp"
+                android:text="pkg install git"
+                android:textColor="#80D8FF"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- 21. General Package Search & Install Section -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

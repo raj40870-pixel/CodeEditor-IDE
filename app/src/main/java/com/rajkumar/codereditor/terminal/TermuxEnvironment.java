@@ -203,7 +203,7 @@ public class TermuxEnvironment {
         return path.equals(root) || path.startsWith(root + "/");
     }
 
-    private static String shellQuote(String value) {
+    public static String shellQuote(String value) {
         return "'" + value.replace("'", "'\\''") + "'";
     }
 
@@ -494,6 +494,16 @@ public class TermuxEnvironment {
                 mcsFile.setExecutable(true, false);
                 mcsFile.setReadable(true, false);
                 try { Os.chmod(mcsFile.getAbsolutePath(), 0755); } catch (Exception ignored) {}
+            }
+            File pkgConfigFile = new File(binDir, "pkg-config");
+            if (!pkgConfigFile.exists()) {
+                String pkgCfg = "#!/system/bin/sh\n"
+                        + "if command -v pkgconf >/dev/null 2>&1; then exec pkgconf \"$@\"; fi\n"
+                        + "exit 0\n";
+                java.nio.file.Files.write(pkgConfigFile.toPath(), pkgCfg.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                pkgConfigFile.setExecutable(true, false);
+                pkgConfigFile.setReadable(true, false);
+                try { Os.chmod(pkgConfigFile.getAbsolutePath(), 0755); } catch (Exception ignored) {}
             }
         } catch (Exception ignored) {}
     }

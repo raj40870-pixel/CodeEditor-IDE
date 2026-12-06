@@ -9,16 +9,22 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -94,6 +100,46 @@ public class ToolchainInstaller {
         PACKAGE_TO_TARGET.put("lua", "lua");
         PACKAGE_TO_TARGET.put("lua54", "lua");
 
+        // SQL & Databases
+        PACKAGE_TO_TARGET.put("sql", "sqlite");
+        PACKAGE_TO_TARGET.put("sqlite", "sqlite");
+        PACKAGE_TO_TARGET.put("sqlite3", "sqlite");
+        PACKAGE_TO_TARGET.put("postgres", "postgresql");
+        PACKAGE_TO_TARGET.put("postgresql", "postgresql");
+        PACKAGE_TO_TARGET.put("psql", "postgresql");
+        PACKAGE_TO_TARGET.put("mariadb", "mariadb");
+        PACKAGE_TO_TARGET.put("mysql", "mariadb");
+
+        // Git & Tools
+        PACKAGE_TO_TARGET.put("git", "git");
+        PACKAGE_TO_TARGET.put("gawk", "gawk");
+        PACKAGE_TO_TARGET.put("awk", "gawk");
+        PACKAGE_TO_TARGET.put("bc", "gawk");
+
+        // Additional Termux Languages
+        PACKAGE_TO_TARGET.put("perl", "perl");
+        PACKAGE_TO_TARGET.put("pl", "perl");
+        PACKAGE_TO_TARGET.put("dart", "dart");
+        PACKAGE_TO_TARGET.put("zig", "zig");
+        PACKAGE_TO_TARGET.put("prolog", "prolog");
+        PACKAGE_TO_TARGET.put("swipl", "prolog");
+        PACKAGE_TO_TARGET.put("swi-prolog", "prolog");
+        PACKAGE_TO_TARGET.put("nasm", "nasm");
+        PACKAGE_TO_TARGET.put("asm", "nasm");
+        PACKAGE_TO_TARGET.put("tcl", "tcl");
+        PACKAGE_TO_TARGET.put("tclsh", "tcl");
+        PACKAGE_TO_TARGET.put("deno", "deno");
+        PACKAGE_TO_TARGET.put("bun", "bun");
+        PACKAGE_TO_TARGET.put("elixir", "elixir");
+        PACKAGE_TO_TARGET.put("erlang", "elixir");
+        PACKAGE_TO_TARGET.put("erl", "elixir");
+        PACKAGE_TO_TARGET.put("groovy", "groovy");
+        PACKAGE_TO_TARGET.put("racket", "racket");
+        PACKAGE_TO_TARGET.put("nim", "nim");
+        PACKAGE_TO_TARGET.put("crystal", "crystal");
+        PACKAGE_TO_TARGET.put("fortran", "fortran");
+        PACKAGE_TO_TARGET.put("lfortran", "fortran");
+
         // Display names
         TARGET_DISPLAY_NAMES.put("c_cpp", "Clang & GCC (C/C++)");
         TARGET_DISPLAY_NAMES.put("python", "Python 3.14 Runtime");
@@ -106,6 +152,25 @@ public class ToolchainInstaller {
         TARGET_DISPLAY_NAMES.put("php", "PHP Interpreter");
         TARGET_DISPLAY_NAMES.put("ruby", "Ruby Interpreter");
         TARGET_DISPLAY_NAMES.put("lua", "Lua Interpreter");
+        TARGET_DISPLAY_NAMES.put("sqlite", "SQLite 3 SQL Engine");
+        TARGET_DISPLAY_NAMES.put("postgresql", "PostgreSQL 18 (psql)");
+        TARGET_DISPLAY_NAMES.put("mariadb", "MariaDB / MySQL (SQL)");
+        TARGET_DISPLAY_NAMES.put("git", "Git CLI (GitHub)");
+        TARGET_DISPLAY_NAMES.put("perl", "Perl 5 Interpreter");
+        TARGET_DISPLAY_NAMES.put("dart", "Google Dart SDK");
+        TARGET_DISPLAY_NAMES.put("zig", "Zig Compiler");
+        TARGET_DISPLAY_NAMES.put("prolog", "SWI-Prolog");
+        TARGET_DISPLAY_NAMES.put("nasm", "NASM Assembler");
+        TARGET_DISPLAY_NAMES.put("tcl", "Tcl 9.1 Scripting");
+        TARGET_DISPLAY_NAMES.put("deno", "Deno (TypeScript & JS)");
+        TARGET_DISPLAY_NAMES.put("bun", "Bun (TS/JS Full-Stack)");
+        TARGET_DISPLAY_NAMES.put("elixir", "Elixir & Erlang/OTP");
+        TARGET_DISPLAY_NAMES.put("groovy", "Apache Groovy (JVM)");
+        TARGET_DISPLAY_NAMES.put("racket", "Racket (Lisp/Scheme)");
+        TARGET_DISPLAY_NAMES.put("nim", "Nim Compiler");
+        TARGET_DISPLAY_NAMES.put("crystal", "Crystal Compiler");
+        TARGET_DISPLAY_NAMES.put("fortran", "LFortran Compiler");
+        TARGET_DISPLAY_NAMES.put("gawk", "GNU AWK & BC");
 
         TARGET_SHA256.put("csharp", "c924a246495b94d50e3ba4ffa53f398d7e35ae8ad46fd42d9c2134cf0c7c2db9");
         TARGET_SHA256.put("c_cpp", "08f1140dbf605f77be5125c6b9012dd40b9ff99f0f766d82413176885f03aed6");
@@ -118,6 +183,25 @@ public class ToolchainInstaller {
         TARGET_SHA256.put("python", "530aea72801e0f11bd4b8a810f537e1cc50827ca115bbeb0720009777cf1fe6a");
         TARGET_SHA256.put("ruby", "7d73424ae0bd7848ab554340d264f96b7f4062ba4e811f15f46d77affaf88dac");
         TARGET_SHA256.put("rust", "05df11c9f8239bac001caa073bfb5150b8037cf18f3a74a03382598122a2cc62");
+        TARGET_SHA256.put("sqlite", "eb098cf53876faf9770215234ca4b12f3623c4c73d72602acebde51b2373b699");
+        TARGET_SHA256.put("postgresql", "50cbd1d4644768827f1ce9310f89b0eee9cdda94dc43b8fc3c4a68063df48726");
+        TARGET_SHA256.put("mariadb", "23836962115d5c826aae023ac1cab278fbc4e131cc993d20ec166fe20effa4db");
+        TARGET_SHA256.put("git", "8f7e5c1f78eecffb57c29cbb49cb19db08a81785f4e7ee9dde559e140acbdb49");
+        TARGET_SHA256.put("perl", "d0a884c2dd0c020fd0c6e26edad0671c57f9e86137ca499c424d7681ae2425b4");
+        TARGET_SHA256.put("dart", "f6ea2b1de260a1ef4c336bbce8905484d34e90866726fc27584e18ed9123c6df");
+        TARGET_SHA256.put("zig", "d3a26021c58ae52f5bb22f08986d92992e87e38e76d7e08d452e2e058006fb07");
+        TARGET_SHA256.put("prolog", "b77acb99e572073136920e2bf27800c1b84d600ee21377697b11aff362779882");
+        TARGET_SHA256.put("nasm", "b6cecca2b2e9b56a77989fd202f552a88c420c6b754b612774d14ce9953372e9");
+        TARGET_SHA256.put("tcl", "358ad4f0e45a162de08cdd919093bde2b56e102b65f0e5176bc94f4613e77dbf");
+        TARGET_SHA256.put("deno", "c5d257bd07717dc1a0c5c47124a3ac29f42de5370d9d7ecbad869825169a2bb5");
+        TARGET_SHA256.put("bun", "2ebfc16c27d946f6f06894f9c57f710b2eaed0846fef36a5417c8a6f2edaf734");
+        TARGET_SHA256.put("elixir", "bb1a0b77945032dfc1a88dbe54d1c73a894560a028f9100fbac55abc5a840a51");
+        TARGET_SHA256.put("groovy", "36808470f4c12d92998bd064ac6b3d0dc40726301cbba906d0c132c268eee8b6");
+        TARGET_SHA256.put("racket", "986e5301c428842f23f4044b780afacbd5396a9570017edc5bea5795b485434e");
+        TARGET_SHA256.put("nim", "b9784c280ca50ea4bab29cbea692e1ad698f59a49895339dd5065dc1d2745214");
+        TARGET_SHA256.put("crystal", "754e9b98af123f023c6c6437e013ece24d6b13e596ec7fc49e7fca3631b514eb");
+        TARGET_SHA256.put("fortran", "3528b71acc07787dcb628e3ff36bbbf4e08eaf8616d2502dce75d189c1b199d3");
+        TARGET_SHA256.put("gawk", "5162e8edc325e5ee1324eda10b8d57d5df6c90a7aaeaf9ee49135e5bf7d0efb0");
     }
 
     public interface InstallCallback {
@@ -143,36 +227,59 @@ public class ToolchainInstaller {
         return target == null || target.trim().isEmpty() ? "Unknown package" : target;
     }
 
+    private static final Map<String, String[]> TARGET_CHECK_BINS = new HashMap<>();
+    static {
+        TARGET_CHECK_BINS.put("c_cpp", new String[]{"clang", "gcc"});
+        TARGET_CHECK_BINS.put("python", new String[]{"python", "python3"});
+        TARGET_CHECK_BINS.put("nodejs", new String[]{"node"});
+        TARGET_CHECK_BINS.put("java", new String[]{"javac", "java"});
+        TARGET_CHECK_BINS.put("go", new String[]{"go"});
+        TARGET_CHECK_BINS.put("rust", new String[]{"rustc"});
+        TARGET_CHECK_BINS.put("kotlin", new String[]{"kotlinc"});
+        TARGET_CHECK_BINS.put("csharp", new String[]{"mono", "mcs"});
+        TARGET_CHECK_BINS.put("php", new String[]{"php"});
+        TARGET_CHECK_BINS.put("ruby", new String[]{"ruby"});
+        TARGET_CHECK_BINS.put("lua", new String[]{"lua", "lua5.4"});
+        TARGET_CHECK_BINS.put("sqlite", new String[]{"sqlite3"});
+        TARGET_CHECK_BINS.put("postgresql", new String[]{"psql"});
+        TARGET_CHECK_BINS.put("mariadb", new String[]{"mariadb", "mysql"});
+        TARGET_CHECK_BINS.put("git", new String[]{"git"});
+        TARGET_CHECK_BINS.put("perl", new String[]{"perl"});
+        TARGET_CHECK_BINS.put("dart", new String[]{"dart"});
+        TARGET_CHECK_BINS.put("zig", new String[]{"zig"});
+        TARGET_CHECK_BINS.put("prolog", new String[]{"swipl"});
+        TARGET_CHECK_BINS.put("nasm", new String[]{"nasm"});
+        TARGET_CHECK_BINS.put("tcl", new String[]{"tclsh", "tclsh9.1"});
+        TARGET_CHECK_BINS.put("deno", new String[]{"deno"});
+        TARGET_CHECK_BINS.put("bun", new String[]{"bun"});
+        TARGET_CHECK_BINS.put("elixir", new String[]{"elixir", "erl"});
+        TARGET_CHECK_BINS.put("groovy", new String[]{"groovy"});
+        TARGET_CHECK_BINS.put("racket", new String[]{"racket"});
+        TARGET_CHECK_BINS.put("nim", new String[]{"nim"});
+        TARGET_CHECK_BINS.put("crystal", new String[]{"crystal"});
+        TARGET_CHECK_BINS.put("fortran", new String[]{"lfortran"});
+        TARGET_CHECK_BINS.put("gawk", new String[]{"gawk", "bc"});
+    }
+
     public static boolean isToolchainInstalled(Context context, String pkgOrTarget) {
         String target = normalizeTarget(pkgOrTarget);
         if (target == null) return false;
-        File filesDir = context.getFilesDir();
-        File usrBin = new File(filesDir, "usr/bin");
-
-        if ("c_cpp".equals(target)) {
-            return isExecutable(new File(usrBin, "clang")) || isExecutable(new File(usrBin, "gcc"));
-        } else if ("python".equals(target)) {
-            return isExecutable(new File(usrBin, "python")) || isExecutable(new File(usrBin, "python3"));
-        } else if ("nodejs".equals(target)) {
-            return isExecutable(new File(usrBin, "node"));
-        } else if ("java".equals(target)) {
-            return isExecutable(new File(usrBin, "javac")) || isExecutable(new File(usrBin, "java"));
-        } else if ("go".equals(target)) {
-            return isExecutable(new File(usrBin, "go"));
-        } else if ("rust".equals(target)) {
-            return isExecutable(new File(usrBin, "rustc"));
-        } else if ("kotlin".equals(target)) {
-            return isExecutable(new File(usrBin, "kotlinc"));
-        } else if ("csharp".equals(target)) {
-            return isExecutable(new File(usrBin, "mono")) || isExecutable(new File(usrBin, "mcs"));
-        } else if ("php".equals(target)) {
-            return isExecutable(new File(usrBin, "php"));
-        } else if ("ruby".equals(target)) {
-            return isExecutable(new File(usrBin, "ruby"));
-        } else if ("lua".equals(target)) {
-            return isExecutable(new File(usrBin, "lua"));
+        File usrDir = new File(context.getFilesDir(), "usr");
+        File usrBin = new File(usrDir, "bin");
+        String[] bins = TARGET_CHECK_BINS.get(target);
+        if (bins != null) {
+            for (String bin : bins) {
+                if (isExecutable(new File(usrBin, bin))) return true;
+            }
         }
-        return false;
+        // Fallback checks for toolchains whose binaries live under usr/opt or usr/lib
+        if ("groovy".equals(target) && isExecutable(new File(usrDir, "opt/groovy/bin/groovy"))) return true;
+        if ("zig".equals(target) && isExecutable(new File(usrDir, "lib/zig/zig"))) return true;
+        if ("nim".equals(target) && isExecutable(new File(usrDir, "lib/nim/bin/nim"))) return true;
+        if ("dart".equals(target) && isExecutable(new File(usrDir, "lib/dart-sdk/bin/dart"))) return true;
+        if ("elixir".equals(target) && isExecutable(new File(usrDir, "lib/erlang/bin/erl"))) return true;
+        File manifest = new File(usrDir, "var/manifests/" + target + ".txt");
+        return manifest.exists() && manifest.length() > 0;
     }
 
     private static boolean isExecutable(File file) {
@@ -345,7 +452,9 @@ public class ToolchainInstaller {
                 }
 
                 callback.onProgress("Extracting " + displayName + " into Linux environment...", 68);
-                extractZip(tempZip, usrDir, callback);
+                List<String> extractedFiles = new ArrayList<>();
+                extractZip(tempZip, usrDir, callback, extractedFiles);
+                saveInstallManifest(usrDir, target, extractedFiles);
 
                 callback.onProgress("Configuring permissions and dynamic linker symlinks...", 92);
                 if (!processSymlinks(usrDir)) {
@@ -353,10 +462,8 @@ public class ToolchainInstaller {
                 }
                 makeExecutables(new File(usrDir, "bin"));
                 makeExecutables(new File(usrDir, "libexec"));
-                makeExecutables(new File(usrDir, "lib/go"));
-                makeExecutables(new File(usrDir, "lib/rustlib"));
-                makeExecutables(new File(usrDir, "lib/jvm"));
                 makeExecutables(new File(usrDir, "opt"));
+                makeLibBinExecutables(new File(usrDir, "lib"));
                 TermuxEnvironment.ensureEssentialLibraries(usrDir);
 
                 // On Android 10+ (targetSdk 34), ensure binaries have proper exec flags
@@ -401,7 +508,99 @@ public class ToolchainInstaller {
         }).start();
     }
 
-    private static void extractZip(File zipFile, File targetDir, InstallCallback callback) throws IOException {
+    private static void saveInstallManifest(File usrDir, String target, List<String> entries) {
+        if (entries == null || entries.isEmpty()) return;
+        try {
+            File manifestDir = new File(usrDir, "var/manifests");
+            if (!manifestDir.exists()) manifestDir.mkdirs();
+            File manifestFile = new File(manifestDir, target + ".txt");
+            try (FileWriter fw = new FileWriter(manifestFile, false)) {
+                for (String e : entries) {
+                    fw.write(e);
+                    fw.write('\n');
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /**
+     * Safely uninstalls a previously installed toolchain using its recorded file manifest
+     * while preserving any files shared with other installed toolchains.
+     */
+    public static String uninstallToolchain(Context context, String packageOrTarget) {
+        if (context == null) return "Invalid context";
+        String target = normalizeTarget(packageOrTarget);
+        if (target == null) return "Unknown package: " + packageOrTarget;
+
+        File usrDir = new File(context.getFilesDir(), "usr");
+        File manifestDir = new File(usrDir, "var/manifests");
+        File manifestFile = new File(manifestDir, target + ".txt");
+
+        Set<String> protectedPaths = new HashSet<>();
+        protectedPaths.add("bin/bash");
+        protectedPaths.add("bin/sh");
+        protectedPaths.add("lib/libtermux-exec.so");
+
+        File[] allManifests = manifestDir.listFiles();
+        if (allManifests != null) {
+            for (File mf : allManifests) {
+                if (mf.isFile() && mf.getName().endsWith(".txt") && !mf.getName().equals(target + ".txt")) {
+                    try (BufferedReader br = new BufferedReader(new FileReader(mf))) {
+                        String line;
+                        while ((line = br.readLine()) != null) {
+                            String trimmed = line.trim();
+                            if (!trimmed.isEmpty()) protectedPaths.add(trimmed);
+                        }
+                    } catch (Exception ignored) {}
+                }
+            }
+        }
+
+        int removed = 0;
+        if (manifestFile.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(manifestFile))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    String rel = line.trim();
+                    if (rel.isEmpty() || protectedPaths.contains(rel)) continue;
+                    try {
+                        File f = resolveArchiveEntry(usrDir, rel);
+                        if (f.exists() || isSymlink(f)) {
+                            try { Os.remove(f.getAbsolutePath()); } catch (Exception ignored) {}
+                            if (f.exists()) f.delete();
+                            removed++;
+                        }
+                    } catch (Exception ignored) {}
+                }
+            } catch (Exception ignored) {}
+            manifestFile.delete();
+        } else {
+            // Fallback: remove primary check binaries only if no manifest was recorded
+            String[] bins = TARGET_CHECK_BINS.get(target);
+            if (bins != null) {
+                File binDir = new File(usrDir, "bin");
+                for (String b : bins) {
+                    File bf = new File(binDir, b);
+                    if (bf.exists()) {
+                        try { Os.remove(bf.getAbsolutePath()); } catch (Exception ignored) {}
+                        if (bf.exists()) bf.delete();
+                        removed++;
+                    }
+                }
+            }
+        }
+        return "Uninstalled " + getDisplayName(target) + " (" + removed + " files removed, shared libraries preserved).";
+    }
+
+    private static boolean isSymlink(File file) {
+        try {
+            return Os.lstat(file.getAbsolutePath()) != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void extractZip(File zipFile, File targetDir, InstallCallback callback, List<String> recordedFiles) throws IOException {
         // Clean up any legacy backslash files in usr/
         File[] rootFiles = targetDir.listFiles();
         if (rootFiles != null) {
@@ -426,6 +625,9 @@ public class ToolchainInstaller {
                     }
                     destination.mkdirs();
                 } else {
+                    if (recordedFiles != null && !"SYMLINKS.txt".equals(entry.getName())) {
+                        recordedFiles.add(entry.getName().replace('\\', '/'));
+                    }
                     File parent = destination.getParentFile();
                     if (parent != null) {
                         if (!parent.isDirectory()) {
@@ -621,6 +823,26 @@ public class ToolchainInstaller {
         } finally {
             if (!symlinksFile.delete() && symlinksFile.exists()) {
                 Log.w(TAG, "Could not remove processed symlink manifest: " + symlinksFile);
+            }
+        }
+    }
+
+    private static void makeLibBinExecutables(File dir) {
+        if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+        String name = dir.getName();
+        if ("bin".equals(name) || "zig".equals(name)) {
+            makeExecutables(dir);
+            return;
+        }
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (f.isDirectory()) {
+                makeLibBinExecutables(f);
+            } else if ("zig".equals(f.getName()) || f.getName().endsWith(".so")) {
+                f.setExecutable(true, false);
+                f.setReadable(true, false);
+                try { Os.chmod(f.getAbsolutePath(), 0755); } catch (Exception ignored) {}
             }
         }
     }

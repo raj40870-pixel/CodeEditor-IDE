@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_tab_browser"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/pro_bg"
+    android:orientation="vertical">
+
+    <!-- Top Chrome-Style Developer URL / Search Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/ide_toolbar_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp">
+
+        <ImageView
+            android:id="@+id/btn_browser_back"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="#D4D4D8"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Back" />
+
+        <ImageView
+            android:id="@+id/btn_browser_forward"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_arrow_forward"
+            app:tint="#888D99"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Forward" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="4dp"
+            android:background="@drawable/bg_pro_input"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <EditText
+                android:id="@+id/et_browser_url"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="Search Google or http://localhost:3000"
+                android:text="http://localhost:8080"
+                android:textColor="@color/white"
+                android:textColorHint="#666A73"
+                android:textSize="12sp"
+                android:singleLine="true"
+                android:imeOptions="actionGo"
+                android:inputType="textUri" />
+
+            <ImageView
+                android:id="@+id/btn_browser_refresh"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:padding="5dp"
+                android:src="@drawable/ic_refresh"
+                app:tint="#CCCCCC"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Refresh" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btn_browser_viewport"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:background="@drawable/bg_pro_btn_outline"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="MOB"
+            android:textColor="#5B9DF5"
+            android:textSize="10.5sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/btn_browser_external"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/bg_pro_btn_outline"
+            android:gravity="center"
+            android:paddingHorizontal="7dp"
+            android:text="CHROME"
+            android:textColor="#4ADE80"
+            android:textSize="9.5sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/pb_browser_loading"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:max="100"
+        android:visibility="gone" />
+
+    <!-- Live Chromium WebView -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#FFFFFF">
+
+        <WebView
+            android:id="@+id/pro_web_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <!-- Collapsible DevTools Console Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#161618"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/pro_border" />
+
+        <LinearLayout
+            android:id="@+id/btn_browser_devtools_toggle"
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:background="#1C1C20"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/tv_browser_console_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="DevTools Console (0)"
+                android:textColor="@color/pro_accent"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+            <TextView
+                android:id="@+id/btn_browser_console_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:text="CLEAR"
+                android:textColor="#888D99"
+                android:textSize="10sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/sv_browser_console"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:background="#111114"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tv_browser_console_logs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="[Browser] Ready for localhost or Google search."
+                android:textColor="#B4E197"
+                android:textSize="10.5sp" />
+        </ScrollView>
+    </LinearLayout>
+
+</LinearLayout>

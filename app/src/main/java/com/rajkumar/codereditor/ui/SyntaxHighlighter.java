@@ -28,6 +28,12 @@ public class SyntaxHighlighter {
 
     private static final Pattern PY_COMMENTS = Pattern.compile("#.*");
 
+    // SQL patterns
+    private static final Pattern SQL_KEYWORDS = Pattern.compile(
+            "\\b(SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|ALTER|DROP|JOIN|INNER|LEFT|RIGHT|OUTER|ON|GROUP|BY|HAVING|ORDER|ASC|DESC|LIMIT|DISTINCT|AS|AND|OR|NOT|NULL|PRIMARY|KEY|FOREIGN|REFERENCES|COUNT|SUM|AVG|MIN|MAX|PRAGMA|IF|EXISTS)\\b",
+            Pattern.CASE_INSENSITIVE);
+    private static final Pattern SQL_COMMENTS = Pattern.compile("--.*");
+
     // General patterns
     private static final Pattern STRINGS = Pattern.compile("\"(\\\\.|[^\"])*\"|'(\\\\.|[^'])*'");
     private static final Pattern CPP_COMMENTS = Pattern.compile("//.*|/\\*.*?\\*/", Pattern.DOTALL);
@@ -130,6 +136,11 @@ public class SyntaxHighlighter {
             applySpan(s, NUMBERS, activeTheme.numberColor);
             applySpan(s, STRINGS, activeTheme.stringColor);
             applySpan(s, PY_COMMENTS, activeTheme.commentColor);
+        } else if (langClean.equals("sql") || langClean.endsWith(".sql") || langClean.equals("sqlite") || langClean.equals("postgresql")) {
+            applySpan(s, SQL_KEYWORDS, activeTheme.keywordColor);
+            applySpan(s, NUMBERS, activeTheme.numberColor);
+            applySpan(s, STRINGS, activeTheme.stringColor);
+            applySpan(s, SQL_COMMENTS, activeTheme.commentColor);
         } else {
             // Default: C / C++ / Java
             applySpan(s, CPP_KEYWORDS, activeTheme.keywordColor);

@@ -42,4 +42,11 @@
     <color name="syntax_type">#4EC9B0</color>
     <color name="syntax_number">#B5CEA8</color>
     <color name="syntax_preprocessor">#C586C0</color>
+
+    <!-- v1.41 Pro Flat Matte Carbon UI -->
+    <color name="pro_bg">#141416</color>
+    <color name="pro_card_bg">#1A1A1F</color>
+    <color name="pro_border">#2A2A32</color>
+    <color name="pro_muted">#7C8290</color>
+    <color name="pro_accent">#5B9DF5</color>
 </resources>

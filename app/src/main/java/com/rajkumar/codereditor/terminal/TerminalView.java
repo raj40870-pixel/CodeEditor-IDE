@@ -98,4 +98,10 @@ public class TerminalView extends ScrollView {
     public TerminalSession getSession() {
         return session;
     }
+
+    public String getRecentOutput(int maxChars) {
+        String full = buffer.toString();
+        if (full.length() <= maxChars) return full;
+        return full.substring(full.length() - maxChars);
+    }
 }

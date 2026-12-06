@@ -134,6 +134,21 @@ public class TemplateManager {
                 "        Console.WriteLine(\"Hello from C# in Code Editor!\");\n" +
                 "    }\n" +
                 "}\n");
+
+        templates.put("pl", "# Perl 5\nprint \"Hello from Perl in Code Editor!\\n\";\n");
+        templates.put("dart", "void main() {\n  print('Hello from Dart in Code Editor!');\n}\n");
+        templates.put("zig", "const std = @import(\"std\");\npub fn main() void {\n    std.debug.print(\"Hello from Zig in Code Editor!\\n\", .{});\n}\n");
+        templates.put("pro", ":- initialization(main).\nmain :- write('Hello from Prolog in Code Editor!'), nl.\n");
+        templates.put("asm", "section .data\n    msg db \"Hello from NASM in Code Editor!\", 10\nsection .text\nglobal _start\n_start:\n    mov rax, 1\n");
+        templates.put("tcl", "puts \"Hello from Tcl in Code Editor!\"\n");
+        templates.put("ex", "IO.puts(\"Hello from Elixir in Code Editor!\")\n");
+        templates.put("groovy", "println 'Hello from Groovy in Code Editor!'\n");
+        templates.put("rkt", "#lang racket/base\n(displayln \"Hello from Racket in Code Editor!\")\n");
+        templates.put("nim", "echo \"Hello from Nim in Code Editor!\"\n");
+        templates.put("cr", "puts \"Hello from Crystal in Code Editor!\"\n");
+        templates.put("f90", "program hello\n    print *, \"Hello from Fortran in Code Editor!\"\nend program hello\n");
+        templates.put("awk", "BEGIN { print \"Hello from GNU AWK in Code Editor!\" }\n");
+        templates.put("bun", "console.log(\"Hello from Bun in Code Editor!\");\n");
     }
 
     public static String getTemplate(String fileNameOrLang) {
@@ -144,6 +159,21 @@ public class TemplateManager {
         // Clean out any spaces that Android soft keyboard might have inserted (e.g. "class. java" -> "class.java")
         String raw = fileNameOrLang.replaceAll("\\s+", "");
         String clean = raw.toLowerCase();
+
+        // 0. Erlang dynamic module name matching file name!
+        if (clean.endsWith(".erl") || clean.equals("erlang")) {
+            String modName = "main";
+            if (raw.contains(".")) {
+                String base = raw.substring(0, raw.lastIndexOf('.')).replaceAll("[^a-zA-Z0-9_]", "").toLowerCase();
+                if (!base.isEmpty() && Character.isLetter(base.charAt(0))) {
+                    modName = base;
+                }
+            }
+            return "-module(" + modName + ").\n"
+                    + "-export([start/0]).\n\n"
+                    + "start() ->\n"
+                    + "    io:format(\"Hello from Erlang (" + modName + ") in Code Editor!~n\").\n";
+        }
 
         // 1. Check for Java with dynamic Class name matching file name!
         if (clean.endsWith(".java") || clean.equals("java")) {
@@ -177,7 +207,7 @@ public class TemplateManager {
         if (ext.equals("html") || ext.equals("htm")) return templates.get("html");
         if (ext.equals("css")) return templates.get("css");
         if (ext.equals("js") || ext.equals("mjs") || ext.equals("cjs") || ext.equals("javascript")) return templates.get("js");
-        if (ext.equals("ts") || ext.equals("typescript")) return templates.get("ts");
+        if (ext.equals("ts") || ext.equals("tsx") || ext.equals("mts") || ext.equals("typescript") || ext.equals("deno")) return templates.get("ts");
         if (ext.equals("go") || ext.equals("golang")) return templates.get("go");
         if (ext.equals("json")) return templates.get("json");
         if (ext.equals("php")) return templates.get("php");
@@ -187,6 +217,16 @@ public class TemplateManager {
         if (ext.equals("cs") || ext.equals("csharp")) return templates.get("cs");
         if (ext.equals("sh") || ext.equals("bash")) return templates.get("sh");
         if (ext.equals("md") || ext.equals("markdown")) return templates.get("md");
+        if (ext.equals("pl") || ext.equals("perl")) return templates.get("pl");
+        if (ext.equals("pro") || ext.equals("plg") || ext.equals("prolog")) return templates.get("pro");
+        if (ext.equals("asm") || ext.equals("nasm")) return templates.get("asm");
+        if (ext.equals("ex") || ext.equals("exs") || ext.equals("elixir")) return templates.get("ex");
+        if (ext.equals("groovy") || ext.equals("gvy")) return templates.get("groovy");
+        if (ext.equals("rkt") || ext.equals("scm") || ext.equals("racket")) return templates.get("rkt");
+        if (ext.equals("cr") || ext.equals("crystal")) return templates.get("cr");
+        if (ext.equals("f90") || ext.equals("f95") || ext.equals("f03") || ext.equals("fortran")) return templates.get("f90");
+        if (ext.equals("awk") || ext.equals("gawk")) return templates.get("awk");
+        if (templates.containsKey(ext)) return templates.get(ext);
 
         return "// Start coding in " + fileNameOrLang + "\n\n";
     }

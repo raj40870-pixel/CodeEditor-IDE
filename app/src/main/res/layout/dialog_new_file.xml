@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="20dp"
-    android:background="@color/editor_bg">
+    android:background="@drawable/bg_pro_modal">
 
     <TextView
         android:layout_width="wrap_content"
@@ -12,17 +12,18 @@
         android:text="Enter file name with extension:"
         android:textColor="@color/editor_fg"
         android:textSize="14sp"
-        android:layout_marginBottom="8dp" />
+        android:textStyle="bold"
+        android:layout_marginBottom="10dp" />
 
     <EditText
         android:id="@+id/et_file_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="e.g. main.cpp, script.py, main.rs"
+        android:hint="e.g. main.cpp, server.js, index.html"
         android:inputType="textNoSuggestions"
         android:textColor="@color/white"
-        android:textColorHint="#666666"
-        android:background="#2D2D2D"
+        android:textColorHint="#666A73"
+        android:background="@drawable/bg_pro_input"
         android:padding="12dp"
         android:fontFamily="monospace"
         android:singleLine="true" />

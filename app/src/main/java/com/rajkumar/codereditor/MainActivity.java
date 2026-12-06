@@ -31,6 +31,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
@@ -57,11 +58,15 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.rajkumar.codereditor.browser.ProBrowserController;
 import com.rajkumar.codereditor.data.Project;
 import com.rajkumar.codereditor.databinding.ActivityMainBinding;
+import com.rajkumar.codereditor.git.GitHubController;
 import com.rajkumar.codereditor.runner.LanguageRunner;
 import com.rajkumar.codereditor.runner.RunManager;
 import com.rajkumar.codereditor.runner.TemplateManager;
+import com.rajkumar.codereditor.server.DevServerForegroundService;
+import com.rajkumar.codereditor.sql.SqlStudioController;
 import com.rajkumar.codereditor.terminal.LocalTerminalSession;
 import com.rajkumar.codereditor.terminal.TermuxEnvironment;
 import com.rajkumar.codereditor.ui.CodeAutoCompleteManager;
@@ -69,6 +74,7 @@ import com.rajkumar.codereditor.ui.EditorTabsAdapter;
 import com.rajkumar.codereditor.ui.ExplorerTreeAdapter;
 import com.rajkumar.codereditor.ui.FSNode;
 import com.rajkumar.codereditor.ui.LanguageBadgeHelper;
+import com.rajkumar.codereditor.ui.ProGuidesDialogHelper;
 import com.rajkumar.codereditor.ui.SyntaxHighlighter;
 import com.rajkumar.codereditor.viewmodel.ProjectViewModel;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -99,10 +105,18 @@ public class MainActivity extends AppCompatActivity {
     private TermuxEnvironment termuxEnv;
     private RunManager runManager;
     private CodeAutoCompleteManager autoCompleteManager;
+    private SqlStudioController sqlStudioController;
+    private ProBrowserController proBrowserController;
+    private GitHubController gitHubController;
     private SharedPreferences prefs;
 
     private ActivityResultLauncher<Intent> folderPickerLauncher;
     private ActivityResultLauncher<Intent> filePickerLauncher;
+
+    public enum MainTab {
+        BROWSER, EDITOR, TERMINAL, GIT, EXPLORER
+    }
+    private MainTab currentMainTab = MainTab.EDITOR;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -123,15 +137,8 @@ public class MainActivity extends AppCompatActivity {
             Insets navBars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars());
             Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
 
-            // 1. Top status bar insets (toolbar and drawer header)
+            // 1. Top status bar insets (apply to main container + drawer header)
             int topInset = statusBars.top;
-            binding.customToolbar.setPadding(
-                    binding.customToolbar.getPaddingLeft(),
-                    topInset,
-                    binding.customToolbar.getPaddingRight(),
-                    0
-            );
-
             binding.explorerHeader.setPadding(
                     binding.explorerHeader.getPaddingLeft(),
                     topInset,
@@ -141,12 +148,18 @@ public class MainActivity extends AppCompatActivity {
 
             // 2. Bottom navigation bar and IME (soft keyboard) insets
             int bottomInset = ime.bottom > 0 ? ime.bottom : navBars.bottom;
+            binding.mainContentContainer.setBackgroundColor(android.graphics.Color.parseColor("#212121"));
             binding.mainContentContainer.setPadding(
                     0,
-                    0,
+                    topInset,
                     0,
                     bottomInset
             );
+
+            if (binding.bottomNavBar != null) {
+                boolean hideDockForIme = ime.bottom > 0 && currentMainTab == MainTab.EDITOR;
+                binding.bottomNavBar.setVisibility(hideDockForIme ? View.GONE : View.VISIBLE);
+            }
 
             binding.navViewContainer.setPadding(
                     0,
@@ -172,6 +185,62 @@ public class MainActivity extends AppCompatActivity {
         setupDrawerAndExplorers();
         setupToolbarActions();
         setupTwoTierBottomBar();
+        setupProBottomNavigation();
+        sqlStudioController = new SqlStudioController(this, binding.sqlPanel);
+        proBrowserController = new ProBrowserController(this, binding.tabBrowser);
+        proBrowserController.init();
+        gitHubController = new GitHubController(this, binding.tabGit, termuxEnv, new GitHubController.Callbacks() {
+            @Override
+            public String getActiveWorkingDir() {
+                if (currentProject != null && currentProject.path != null && new File(currentProject.path).exists()) {
+                    return currentProject.path;
+                }
+                return termuxEnv.getProjectsPath();
+            }
+
+            @Override
+            public void openUrlInBrowser(String url) {
+                if (proBrowserController != null) {
+                    proBrowserController.loadUrl(url);
+                }
+                switchMainTab(MainTab.BROWSER);
+            }
+
+            @Override
+            public void onProjectFilesChanged() {
+                if (explorerAdapter != null) {
+                    explorerAdapter.rebuildTree();
+                }
+            }
+
+            @Override
+            public void onProjectCloned(File clonedDir) {
+                currentProject = new Project(clonedDir.getName(), "Auto", clonedDir.getAbsolutePath());
+                binding.tvProjectSubtitle.setText(clonedDir.getName().toUpperCase());
+                if (explorerAdapter != null) {
+                    explorerAdapter.clearExternalFolders();
+                    explorerAdapter.setRootDirectory(clonedDir);
+                }
+                if (editorTabsAdapter != null) {
+                    editorTabsAdapter.clearTabs();
+                }
+                switchMainTab(MainTab.EXPLORER);
+            }
+
+            @Override
+            public void openToolchainInstaller(String pkgOrTarget, Runnable onComplete) {
+                showToolchainInstallDialog(pkgOrTarget, onComplete);
+            }
+
+            @Override
+            public void appendTerminalOutput(String ansiText) {
+                if (binding != null) {
+                    binding.terminalView.appendOutput(ansiText);
+                }
+            }
+        });
+        gitHubController.init();
+        switchMainTab(MainTab.EDITOR);
         com.rajkumar.codereditor.util.AppSecurity.checkTamperAndEnforce(this);
         checkStoragePermissions();
         com.rajkumar.codereditor.util.BinaryCacheManager.cleanupExpiredBinaries(this);
@@ -180,9 +249,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void checkStoragePermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            // Android 11+ MANAGE_EXTERNAL_STORAGE is checked on demand or prompt
-        } else {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1002);
+            }
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
                     || ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
                 ActivityCompat.requestPermissions(
@@ -216,7 +288,8 @@ public class MainActivity extends AppCompatActivity {
             if (terminalSession != null) terminalSession.stop();
             binding.terminalView.clear();
         });
-        binding.ivTerminalToggle.setOnClickListener(v -> binding.terminalSection.setVisibility(View.GONE));
+        binding.ivTerminalToggle.setOnClickListener(v -> switchMainTab(MainTab.EDITOR));
+        binding.btnTerminalMenu.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
 
         // Terminal input handling
         binding.btnTerminalSend.setOnClickListener(v -> sendTerminalInput());
@@ -313,13 +386,76 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void toggleTerminalVisibility() {
-        boolean isVisible = binding.terminalSection.getVisibility() == View.VISIBLE;
-        if (isVisible) {
-            binding.terminalSection.setVisibility(View.GONE);
+        if (currentMainTab == MainTab.TERMINAL) {
+            switchMainTab(MainTab.EDITOR);
         } else {
-            binding.terminalSection.setVisibility(View.VISIBLE);
+            switchMainTab(MainTab.TERMINAL);
             binding.terminalView.post(() -> binding.terminalView.fullScroll(View.FOCUS_DOWN));
         }
+    }
+
+    private void setupProBottomNavigation() {
+        binding.navBrowser.setOnClickListener(v -> switchMainTab(MainTab.BROWSER));
+        binding.navEditor.setOnClickListener(v -> switchMainTab(MainTab.EDITOR));
+        binding.navTerminal.setOnClickListener(v -> switchMainTab(MainTab.TERMINAL));
+        binding.navGit.setOnClickListener(v -> switchMainTab(MainTab.GIT));
+        binding.navExplorer.setOnClickListener(v -> switchMainTab(MainTab.EXPLORER));
+
+        binding.tabGit.btnGitMenu.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
+        binding.tabExplorer.btnExpTabMenu.setOnClickListener(v -> drawerLayout.openDrawer(GravityCompat.START));
+        binding.tabExplorer.btnExpTabAdd.setOnClickListener(this::showAddDropdown);
+        binding.tabExplorer.btnExpTabMore.setOnClickListener(this::showMoreDropdown);
+        binding.tabExplorer.btnExpTabSearch.setOnClickListener(v -> {
+            boolean show = binding.tabExplorer.layoutExpTabSearch.getVisibility() != View.VISIBLE;
+            binding.tabExplorer.layoutExpTabSearch.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (!show) {
+                binding.tabExplorer.etExpTabSearch.setText("");
+                explorerAdapter.setSearchQuery("");
+            }
+        });
+        binding.tabExplorer.btnExpTabSearchClear.setOnClickListener(v -> {
+            binding.tabExplorer.etExpTabSearch.setText("");
+            binding.tabExplorer.layoutExpTabSearch.setVisibility(View.GONE);
+            explorerAdapter.setSearchQuery("");
+        });
+        binding.tabExplorer.etExpTabSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int count, int after) {
+                explorerAdapter.setSearchQuery(s.toString());
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+    }
+
+    public void switchMainTab(MainTab tab) {
+        currentMainTab = tab;
+        binding.layoutTabEditor.setVisibility(tab == MainTab.EDITOR ? View.VISIBLE : View.GONE);
+        binding.terminalSection.setVisibility(tab == MainTab.TERMINAL ? View.VISIBLE : View.GONE);
+        binding.tabBrowser.getRoot().setVisibility(tab == MainTab.BROWSER ? View.VISIBLE : View.GONE);
+        binding.tabGit.getRoot().setVisibility(tab == MainTab.GIT ? View.VISIBLE : View.GONE);
+        binding.tabExplorer.getRoot().setVisibility(tab == MainTab.EXPLORER ? View.VISIBLE : View.GONE);
+
+        int activeColor = android.graphics.Color.parseColor("#5B9DF5");
+        int mutedColor = android.graphics.Color.parseColor("#7C8290");
+
+        updateNavHighlight(binding.indBrowser, binding.ivNavBrowser, binding.tvNavBrowser, tab == MainTab.BROWSER, activeColor, mutedColor);
+        updateNavHighlight(binding.indEditor, binding.ivNavEditor, binding.tvNavEditor, tab == MainTab.EDITOR, activeColor, mutedColor);
+        updateNavHighlight(binding.indTerminal, binding.ivNavTerminal, binding.tvNavTerminal, tab == MainTab.TERMINAL, activeColor, mutedColor);
+        updateNavHighlight(binding.indGit, binding.ivNavGit, binding.tvNavGit, tab == MainTab.GIT, activeColor, mutedColor);
+        updateNavHighlight(binding.indExplorer, binding.ivNavExplorer, binding.tvNavExplorer, tab == MainTab.EXPLORER, activeColor, mutedColor);
+
+        if (tab == MainTab.TERMINAL) {
+            binding.terminalView.post(() -> binding.terminalView.fullScroll(View.FOCUS_DOWN));
+        } else if (tab == MainTab.GIT && gitHubController != null) {
+            gitHubController.onTabOpened();
+        }
+    }
+
+    private void updateNavHighlight(View indicator, ImageView icon, TextView label, boolean active, int activeColor, int mutedColor) {
+        indicator.setVisibility(active ? View.VISIBLE : View.INVISIBLE);
+        icon.setColorFilter(active ? activeColor : mutedColor);
+        label.setTextColor(active ? activeColor : mutedColor);
+        label.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
     }
 
     private void setupEditor() {
@@ -469,6 +605,8 @@ public class MainActivity extends AppCompatActivity {
             return new String[]{"const", "let", "var", "function", "return", "if", "else", "for", "while", "import", "export", "class", "console.log"};
         } else if (lower.endsWith(".html") || lower.endsWith(".htm")) {
             return new String[]{"<div>", "<span>", "<p>", "<h1>", "<script>", "<link>", "<style>", "class=", "id=", "src=", "href="};
+        } else if (lower.endsWith(".sql")) {
+            return new String[]{"SELECT", "FROM", "WHERE", "INSERT", "INTO", "VALUES", "CREATE", "TABLE", "JOIN", "GROUP BY", "ORDER BY", "HAVING", "UPDATE", "DELETE"};
         } else {
             // C / C++ Default
             return new String[]{"include", "class", "struct", "public", "private", "int", "void", "return", "if", "else", "for", "while", "std", "cout", "cin", "vector", "string"};
@@ -481,6 +619,7 @@ public class MainActivity extends AppCompatActivity {
             public void onFileClick(FSNode node) {
                 drawerLayout.closeDrawer(GravityCompat.START);
                 loadFile(node, true);
+                switchMainTab(MainTab.EDITOR);
             }
 
             @Override
@@ -511,6 +650,8 @@ public class MainActivity extends AppCompatActivity {
 
         binding.rvExplorer.setLayoutManager(new LinearLayoutManager(this));
         binding.rvExplorer.setAdapter(explorerAdapter);
+        binding.tabExplorer.rvExplorerTab.setLayoutManager(new LinearLayoutManager(this));
+        binding.tabExplorer.rvExplorerTab.setAdapter(explorerAdapter);
 
         // Header Action: Search
         binding.btnExplorerSearch.setOnClickListener(v -> toggleSearchBar());
@@ -548,6 +689,7 @@ public class MainActivity extends AppCompatActivity {
                     if (parent != null && parent.exists()) {
                         currentProject = new Project(parent.getName(), "Auto", parent.getAbsolutePath());
                         binding.tvProjectSubtitle.setText(parent.getName().toUpperCase());
+                        binding.tabExplorer.tvExpTabSubtitle.setText(parent.getName().toUpperCase());
                         explorerAdapter.setRootDirectory(parent);
                         loadFile(FSNode.fromFile(lastFile), true);
                         return;
@@ -790,6 +932,7 @@ public class MainActivity extends AppCompatActivity {
         }
         currentProject = new Project("CppStarter", "C++", starterDir.getAbsolutePath());
         binding.tvProjectSubtitle.setText("CPPSTARTER");
+        binding.tabExplorer.tvExpTabSubtitle.setText("CPPSTARTER");
         explorerAdapter.clearExternalFolders();
         explorerAdapter.setRootDirectory(starterDir);
         if (editorTabsAdapter != null) {
@@ -807,17 +950,17 @@ public class MainActivity extends AppCompatActivity {
         popup.getMenu().add(0, 2, 1, isLinuxInstalled ? "⚡ Reinstall Linux Environment" : "⚡ Install Linux Environment");
         popup.getMenu().add(0, 3, 2, "🎨 Editor Settings & Themes");
         popup.getMenu().add(0, 4, 3, "🛠️ Compiler Setup Guide");
-        popup.getMenu().add(0, 5, 4, "📜 Open Source Licenses & Credits");
-        popup.getMenu().add(0, 6, 5, "ℹ️ About Code Editor");
-        popup.getMenu().add(0, 7, 6, "🔄 Restart");
+        popup.getMenu().add(0, 11, 4, "📋 Languages & File Names");
+        popup.getMenu().add(0, 5, 5, "📜 Open Source Licenses & Credits");
+        popup.getMenu().add(0, 6, 6, "ℹ️ About Code Editor");
+        popup.getMenu().add(0, 7, 7, "🔄 Restart");
         popup.getMenu().add(0, 10, 8, "🌐 Official Website");
         popup.getMenu().add(0, 9, 9, "🔎 Check Latest Version");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
                     drawerLayout.closeDrawer(GravityCompat.START);
-                    binding.terminalSection.setVisibility(View.VISIBLE);
-                    binding.terminalView.post(() -> binding.terminalView.fullScroll(View.FOCUS_DOWN));
+                    switchMainTab(MainTab.TERMINAL);
                     break;
                 case 2:
                     showBootstrapInstallDialog();
@@ -827,6 +970,9 @@ public class MainActivity extends AppCompatActivity {
                     break;
                 case 4:
                     showCompilerGuideDialog();
+                    break;
+                case 11:
+                    ProGuidesDialogHelper.showLanguageAndSqlGuide(this);
                     break;
                 case 5:
                     showLicensesDialog();
@@ -958,7 +1104,7 @@ public class MainActivity extends AppCompatActivity {
                                 termuxEnv.getEnvironment()
                         );
                     }
-                    binding.terminalSection.setVisibility(View.VISIBLE);
+                    switchMainTab(MainTab.TERMINAL);
                     binding.terminalView.appendOutput("\n\u001B[32m[Linux Environment Ready - " + termuxEnv.getDefaultShell() + "]\u001B[0m\n");
                     binding.terminalView.appendOutput("\u001B[36mTry: 'pkg install clang' or 'pkg install python'\u001B[0m\n");
                 });
@@ -988,7 +1134,7 @@ public class MainActivity extends AppCompatActivity {
         progress.setCancelable(false);
         progress.show();
 
-        binding.terminalSection.setVisibility(View.VISIBLE);
+        switchMainTab(MainTab.TERMINAL);
         binding.terminalView.appendOutput("\n\u001B[36m==> TermCode Package Manager: Installing " + displayName + "...\u001B[0m\n");
         binding.terminalView.appendOutput("\u001B[33mConnecting to TermCode GitHub CDN...\u001B[0m\n");
 
@@ -1385,8 +1531,7 @@ public class MainActivity extends AppCompatActivity {
                 .setView(view)
                 .setPositiveButton("Open Terminal", (dialog, which) -> {
                     drawerLayout.closeDrawer(GravityCompat.START);
-                    binding.terminalSection.setVisibility(View.VISIBLE);
-                    binding.terminalView.post(() -> binding.terminalView.fullScroll(View.FOCUS_DOWN));
+                    switchMainTab(MainTab.TERMINAL);
                 })
                 .setNegativeButton("Close", null)
                 .show();
@@ -1520,7 +1665,9 @@ public class MainActivity extends AppCompatActivity {
         if (name.endsWith(".rs")) updateAppTitle("Rust");
         else if (name.endsWith(".py")) updateAppTitle("Python");
         else if (name.endsWith(".java")) updateAppTitle("Java");
-        else if (name.endsWith(".js") || name.endsWith(".ts")) updateAppTitle("JavaScript");
+        else if (name.endsWith(".js") || name.endsWith(".mjs")) updateAppTitle("JavaScript");
+        else if (name.endsWith(".ts") || name.endsWith(".tsx") || name.endsWith(".mts")) updateAppTitle("TypeScript");
+        else if (name.endsWith(".bun")) updateAppTitle("Bun");
         else if (name.endsWith(".html") || name.endsWith(".htm")) updateAppTitle("HTML");
         else if (name.endsWith(".css")) updateAppTitle("CSS");
         else if (name.endsWith(".json")) updateAppTitle("JSON");
@@ -1528,8 +1675,24 @@ public class MainActivity extends AppCompatActivity {
         else if (name.endsWith(".rb")) updateAppTitle("Ruby");
         else if (name.endsWith(".php")) updateAppTitle("PHP");
         else if (name.endsWith(".lua")) updateAppTitle("Lua");
+        else if (name.endsWith(".kt")) updateAppTitle("Kotlin");
+        else if (name.endsWith(".cs")) updateAppTitle("C#");
+        else if (name.endsWith(".dart")) updateAppTitle("Dart");
+        else if (name.endsWith(".zig")) updateAppTitle("Zig");
+        else if (name.endsWith(".nim")) updateAppTitle("Nim");
+        else if (name.endsWith(".cr")) updateAppTitle("Crystal");
+        else if (name.endsWith(".pl")) updateAppTitle("Perl");
+        else if (name.endsWith(".pro") || name.endsWith(".plg")) updateAppTitle("Prolog");
+        else if (name.endsWith(".asm") || name.endsWith(".nasm")) updateAppTitle("NASM");
+        else if (name.endsWith(".tcl")) updateAppTitle("Tcl");
+        else if (name.endsWith(".ex") || name.endsWith(".exs")) updateAppTitle("Elixir");
+        else if (name.endsWith(".erl")) updateAppTitle("Erlang");
+        else if (name.endsWith(".groovy") || name.endsWith(".gvy")) updateAppTitle("Groovy");
+        else if (name.endsWith(".rkt") || name.endsWith(".scm")) updateAppTitle("Racket");
+        else if (name.endsWith(".f90") || name.endsWith(".f95") || name.endsWith(".f03")) updateAppTitle("Fortran");
+        else if (name.endsWith(".awk") || name.endsWith(".gawk")) updateAppTitle("AWK");
         else if (name.endsWith(".sh") || name.endsWith(".bash")) updateAppTitle("Shell");
-        else if (name.endsWith(".cpp") || name.endsWith(".cc")) updateAppTitle("C++");
+        else if (name.endsWith(".cpp") || name.endsWith(".cc") || name.endsWith(".cxx")) updateAppTitle("C++");
         else if (name.endsWith(".c") || name.endsWith(".h")) updateAppTitle("C");
         else updateAppTitle(node.getName());
 
@@ -1575,11 +1738,20 @@ public class MainActivity extends AppCompatActivity {
 
         saveCurrentFile();
 
-        // Expand terminal automatically
-        binding.terminalSection.setVisibility(View.VISIBLE);
-
         String fileName = currentFSNode != null ? currentFSNode.getName() : currentFile.getName();
         File localFile = currentFSNode != null ? currentFSNode.getFile() : currentFile;
+        String lowerName = fileName.toLowerCase();
+
+        if (binding.sqlPanel != null) {
+            binding.sqlPanel.sqlResultsPanel.setVisibility(View.GONE);
+        }
+        if (lowerName.endsWith(".sql") || lowerName.contains(".sql")) {
+            Toast.makeText(this, "SQL runner is temporarily disabled and will return in a future update.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!lowerName.endsWith(".html") && !lowerName.endsWith(".htm")) {
+            switchMainTab(MainTab.TERMINAL);
+        }
 
         if (localFile != null && localFile.exists() && localFile.getParentFile() != null) {
             String parentDir = localFile.getParentFile().getAbsolutePath();
@@ -1618,78 +1790,42 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String getMissingToolchainPackage(String langName, String fileName) {
-        File usrBin = new File(getFilesDir(), "usr/bin");
-        if ("C++".equalsIgnoreCase(langName) || "C".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "clang++").exists() && !new File(usrBin, "clang").exists()) {
-                return "clang";
-            }
-        } else if ("Java".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "javac").exists()) {
-                return "openjdk-21";
-            }
-        } else if ("Python".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "python").exists() && !new File(usrBin, "python3").exists()) {
-                return "python";
-            }
-        } else if ("JavaScript".equalsIgnoreCase(langName) || "Node.js".equalsIgnoreCase(langName) || fileName.endsWith(".js") || fileName.endsWith(".ts")) {
-            if (!new File(usrBin, "node").exists()) {
-                return "nodejs";
-            }
-        } else if ("Go".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "go").exists()) {
-                return "golang";
-            }
-        } else if ("Rust".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "rustc").exists()) {
-                return "rust";
-            }
-        } else if ("Kotlin".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "java").exists()) {
-                return "java";
-            }
-            if (!new File(usrBin, "kotlinc").exists()) {
-                return "kotlin";
-            }
-        } else if ("C#".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "mono").exists() && !new File(usrBin, "mcs").exists()) {
-                return "mono";
-            }
-        } else if ("PHP".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "php").exists()) {
-                return "php";
-            }
-        } else if ("Ruby".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "ruby").exists()) {
-                return "ruby";
-            }
-        } else if ("Lua".equalsIgnoreCase(langName)) {
-            if (!new File(usrBin, "lua").exists() && !new File(usrBin, "lua54").exists()) {
-                return "lua54";
-            }
+        String libKey = getLibraryKey(langName, fileName);
+        if (libKey == null || libKey.equals("html") || libKey.equals("shell") || libKey.equals("sql")) {
+            return null;
+        }
+        if ("kotlin".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "java")) {
+            return "java";
+        }
+        if ("groovy".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "java")) {
+            return "java";
+        }
+        if ("crystal".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "c_cpp")) {
+            return "c_cpp";
+        }
+        if ("nim".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "c_cpp")) {
+            return "c_cpp";
+        }
+        if (!com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, libKey)) {
+            return libKey;
         }
         return null;
     }
 
     private String getToolchainDisplayName(String langName, String fileName) {
-        if ("C++".equalsIgnoreCase(langName) || "C".equalsIgnoreCase(langName)) return "Clang Compiler (C/C++)";
-        if ("Java".equalsIgnoreCase(langName)) return "OpenJDK 21 (Java)";
-        if ("Python".equalsIgnoreCase(langName)) return "Python 3 Runtime";
-        if ("JavaScript".equalsIgnoreCase(langName) || "Node.js".equalsIgnoreCase(langName) || fileName.endsWith(".js") || fileName.endsWith(".ts")) return "Node.js Runtime";
-        if ("Go".equalsIgnoreCase(langName)) return "Go (Golang)";
-        if ("Rust".equalsIgnoreCase(langName)) return "Rust Compiler (rustc)";
-        if ("Kotlin".equalsIgnoreCase(langName)) return "Kotlin Compiler";
-        if ("C#".equalsIgnoreCase(langName)) return "C# Mono Compiler";
-        if ("PHP".equalsIgnoreCase(langName)) return "PHP Interpreter";
-        if ("Ruby".equalsIgnoreCase(langName)) return "Ruby Interpreter";
-        if ("Lua".equalsIgnoreCase(langName)) return "Lua Interpreter";
-        return langName + " Toolchain";
+        String libKey = getLibraryKey(langName, fileName);
+        String name = com.rajkumar.codereditor.terminal.ToolchainInstaller.getDisplayName(libKey);
+        return !"Unknown package".equals(name) ? name : (langName + " Toolchain");
     }
 
     private String getLibraryKey(String langName, String fileName) {
+        String lower = fileName != null ? fileName.toLowerCase() : "";
         if ("C++".equalsIgnoreCase(langName) || "C".equalsIgnoreCase(langName)) return "c_cpp";
         if ("Java".equalsIgnoreCase(langName)) return "java";
         if ("Python".equalsIgnoreCase(langName)) return "python";
-        if ("JavaScript".equalsIgnoreCase(langName) || "Node.js".equalsIgnoreCase(langName) || fileName.endsWith(".js") || fileName.endsWith(".ts")) return "nodejs";
+        if (lower.endsWith(".ts") || lower.endsWith(".tsx") || lower.endsWith(".mts") || "Deno".equalsIgnoreCase(langName)) return "deno";
+        if (lower.endsWith(".bun") || "Bun".equalsIgnoreCase(langName)) return "bun";
+        if ("JavaScript".equalsIgnoreCase(langName) || "Node.js".equalsIgnoreCase(langName) || lower.endsWith(".js") || lower.endsWith(".mjs")) return "nodejs";
         if ("Go".equalsIgnoreCase(langName)) return "go";
         if ("Rust".equalsIgnoreCase(langName)) return "rust";
         if ("Kotlin".equalsIgnoreCase(langName)) return "kotlin";
@@ -1697,10 +1833,28 @@ public class MainActivity extends AppCompatActivity {
         if ("PHP".equalsIgnoreCase(langName)) return "php";
         if ("Ruby".equalsIgnoreCase(langName)) return "ruby";
         if ("Lua".equalsIgnoreCase(langName)) return "lua";
-        return langName.toLowerCase();
+        if ("Perl".equalsIgnoreCase(langName)) return "perl";
+        if ("Dart".equalsIgnoreCase(langName)) return "dart";
+        if ("Zig".equalsIgnoreCase(langName)) return "zig";
+        if ("Prolog".equalsIgnoreCase(langName)) return "prolog";
+        if ("NASM".equalsIgnoreCase(langName)) return "nasm";
+        if ("Tcl".equalsIgnoreCase(langName)) return "tcl";
+        if ("Elixir".equalsIgnoreCase(langName) || "Erlang".equalsIgnoreCase(langName)) return "elixir";
+        if ("Groovy".equalsIgnoreCase(langName)) return "groovy";
+        if ("Racket".equalsIgnoreCase(langName)) return "racket";
+        if ("Nim".equalsIgnoreCase(langName)) return "nim";
+        if ("Crystal".equalsIgnoreCase(langName)) return "crystal";
+        if ("Fortran".equalsIgnoreCase(langName)) return "fortran";
+        if ("AWK".equalsIgnoreCase(langName)) return "gawk";
+        return langName != null ? langName.toLowerCase() : "c_cpp";
     }
 
     private void executeInTermux(String workingDir, String fileName, File localFile) {
+        if (!runManager.isSupportedFile(fileName)) {
+            binding.terminalView.appendOutput("\n\u001B[33m⚠️ Unknown or missing file extension: '" + fileName + "'\u001B[0m\n");
+            binding.terminalView.appendOutput("\u001B[36m💡 Tip: Use 3-Dot Menu -> 'Languages & File Names' (e.g. app.ex for Elixir, main.rkt for Racket, Main.dart for Dart).\u001B[0m\n");
+            return;
+        }
         LanguageRunner runner = runManager.getRunnerForFile(fileName);
         String baseName = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
         String binDir = "$HOME/.bin_cache";
@@ -1711,7 +1865,8 @@ public class MainActivity extends AppCompatActivity {
         com.rajkumar.codereditor.util.BinaryCacheManager.cleanupExpiredBinaries(this);
 
         // 1. Special handling for HTML / Web Server & Live In-App Preview
-        if ("HTML".equalsIgnoreCase(langName) || fileName.endsWith(".html") || fileName.endsWith(".htm")) {
+        String lowerFile = fileName != null ? fileName.trim().toLowerCase(java.util.Locale.US) : "";
+        if ("HTML".equalsIgnoreCase(langName) || lowerFile.endsWith(".html") || lowerFile.endsWith(".htm")) {
             handleHtmlExecution(workingDir, fileName, localFile);
             return;
         }
@@ -1732,8 +1887,10 @@ public class MainActivity extends AppCompatActivity {
                 fsCmd.append("npm install && ");
             }
             fsCmd.append("npm start");
-            binding.terminalView.appendOutput("\n\u001B[32m🚀 Running Full-Stack Project (npm start)...\u001B[0m\n");
-            runTerminalCommand(fsCmd.toString(), workingDir);
+            binding.terminalView.appendOutput("\n\u001B[32m🚀 Running Persistent Full-Stack Project (npm start)...\u001B[0m\n");
+            binding.terminalView.appendOutput("\u001B[36m🌐 Server stays live in background for In-App Browser & Chrome.\u001B[0m\n");
+            DevServerForegroundService.setBackendOutputListener(line -> runOnUiThread(() -> binding.terminalView.appendOutput(line)));
+            DevServerForegroundService.startBackendServer(this, fsCmd.toString(), workingDir, 3000);
             return;
         }
 
@@ -1803,27 +1960,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleHtmlExecution(String workingDir, String fileName, File localFile) {
-        File usrBin = new File(getFilesDir(), "usr/bin");
-        
-        // 1. If Python is not installed, install it automatically via ToolchainInstaller from GitHub Releases CDN
-        if (!new File(usrBin, "python").exists() && !new File(usrBin, "python3").exists()) {
-            termuxEnv.clearAptLocks();
-            binding.terminalView.appendOutput("\n\u001B[33m⚠️ Python is required to host the Local Web Server for HTML, CSS & JavaScript projects.\u001B[0m\n");
-            showToolchainInstallDialog("python", () -> {
-                handleHtmlExecution(workingDir, fileName, localFile);
-            });
-            return;
+        int port = DevServerForegroundService.ensureStaticServerRunning(this, new File(workingDir), 8080);
+        if (port <= 0) port = 8080;
+
+        String cleanName = fileName != null ? fileName.trim() : "index.html";
+        String targetUrl = "http://localhost:" + port + "/" + cleanName;
+        binding.terminalView.appendOutput("\n\u001B[32m🌐 Persistent Localhost Server Live: " + targetUrl + "\u001B[0m\n");
+        binding.terminalView.appendOutput("\u001B[36m📂 Serving folder: " + workingDir + " (Works in In-App Browser & Chrome)\u001B[0m\n");
+
+        if (proBrowserController != null) {
+            switchMainTab(MainTab.BROWSER);
+            binding.getRoot().postDelayed(() -> proBrowserController.loadLocalPreview(targetUrl), 250);
+        } else {
+            showWebPreviewDialog(workingDir, fileName, localFile);
         }
-
-        // 2. Python IS installed: start persistent background local server
-        String startServerCmd = "pkill -9 -f 'http.server' 2>/dev/null || true; (nohup python -m http.server 8080 --bind 0.0.0.0 --directory \"" + workingDir + "\" </dev/null >/dev/null 2>&1 &)";
-        binding.terminalView.appendOutput("\n\u001B[32m🌐 Localhost Web Server live at http://localhost:8080\u001B[0m\n");
-        binding.terminalView.appendOutput("\u001B[36m📂 Serving folder: " + workingDir + "\u001B[0m\n");
-        binding.terminalView.appendOutput("\u001B[32m$ " + startServerCmd + "\u001B[0m\n");
-        runTerminalCommand(startServerCmd, workingDir);
-
-        // 3. Open instant In-App Web Preview Dialog
-        showWebPreviewDialog(workingDir, fileName, localFile);
     }
 
     private void showWebPreviewDialog(String workingDir, String fileName, File localFile) {
@@ -1934,8 +2084,10 @@ public class MainActivity extends AppCompatActivity {
             autoCompleteManager.dismiss();
         } else if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
             drawerLayout.closeDrawer(GravityCompat.START);
-        } else if (binding.terminalSection.getVisibility() == View.VISIBLE) {
-            binding.terminalSection.setVisibility(View.GONE);
+        } else if (currentMainTab == MainTab.BROWSER && proBrowserController != null && proBrowserController.handleBackPressed()) {
+            // navigated back inside browser
+        } else if (currentMainTab != MainTab.EDITOR) {
+            switchMainTab(MainTab.EDITOR);
         } else {
             super.onBackPressed();
         }

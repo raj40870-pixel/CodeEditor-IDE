@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sql_results_panel"
+    android:layout_width="match_parent"
+    android:layout_height="260dp"
+    android:background="#121214"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/pro_border" />
+
+    <!-- SSMS-Style Tabs Header: Results | Messages | Tables + DB Picker + Close -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:background="#1B1B1F"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <TextView
+            android:id="@+id/btn_sql_tab_results"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="Results"
+            android:textColor="@color/white"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_sql_tab_messages"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="Messages"
+            android:textColor="#8B8D98"
+            android:textSize="11.5sp" />
+
+        <TextView
+            android:id="@+id/btn_sql_tab_tables"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingHorizontal="8dp"
+            android:text="Tables"
+            android:textColor="#8B8D98"
+            android:textSize="11.5sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tv_sql_db_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:background="#1E2428"
+            android:gravity="center"
+            android:paddingHorizontal="7dp"
+            android:text="SQLite: ExamPractice.db"
+            android:textColor="#4EC9B0"
+            android:textSize="10sp"
+            android:fontFamily="monospace" />
+
+        <ImageView
+            android:id="@+id/btn_sql_close"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="6dp"
+            android:padding="5dp"
+            android:src="@drawable/ic_close"
+            app:tint="#AAAAAA"
+            android:contentDescription="Close SQL Results" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/pro_border" />
+
+    <!-- Results Data Grid View (Bordered SSMS Boxes) -->
+    <ScrollView
+        android:id="@+id/sv_sql_grid_vertical"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="6dp">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="horizontal">
+
+            <TableLayout
+                android:id="@+id/tl_sql_grid"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:stretchColumns="*" />
+        </HorizontalScrollView>
+    </ScrollView>
+
+    <!-- Messages / Tables View -->
+    <ScrollView
+        android:id="@+id/sv_sql_messages"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_sql_messages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="SQL Studio Ready."
+            android:textColor="#D4D4D8"
+            android:textSize="11.5sp" />
+    </ScrollView>
+
+    <!-- Footer Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="24dp"
+        android:background="#18181C"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <TextView
+            android:id="@+id/tv_sql_footer_status"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="monospace"
+            android:text="✓ Query executed successfully"
+            android:textColor="#4CAF50"
+            android:textSize="10sp" />
+
+        <TextView
+            android:id="@+id/tv_sql_footer_rows"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="0 rows • 0 ms"
+            android:textColor="#9CA3AF"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+</LinearLayout>

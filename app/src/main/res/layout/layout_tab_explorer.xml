@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_tab_explorer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/pro_bg"
+    android:orientation="vertical">
+
+    <!-- Explorer Header (Exact Flat Pro Design) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/ide_toolbar_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <ImageView
+            android:id="@+id/btn_exp_tab_menu"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_menu"
+            app:tint="@color/white"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Menu" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="6dp"
+            android:text="Explorer"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/btn_exp_tab_search"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_search"
+            app:tint="#CCCCCC"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Search" />
+
+        <ImageView
+            android:id="@+id/btn_exp_tab_add"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_new_item"
+            app:tint="#CCCCCC"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="New File or Folder" />
+
+        <ImageView
+            android:id="@+id/btn_exp_tab_more"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_more_vert"
+            app:tint="#CCCCCC"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="More" />
+    </LinearLayout>
+
+    <!-- Search Bar -->
+    <LinearLayout
+        android:id="@+id/layout_exp_tab_search"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="#1C1C20"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/et_exp_tab_search"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="Filter files &amp; folders..."
+            android:textColor="@color/white"
+            android:textColorHint="#666A73"
+            android:textSize="12.5sp"
+            android:singleLine="true" />
+
+        <ImageView
+            android:id="@+id/btn_exp_tab_search_clear"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:padding="4dp"
+            android:src="@drawable/ic_close"
+            app:tint="#888888"
+            android:contentDescription="Clear" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/pro_border" />
+
+    <TextView
+        android:id="@+id/tv_exp_tab_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:background="#18181B"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="14dp"
+        android:text="PROJECT ROOT"
+        android:textColor="#7C8290"
+        android:textSize="10.5sp"
+        android:fontFamily="monospace"
+        android:textStyle="bold" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#222227" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_explorer_tab"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/pro_bg"
+        android:scrollbars="vertical" />
+
+</LinearLayout>
