@@ -1541,22 +1541,12 @@ public class MainActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Code Editor v" + BuildConfig.VERSION_NAME)
                 .setMessage("A universal, multi-language standalone mobile IDE powered by an embedded Linux userland.\n\n" +
-                        "• Supported Languages & Compilers:\n" +
-                        "  - C (main.c - Clang)\n" +
-                        "  - C++ (main.cpp - Clang++)\n" +
-                        "  - C# (Program.cs - Mono)\n" +
-                        "  - Python (main.py - Python 3)\n" +
-                        "  - Java (Main.java - OpenJDK 21)\n" +
-                        "  - JavaScript (main.js - Node.js)\n" +
-                        "  - TypeScript (main.ts - Node.js)\n" +
-                        "  - Go (main.go - Golang Toolchain)\n" +
-                        "  - Rust (main.rs - Rustc & Cargo)\n" +
-                        "  - Kotlin (Main.kt - Kotlinc)\n" +
-                        "  - PHP (index.php - PHP 8+)\n" +
-                        "  - Ruby (main.rb - Ruby 3+)\n" +
-                        "  - Lua (main.lua - Lua 5.4)\n" +
-                        "  - HTML/CSS (index.html, style.css) with Live Browser Preview\n" +
-                        "  - Full-Stack Node.js Projects (package.json, npm start)\n\n" +
+                        "• Supported Languages & Compilers (30+):\n" +
+                        "  - Systems: C, C++, Rust, Go, Zig, Nim, Crystal, Fortran, NASM\n" +
+                        "  - JVM & Mobile: Java, Kotlin, Groovy, Dart\n" +
+                        "  - Web & Scripting: Python, Node.js, TypeScript, Deno, Bun, PHP, Ruby, Lua, Perl, Tcl, Bash, AWK, HTML/CSS\n" +
+                        "  - Functional & Logic: Elixir, Erlang, Racket, Prolog, C# (Mono)\n" +
+                        "  - Databases: SQLite3, PostgreSQL, MariaDB\n\n" +
                         "• Multi-File Horizontal Tab Bar (VS Code / Spck style)\n" +
                         "• Authentic Language Vector Logos & Badges\n" +
                         "• Zero-Config Automated Toolchain CDN Installer (0-100% Progress)\n" +
