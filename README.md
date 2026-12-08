@@ -1,4 +1,4 @@
-# TermCode-IDE (CodeEditor IDE) 🚀
+# CodeEditor IDE - Mobile Coding 🚀
 
 An open-source, **Termux-powered** Android IDE supporting **30+ programming languages**, a full Linux terminal (`aarch64`), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
 
@@ -32,7 +32,7 @@ An open-source, **Termux-powered** Android IDE supporting **30+ programming lang
 
 ## 🙏 Credits & Acknowledgments
 
-- **[Termux](https://termux.dev/)** — TermCode-IDE is powered by the Termux Linux environment and package ecosystem (`aarch64`). Huge thanks to the Termux team and contributors for making native Linux toolchains possible on Android.
+- **[Termux](https://termux.dev/)** — CodeEditor IDE - Mobile Coding is powered by the Termux Linux environment and package ecosystem (`aarch64`). Huge thanks to the Termux team and contributors for making native Linux toolchains possible on Android.
 
 ---
 
