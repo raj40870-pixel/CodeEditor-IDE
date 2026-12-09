@@ -1,16 +1,18 @@
 # CodeEditor IDE - Mobile Coding 🚀
 
-An open-source, **Termux-powered** Android IDE supporting **30+ programming languages**, a full Linux terminal (`aarch64`), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
+An open-source, **Termux-powered** Android IDE with **30+ programming languages live in v1.41** and **55+ languages and stacks planned for upcoming v1.42**, plus a full Linux terminal (`aarch64`), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(aarch64)-green.svg)]()
-[![Languages](https://img.shields.io/badge/Languages-30%2B-orange.svg)]()
+[![Live Languages](https://img.shields.io/badge/v1.41_Live-30%2B-orange.svg)]()
+[![Upcoming Languages](https://img.shields.io/badge/v1.42_Planned-55%2B-blue.svg)]()
 
 ---
 
 ## ✨ Key Features
 
-- **30+ Programming Languages** — Write, compile, and run code natively on Android with one-tap auto-toolchain setup.
+- **30+ Live Programming Languages (v1.41)** — Write, compile, and run code natively on Android with one-tap auto-toolchain setup.
+- **55+ Languages and Stacks Planned (v1.42)** — The upcoming roadmap adds database, scientific, modern JVM, Web3, classic, and shell technologies.
 - **Built-in Termux Linux Terminal** — Real `aarch64` Linux shell environment with `bash`, environment variables, and interactive stdin/stdout.
 - **On-Demand Toolchain Manager** — Automatically downloads and configures only the compilers/runtimes you need.
 - **Smart Code Editor** — Syntax highlighting, multi-tab editing, quick-insert symbol bar, and language-specific starter templates.
@@ -19,14 +21,19 @@ An open-source, **Termux-powered** Android IDE supporting **30+ programming lang
 
 ---
 
-## 🛠️ Supported Languages (30+)
+## 🛠️ Languages: 30+ Live (v1.41), 55+ Planned (v1.42)
 
-| Category | Languages |
-| :--- | :--- |
-| **Systems & Compiled** | C, C++, Rust, Go, Zig, Nim, Crystal, Fortran, NASM Assembly |
-| **JVM & Mobile** | Java, Kotlin, Groovy, Dart |
-| **Scripting & Web** | Python, Node.js, Deno, Bun, PHP, Ruby, Lua, Perl, Tcl, Bash/Shell, AWK, HTML/CSS/JS |
-| **Functional & Logic** | Elixir, Erlang, Racket, Prolog, C# (Mono) |
+Live v1.41 supports 30+ languages. The v1.42 roadmap targets 55+ supported languages and stacks, including the planned additions below.
+
+| Status | Category | Languages |
+| :--- | :--- | :--- |
+| **Core (v1.40, included in v1.41)** | Core & Systems | C, C++, Objective-C, Rust, Go, C# (Mono), Bash / Shell |
+| **Core (v1.40, included in v1.41)** | JVM, Web & Scripting | Java (OpenJDK 21), Kotlin, Python 3.14, Node.js, TypeScript, PHP, Ruby, Lua, HTML/CSS |
+| **Live v1.41** | New Systems & Mobile | Dart, Zig, Nim, Crystal, Groovy, Fortran, NASM Assembly |
+| **Live v1.41** | New Scripting & Functional | Deno, Bun, Elixir, Erlang, Racket, Prolog, Perl, Tcl, AWK |
+| **Planned v1.42** | Databases & AI/Scientific | SQL (SQLite, MariaDB, PostgreSQL), DuckDB, GNU Octave, Mojo |
+| **Planned v1.42** | Modern, JVM & Web3 | Swift, D (LDC), Scala, Gleam, Vala, Haskell, F# (.NET), Solidity |
+| **Planned v1.42** | Classic & Shells | COBOL (GnuCOBOL), Scheme (Guile), Common Lisp (SBCL), Forth (Gforth), PowerShell, Zsh, Fish |
 
 ---
 
