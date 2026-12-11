@@ -29,11 +29,11 @@ Live v1.40 supports 15+ languages. The v1.42 roadmap targets 55+ supported langu
 | :--- | :--- | :--- |
 | **Core (v1.40, included in v1.41)** | Core & Systems | C, C++, Objective-C, Rust, Go, C# (Mono), Bash / Shell |
 | **Core (v1.40, included in v1.41)** | JVM, Web & Scripting | Java (OpenJDK 21), Kotlin, Python 3.14, Node.js, TypeScript, PHP, Ruby, Lua, HTML/CSS |
-| **upcoming v1.41** | New Systems & Mobile | Dart, Zig, Nim, Crystal, Groovy, Fortran, NASM Assembly |
-| **upcoming v1.41** | New Scripting & Functional | Deno, Bun, Elixir, Erlang, Racket, Prolog, Perl, Tcl, AWK |
-| **Planned v1.42** | Databases & AI/Scientific | SQL (SQLite, MariaDB, PostgreSQL), DuckDB, GNU Octave, Mojo |
-| **Planned v1.42** | Modern, JVM & Web3 | Swift, D (LDC), Scala, Gleam, Vala, Haskell, F# (.NET), Solidity |
-| **Planned v1.42** | Classic & Shells | COBOL (GnuCOBOL), Scheme (Guile), Common Lisp (SBCL), Forth (Gforth), PowerShell, Zsh, Fish |
+| **upcoming v1.42** | New Systems & Mobile | Dart, Zig, Nim, Crystal, Groovy, Fortran, NASM Assembly |
+| **upcoming v1.42** | New Scripting & Functional | Deno, Bun, Elixir, Erlang, Racket, Prolog, Perl, Tcl, AWK |
+| **Planned v1.43** | Databases & AI/Scientific | SQL (SQLite, MariaDB, PostgreSQL), DuckDB, GNU Octave, Mojo |
+| **Planned v1.43** | Modern, JVM & Web3 | Swift, D (LDC), Scala, Gleam, Vala, Haskell, F# (.NET), Solidity |
+| **Planned v1.43** | Classic & Shells | COBOL (GnuCOBOL), Scheme (Guile), Common Lisp (SBCL), Forth (Gforth), PowerShell, Zsh, Fish |
 
 ---
 
