@@ -11,7 +11,7 @@ An open-source, **Termux-powered** Android IDE with **15+ programming languages 
 
 ## ✨ Key Features
 
-- **30+ Live Programming Languages (v1.41)** — Write, compile, and run code natively on Android with one-tap auto-toolchain setup.
+- **15+ Live Programming Languages (v1.40)** — Write, compile, and run code natively on Android with one-tap auto-toolchain setup.
 - **55+ Languages and Stacks Planned (v1.42)** — The upcoming roadmap adds database, scientific, modern JVM, Web3, classic, and shell technologies.
 - **Built-in Termux Linux Terminal** — Real `aarch64` Linux shell environment with `bash`, environment variables, and interactive stdin/stdout.
 - **On-Demand Toolchain Manager** — Automatically downloads and configures only the compilers/runtimes you need.
