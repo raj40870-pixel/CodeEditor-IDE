@@ -1,6 +1,6 @@
 # CodeEditor IDE - Mobile Coding 🚀
 
-An open-source, **Termux-powered** Android IDE with **30+ programming languages live in v1.41** and **55+ languages and stacks planned for upcoming v1.42**, plus a full Linux terminal (`aarch64`), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
+An open-source, **Termux-powered** Android IDE with **15+ programming languages live in v1.40** and **55+ languages and stacks planned for upcoming v1.42**, plus a full Linux terminal (`aarch64`), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(aarch64)-green.svg)]()
@@ -21,16 +21,16 @@ An open-source, **Termux-powered** Android IDE with **30+ programming languages 
 
 ---
 
-## 🛠️ Languages: 30+ Live (v1.41), 55+ Planned (v1.42)
+## 🛠️ Languages: 15+ Live (v1.42), 55+ Planned (v1.42)
 
-Live v1.41 supports 30+ languages. The v1.42 roadmap targets 55+ supported languages and stacks, including the planned additions below.
+Live v1.40 supports 15+ languages. The v1.42 roadmap targets 55+ supported languages and stacks, including the planned additions below.
 
 | Status | Category | Languages |
 | :--- | :--- | :--- |
 | **Core (v1.40, included in v1.41)** | Core & Systems | C, C++, Objective-C, Rust, Go, C# (Mono), Bash / Shell |
 | **Core (v1.40, included in v1.41)** | JVM, Web & Scripting | Java (OpenJDK 21), Kotlin, Python 3.14, Node.js, TypeScript, PHP, Ruby, Lua, HTML/CSS |
-| **Live v1.41** | New Systems & Mobile | Dart, Zig, Nim, Crystal, Groovy, Fortran, NASM Assembly |
-| **Live v1.41** | New Scripting & Functional | Deno, Bun, Elixir, Erlang, Racket, Prolog, Perl, Tcl, AWK |
+| **upcoming v1.41** | New Systems & Mobile | Dart, Zig, Nim, Crystal, Groovy, Fortran, NASM Assembly |
+| **upcoming v1.41** | New Scripting & Functional | Deno, Bun, Elixir, Erlang, Racket, Prolog, Perl, Tcl, AWK |
 | **Planned v1.42** | Databases & AI/Scientific | SQL (SQLite, MariaDB, PostgreSQL), DuckDB, GNU Octave, Mojo |
 | **Planned v1.42** | Modern, JVM & Web3 | Swift, D (LDC), Scala, Gleam, Vala, Haskell, F# (.NET), Solidity |
 | **Planned v1.42** | Classic & Shells | COBOL (GnuCOBOL), Scheme (Guile), Common Lisp (SBCL), Forth (Gforth), PowerShell, Zsh, Fish |
