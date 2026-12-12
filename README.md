@@ -1,5 +1,4 @@
 # CodeEditor IDE - Mobile Coding 🚀
-
 An open-source, Linux-powered Android IDE with 15+ programming languages live in v1.40 and 55+ languages and stacks planned for upcoming v1.42, plus a full Linux terminal (aarch64), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(aarch64)-green.svg)]()
