@@ -1,7 +1,6 @@
 # CodeEditor IDE - Mobile Coding 🚀
 
-An open-source, **Termux-powered** Android IDE with **15+ programming languages live in v1.40** and **55+ languages and stacks planned for upcoming v1.42**, plus a full Linux terminal (`aarch64`), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
-
+An open-source, Linux-powered Android IDE with 15+ programming languages live in v1.40 and 55+ languages and stacks planned for upcoming v1.42, plus a full Linux terminal (aarch64), on-demand compiler/toolchain installation, Git integration, and a built-in web previewer.
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(aarch64)-green.svg)]()
 [![Live Languages](https://img.shields.io/badge/v1.41_Live-30%2B-orange.svg)]()
@@ -39,8 +38,7 @@ Live v1.40 supports 15+ languages. The v1.42 roadmap targets 55+ supported langu
 
 ## 🙏 Credits & Acknowledgments
 
-- **[Termux](https://termux.dev/)** — CodeEditor IDE - Mobile Coding is powered by the Termux Linux environment and package ecosystem (`aarch64`). Huge thanks to the Termux team and contributors for making native Linux toolchains possible on Android.
-
+- **[Termux](https://termux.dev/)** -CodeEditor IDE - Mobile Coding uses an embedded Linux environment and prebuilt open-source compiler packages from the Termux ecosystem (aarch64). Huge thanks to the Termux team and contributors for making native Linux toolchains possible on Android.
 ---
 
 ## 📄 License
