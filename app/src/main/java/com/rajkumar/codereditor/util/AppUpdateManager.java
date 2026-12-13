@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 public class AppUpdateManager {
 
     private static final String TAG = "AppUpdateManager";
-    public static final String WEBSITE_URL = "https://code-eidter-apk-website.vercel.app/";
+    public static final String WEBSITE_URL = "https://termcode-ide-website.pages.dev/";
     public static final String VERSION_API_URL = WEBSITE_URL + "version.json";
     private static final int CONNECTION_TIMEOUT_MS = 10_000;
     private static final int READ_TIMEOUT_MS = 15_000;
