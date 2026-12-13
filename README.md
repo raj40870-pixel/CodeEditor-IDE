@@ -10,6 +10,14 @@ An open-source, Linux-powered Android IDE with **30+ programming languages live 
 
 ---
 
+## 🌐 Official Links
+
+- **Official Website & Setup Guide:** https://termcode-ide-website.pages.dev/
+- **Download on Indus Appstore:** https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor
+- **GitHub Releases (Official APKs):** https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk
+
+---
+
 ## ✨ Key Features (v1.42)
 
 - **30+ Live Programming Languages (v1.42)** — Write, compile, and run code natively on Android with zero root required and one-tap auto-toolchain setup.
