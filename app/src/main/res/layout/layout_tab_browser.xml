@@ -4,23 +4,23 @@
     android:id="@+id/root_tab_browser"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/pro_bg"
+    android:background="#0D1117"
     android:orientation="vertical">
 
-    <!-- Top Chrome-Style Developer URL / Search Bar -->
+    <!-- Top Chrome-Style Address Toolbar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:background="@color/ide_toolbar_bg"
+        android:background="#161B22"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="6dp">
 
         <ImageView
             android:id="@+id/btn_browser_back"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:padding="7dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:padding="6dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="#D4D4D8"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -28,23 +28,42 @@
 
         <ImageView
             android:id="@+id/btn_browser_forward"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:padding="7dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:padding="6dp"
             android:src="@drawable/ic_arrow_forward"
             app:tint="#888D99"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Forward" />
 
+        <ImageView
+            android:id="@+id/btn_browser_refresh"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_refresh"
+            app:tint="#D4D4D8"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Refresh" />
+
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="36dp"
+            android:layout_height="35dp"
             android:layout_weight="1"
             android:layout_marginHorizontal="4dp"
-            android:background="@drawable/bg_pro_input"
+            android:background="@drawable/bg_pill_dark"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="10dp">
+            android:paddingStart="9dp"
+            android:paddingEnd="5dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="●"
+                android:textColor="#4ADE80"
+                android:textSize="8.5sp"
+                android:layout_marginEnd="5dp" />
 
             <EditText
                 android:id="@+id/et_browser_url"
@@ -52,55 +71,87 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@android:color/transparent"
-                android:hint="Search Google or http://localhost:3000"
+                android:hint="Search Google or URL"
                 android:text="http://localhost:8080"
                 android:textColor="@color/white"
-                android:textColorHint="#666A73"
-                android:textSize="12sp"
+                android:textColorHint="#8E9199"
+                android:textSize="11.5sp"
                 android:singleLine="true"
                 android:imeOptions="actionGo"
                 android:inputType="textUri" />
 
             <ImageView
-                android:id="@+id/btn_browser_refresh"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:padding="5dp"
-                android:src="@drawable/ic_refresh"
-                app:tint="#CCCCCC"
+                android:id="@+id/btn_browser_url_clear"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:padding="3dp"
+                android:src="@drawable/ic_close"
+                app:tint="#8E9199"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Refresh" />
+                android:contentDescription="Clear URL" />
         </LinearLayout>
+
+        <!-- Chrome-style Tab Switcher Counter [1] -->
+        <TextView
+            android:id="@+id/btn_browser_tabs"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_tab_count"
+            android:gravity="center"
+            android:text="1"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
 
         <TextView
             android:id="@+id/btn_browser_viewport"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
-            android:background="@drawable/bg_pro_btn_outline"
+            android:layout_height="26dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/bg_git_pill"
             android:gravity="center"
-            android:paddingHorizontal="8dp"
+            android:paddingHorizontal="7dp"
             android:text="MOB"
-            android:textColor="#5B9DF5"
-            android:textSize="10.5sp"
+            android:textColor="#D4D4D8"
+            android:textSize="9.5sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true" />
 
         <TextView
-            android:id="@+id/btn_browser_external"
+            android:id="@+id/btn_browser_devtools_top"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="26dp"
             android:layout_marginStart="4dp"
-            android:background="@drawable/bg_pro_btn_outline"
+            android:background="@drawable/bg_pro_btn_primary"
             android:gravity="center"
-            android:paddingHorizontal="7dp"
-            android:text="CHROME"
-            android:textColor="#4ADE80"
-            android:textSize="9.5sp"
+            android:paddingHorizontal="8dp"
+            android:text="DEVTOOLS"
+            android:textColor="@color/white"
+            android:textSize="9sp"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true" />
+
+        <ImageView
+            android:id="@+id/btn_browser_more"
+            android:layout_width="26dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="2dp"
+            android:padding="3dp"
+            android:src="@drawable/ic_more_vert"
+            app:tint="#D4D4D8"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Browser Menu" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#21262D" />
 
     <ProgressBar
         android:id="@+id/pb_browser_loading"
@@ -110,81 +161,183 @@
         android:max="100"
         android:visibility="gone" />
 
-    <!-- Live Chromium WebView -->
+    <!-- Multi-Tab WebView Container -->
     <FrameLayout
+        android:id="@+id/fl_browser_webviews"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="#FFFFFF">
+        android:background="#0D1117" />
 
-        <WebView
-            android:id="@+id/pro_web_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-    </FrameLayout>
-
-    <!-- Collapsible DevTools Console Bar -->
+    <!-- Chrome-Style Developer Console Drawer -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#161618"
+        android:background="#141518"
         android:orientation="vertical">
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/pro_border" />
+            android:background="#21262D" />
 
         <LinearLayout
             android:id="@+id/btn_browser_devtools_toggle"
             android:layout_width="match_parent"
-            android:layout_height="30dp"
-            android:background="#1C1C20"
+            android:layout_height="36dp"
+            android:background="#141518"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="10dp"
             android:clickable="true"
             android:focusable="true">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="●"
+                android:textColor="#4ADE80"
+                android:textSize="9sp"
+                android:layout_marginEnd="6dp" />
 
             <TextView
                 android:id="@+id/tv_browser_console_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="DevTools Console (0)"
-                android:textColor="@color/pro_accent"
+                android:text="Developer Console (0)"
+                android:textColor="#E4E4E7"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:fontFamily="monospace" />
 
+            <!-- Mini Console / Source Tabs -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:background="@drawable/bg_git_pill"
+                android:orientation="horizontal"
+                android:padding="2dp"
+                android:layout_marginEnd="6dp">
+
+                <TextView
+                    android:id="@+id/btn_devtools_tab_console"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="Console"
+                    android:textColor="#58A6FF"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_devtools_tab_source"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:paddingHorizontal="8dp"
+                    android:text="Source"
+                    android:textColor="#8B949E"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/btn_browser_console_clear"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="22dp"
+                android:background="@drawable/bg_git_pill"
+                android:gravity="center"
                 android:paddingHorizontal="8dp"
                 android:text="CLEAR"
-                android:textColor="#888D99"
-                android:textSize="10sp"
+                android:textColor="#A1A1AA"
+                android:textSize="9.5sp"
                 android:fontFamily="monospace" />
+
+            <ImageView
+                android:id="@+id/btn_browser_console_close"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="4dp"
+                android:padding="4dp"
+                android:src="@drawable/ic_close"
+                app:tint="#8B949E"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Toggle Console" />
         </LinearLayout>
 
-        <ScrollView
-            android:id="@+id/sv_browser_console"
+        <LinearLayout
+            android:id="@+id/ll_browser_devtools_body"
             android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:background="#111114"
-            android:padding="8dp"
+            android:layout_height="165dp"
+            android:background="#0D1117"
+            android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
-                android:id="@+id/tv_browser_console_logs"
+            <ScrollView
+                android:id="@+id/sv_browser_console"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="[Browser] Ready for localhost or Google search."
-                android:textColor="#B4E197"
-                android:textSize="10.5sp" />
-        </ScrollView>
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:padding="8dp">
+
+                <TextView
+                    android:id="@+id/tv_browser_console_logs"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="[Console] Ready. Run JS below or inspect page Source."
+                    android:textColor="#B4E197"
+                    android:textSize="10.5sp"
+                    android:textIsSelectable="true" />
+            </ScrollView>
+
+            <LinearLayout
+                android:id="@+id/ll_browser_js_input"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:background="#161B22"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="&gt;"
+                    android:textColor="#58A6FF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace"
+                    android:layout_marginEnd="6dp" />
+
+                <EditText
+                    android:id="@+id/et_browser_js_cmd"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:fontFamily="monospace"
+                    android:hint="Run JavaScript (e.g. document.title)"
+                    android:textColor="@color/white"
+                    android:textColorHint="#6E7681"
+                    android:textSize="11sp"
+                    android:singleLine="true"
+                    android:imeOptions="actionSend" />
+
+                <TextView
+                    android:id="@+id/btn_browser_js_run"
+                    android:layout_width="wrap_content"
+                    android:layout_height="24dp"
+                    android:background="@drawable/bg_pro_btn_primary"
+                    android:gravity="center"
+                    android:paddingHorizontal="10dp"
+                    android:text="Run"
+                    android:textColor="@color/white"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
 </LinearLayout>
