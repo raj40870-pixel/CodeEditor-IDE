@@ -14,8 +14,8 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
   - Updated global PRoot `PATH` & `LD_LIBRARY_PATH` for Dart SDK, PHP, and Swift NDK/runtime libraries.
   - Fixed `ConcurrentModificationException` in AI chat message rendering.
   - Streamlined Browser Live Dev Server to `:8080` (`HTML, CSS & JavaScript (Python Server)`).
-- **APK (`aarch64`):** `CodeEditor-v1.43.apk` (`3,673,786 bytes`)
-  - **SHA-256:** `661BB25393EA35AC13FD0B27997633DA41FE3740E83150C3D9FC4F6425C9C385`
+- **APK (`aarch64`):** `CodeEditor-v1.43.apk` (`3,674,466 bytes`)
+  - **SHA-256:** `127A4FB976929E0AA3A7ACCFE8CB58CB0C227ED647EBDFF6897A57B3DDB85187`
   - **Application ID / Version:** `app.code.editor` · `versionName = "1.43"` · `versionCode = 40`
 
 ---
