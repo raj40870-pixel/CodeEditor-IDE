@@ -139,6 +139,31 @@ public class ToolchainInstaller {
         PACKAGE_TO_TARGET.put("crystal", "crystal");
         PACKAGE_TO_TARGET.put("fortran", "fortran");
         PACKAGE_TO_TARGET.put("lfortran", "fortran");
+        PACKAGE_TO_TARGET.put("swift", "swift");
+        PACKAGE_TO_TARGET.put("swiftc", "swift");
+        PACKAGE_TO_TARGET.put("d", "ldc");
+        PACKAGE_TO_TARGET.put("ldc", "ldc");
+        PACKAGE_TO_TARGET.put("ldc2", "ldc");
+        PACKAGE_TO_TARGET.put("scala", "scala");
+        PACKAGE_TO_TARGET.put("scalac", "scala");
+        PACKAGE_TO_TARGET.put("gleam", "gleam");
+        PACKAGE_TO_TARGET.put("vala", "valac");
+        PACKAGE_TO_TARGET.put("valac", "valac");
+        PACKAGE_TO_TARGET.put("cobol", "gnucobol");
+        PACKAGE_TO_TARGET.put("gnucobol", "gnucobol");
+        PACKAGE_TO_TARGET.put("cobc", "gnucobol");
+        PACKAGE_TO_TARGET.put("guile", "guile");
+        PACKAGE_TO_TARGET.put("scheme", "guile");
+        PACKAGE_TO_TARGET.put("lisp", "sbcl");
+        PACKAGE_TO_TARGET.put("sbcl", "sbcl");
+        PACKAGE_TO_TARGET.put("forth", "gforth");
+        PACKAGE_TO_TARGET.put("gforth", "gforth");
+        PACKAGE_TO_TARGET.put("powershell", "powershell");
+        PACKAGE_TO_TARGET.put("pwsh", "powershell");
+        PACKAGE_TO_TARGET.put("zsh", "zsh");
+        PACKAGE_TO_TARGET.put("fish", "fish");
+        PACKAGE_TO_TARGET.put("octave", "octave");
+        PACKAGE_TO_TARGET.put("octave-cli", "octave");
 
         // Display names
         TARGET_DISPLAY_NAMES.put("c_cpp", "Clang & GCC (C/C++)");
@@ -163,7 +188,7 @@ public class ToolchainInstaller {
         TARGET_DISPLAY_NAMES.put("nasm", "NASM Assembler");
         TARGET_DISPLAY_NAMES.put("tcl", "Tcl 9.1 Scripting");
         TARGET_DISPLAY_NAMES.put("deno", "Deno (TypeScript & JS)");
-        TARGET_DISPLAY_NAMES.put("bun", "Bun (TS/JS Full-Stack)");
+        TARGET_DISPLAY_NAMES.put("bun", "Bun (TS / JS Runtime)");
         TARGET_DISPLAY_NAMES.put("elixir", "Elixir & Erlang/OTP");
         TARGET_DISPLAY_NAMES.put("groovy", "Apache Groovy (JVM)");
         TARGET_DISPLAY_NAMES.put("racket", "Racket (Lisp/Scheme)");
@@ -171,6 +196,19 @@ public class ToolchainInstaller {
         TARGET_DISPLAY_NAMES.put("crystal", "Crystal Compiler");
         TARGET_DISPLAY_NAMES.put("fortran", "LFortran Compiler");
         TARGET_DISPLAY_NAMES.put("gawk", "GNU AWK & BC");
+        TARGET_DISPLAY_NAMES.put("swift", "Swift Compiler");
+        TARGET_DISPLAY_NAMES.put("ldc", "D Language (LDC)");
+        TARGET_DISPLAY_NAMES.put("scala", "Scala (JVM)");
+        TARGET_DISPLAY_NAMES.put("gleam", "Gleam Compiler");
+        TARGET_DISPLAY_NAMES.put("valac", "Vala Compiler");
+        TARGET_DISPLAY_NAMES.put("gnucobol", "GnuCOBOL Compiler");
+        TARGET_DISPLAY_NAMES.put("guile", "GNU Guile (Scheme)");
+        TARGET_DISPLAY_NAMES.put("sbcl", "Common Lisp (SBCL)");
+        TARGET_DISPLAY_NAMES.put("gforth", "Gforth (Forth)");
+        TARGET_DISPLAY_NAMES.put("powershell", "PowerShell (pwsh)");
+        TARGET_DISPLAY_NAMES.put("zsh", "Zsh Shell");
+        TARGET_DISPLAY_NAMES.put("fish", "Fish Shell");
+        TARGET_DISPLAY_NAMES.put("octave", "GNU Octave (Scientific)");
 
         TARGET_SHA256.put("csharp", "c924a246495b94d50e3ba4ffa53f398d7e35ae8ad46fd42d9c2134cf0c7c2db9");
         TARGET_SHA256.put("c_cpp", "08f1140dbf605f77be5125c6b9012dd40b9ff99f0f766d82413176885f03aed6");
@@ -202,6 +240,19 @@ public class ToolchainInstaller {
         TARGET_SHA256.put("crystal", "754e9b98af123f023c6c6437e013ece24d6b13e596ec7fc49e7fca3631b514eb");
         TARGET_SHA256.put("fortran", "3528b71acc07787dcb628e3ff36bbbf4e08eaf8616d2502dce75d189c1b199d3");
         TARGET_SHA256.put("gawk", "5162e8edc325e5ee1324eda10b8d57d5df6c90a7aaeaf9ee49135e5bf7d0efb0");
+        TARGET_SHA256.put("swift", "c25963da8da3e870a93981b152bd349c85282bb82dab79e166b728c444fb83bf");
+        TARGET_SHA256.put("ldc", "611d071f43370f0b210f1ba1d37b2ac14448d12935ed63ebd0e17e385d8e037c");
+        TARGET_SHA256.put("scala", "169956d8e05cac135f2ff8a0ef2e48e9f2e5201d762212bbd0ca18d71d03f642");
+        TARGET_SHA256.put("gleam", "4330560a699ef3004b9c82fbf167c146c24dcfd329b0c70a143ccf9e15679b85");
+        TARGET_SHA256.put("valac", "24c3e538e40cdb4fd262870f60cb844458f4435eb76bd6949ef4e5108932b948");
+        TARGET_SHA256.put("gnucobol", "97bf3cd5dc1daed5849cf4d6cab3cb7dfe1d21580db4bb6482aaa1b1a2fdb6a4");
+        TARGET_SHA256.put("guile", "d5d15c2aaa1c5c2eb68463a6d841357cce3b3c0b4626322d80c5ed3c60f3531a");
+        TARGET_SHA256.put("sbcl", "d5c759ffb6180e99327aa82964286df892fbd9dd06c54ec1557db1723042ba47");
+        TARGET_SHA256.put("gforth", "8a0fab18cebe9060d912a0d45fe4a7acdee4373fcb9b55774a342624207e0911");
+        TARGET_SHA256.put("powershell", "dfa53f8177a1b0d88828b148c3c85216de3fa80b0876d5bbb0c82650486027fc");
+        TARGET_SHA256.put("zsh", "ada0e45bc188ebd3f495b3c792b548ee7bcc2d5d0df6487ef4ef27e1cc4be8a7");
+        TARGET_SHA256.put("fish", "1c8e5afac48741aa54413ee6be3e5ef3790e256e728645f445698ad6b6448724");
+        TARGET_SHA256.put("octave", "3976ad90736837815a52c88f8d06817b33a8fe546f818aeb81a308f31ff5c3ff");
     }
 
     public interface InstallCallback {
@@ -259,6 +310,19 @@ public class ToolchainInstaller {
         TARGET_CHECK_BINS.put("crystal", new String[]{"crystal"});
         TARGET_CHECK_BINS.put("fortran", new String[]{"lfortran"});
         TARGET_CHECK_BINS.put("gawk", new String[]{"gawk", "bc"});
+        TARGET_CHECK_BINS.put("swift", new String[]{"swiftc", "swift-driver"});
+        TARGET_CHECK_BINS.put("ldc", new String[]{"ldc2"});
+        TARGET_CHECK_BINS.put("scala", new String[]{"scala", "scalac"});
+        TARGET_CHECK_BINS.put("gleam", new String[]{"gleam"});
+        TARGET_CHECK_BINS.put("valac", new String[]{"valac", "valac-0.56"});
+        TARGET_CHECK_BINS.put("gnucobol", new String[]{"cobc"});
+        TARGET_CHECK_BINS.put("guile", new String[]{"guile"});
+        TARGET_CHECK_BINS.put("sbcl", new String[]{"sbcl"});
+        TARGET_CHECK_BINS.put("gforth", new String[]{"gforth", "gforth-0.7.3"});
+        TARGET_CHECK_BINS.put("powershell", new String[]{"pwsh"});
+        TARGET_CHECK_BINS.put("zsh", new String[]{"zsh"});
+        TARGET_CHECK_BINS.put("fish", new String[]{"fish"});
+        TARGET_CHECK_BINS.put("octave", new String[]{"octave-cli", "octave-cli-11.3.0", "octave"});
     }
 
     public static boolean isToolchainInstalled(Context context, String pkgOrTarget) {
@@ -274,6 +338,7 @@ public class ToolchainInstaller {
         }
         // Fallback checks for toolchains whose binaries live under usr/opt or usr/lib
         if ("groovy".equals(target) && isExecutable(new File(usrDir, "opt/groovy/bin/groovy"))) return true;
+        if ("scala".equals(target) && isExecutable(new File(usrDir, "opt/scala/bin/scala"))) return true;
         if ("zig".equals(target) && isExecutable(new File(usrDir, "lib/zig/zig"))) return true;
         if ("nim".equals(target) && isExecutable(new File(usrDir, "lib/nim/bin/nim"))) return true;
         if ("dart".equals(target) && isExecutable(new File(usrDir, "lib/dart-sdk/bin/dart"))) return true;

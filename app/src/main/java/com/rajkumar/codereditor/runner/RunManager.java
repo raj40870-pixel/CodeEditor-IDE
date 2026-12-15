@@ -23,7 +23,7 @@ public class RunManager {
         CSharpRunner cSharpRunner = new CSharpRunner();
 
         LanguageRunner perlRunner = new GenericCommandRunner("Perl", "perl -v", null, "perl \"{src}\"");
-        LanguageRunner dartRunner = new GenericCommandRunner("Dart", "dart --version", null, "dart run \"{src}\"");
+        LanguageRunner dartRunner = new GenericCommandRunner("Dart", "export PATH=\"$PREFIX/lib/dart-sdk/bin:$PATH\" && dart --version", null, "export PATH=\"$PREFIX/lib/dart-sdk/bin:$PATH\" && dart run \"{src}\"");
         LanguageRunner zigRunner = new GenericCommandRunner("Zig", "zig version", null, "zig run \"{src}\"");
         LanguageRunner prologRunner = new GenericCommandRunner("Prolog", "swipl --version", null, "swipl -q -s \"{src}\" -g halt");
         LanguageRunner nasmRunner = new GenericCommandRunner("NASM", "nasm -v", null, "nasm -f elf64 \"{src}\" -o \"{src}.o\" && echo \"Assembled {src}.o\"");
@@ -38,6 +38,19 @@ public class RunManager {
         LanguageRunner crystalRunner = new GenericCommandRunner("Crystal", "crystal --version", null, "crystal run --link-flags=\"-L$PREFIX/lib -lgc\" \"{src}\"");
         LanguageRunner fortranRunner = new GenericCommandRunner("Fortran", "lfortran --version", null, "lfortran \"{src}\"");
         LanguageRunner gawkRunner = new GenericCommandRunner("AWK", "gawk --version", null, "gawk -f \"{src}\"");
+        LanguageRunner swiftRunner = new GenericCommandRunner("Swift", "export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/opt/ndk-multilib/aarch64-linux-android/lib:$PREFIX/lib/swift/android:$PREFIX/lib/swift/host:$PREFIX/lib/swift/host/compiler:$LD_LIBRARY_PATH\" && swiftc --version", null, "if [ ! -f \"$PREFIX/lib/libuuid.so\" ] || [ ! -f \"$PREFIX/lib/libandroid-spawn.so\" ] || [ ! -f \"$PREFIX/lib/libandroid-execinfo.so\" ]; then echo \"Fetching Swift runtime libs...\" && mkdir -p \"$HOME/.bin_cache\" && curl -sL \"https://github.com/raj40870-pixel/library/releases/download/v1.3.1/swift.zip\" -o \"$HOME/.bin_cache/swift.zip\" && unzip -oq \"$HOME/.bin_cache/swift.zip\" \"lib/libuuid.so\" \"lib/libandroid-spawn.so\" \"lib/libandroid-execinfo.so\" -d \"$PREFIX\" && rm -f \"$HOME/.bin_cache/swift.zip\"; fi && export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/opt/ndk-multilib/aarch64-linux-android/lib:$PREFIX/lib/swift/android:$PREFIX/lib/swift/host:$PREFIX/lib/swift/host/compiler:$LD_LIBRARY_PATH\" && mkdir -p \"$HOME/.bin_cache\" && swiftc -L \"$PREFIX/opt/ndk-multilib/aarch64-linux-android/lib\" -L \"$PREFIX/lib/swift/android\" \"{src}\" -o \"$HOME/.bin_cache/swift_out\" && chmod +x \"$HOME/.bin_cache/swift_out\" && \"$HOME/.bin_cache/swift_out\"");
+        LanguageRunner dRunner = new GenericCommandRunner("D", "ldc2 --version", null, "mkdir -p \"$HOME/.bin_cache\" && ldc2 \"{src}\" -of=\"$HOME/.bin_cache/d_out\" && chmod +x \"$HOME/.bin_cache/d_out\" && \"$HOME/.bin_cache/d_out\"");
+        LanguageRunner scalaRunner = new GenericCommandRunner("Scala", "cat \"$PREFIX/opt/scala/VERSION\" 2>/dev/null || echo \"Scala 3.x\"", null, "chmod -R 755 \"$PREFIX/opt/scala\" \"$PREFIX/lib/jvm\" 2>/dev/null; rm -rf \"$HOME/.bin_cache/scala_out\" && mkdir -p \"$HOME/.bin_cache/scala_out\" && SCALA_CP=$(find \"$PREFIX/opt/scala/maven2\" -name \"*.jar\" | tr '\\n' ':') && java -cp \"$SCALA_CP\" dotty.tools.dotc.Main -usejavacp -d \"$HOME/.bin_cache/scala_out\" \"{src}\" && MAIN_CLS=$(ls \"$HOME/.bin_cache/scala_out\"/*.class 2>/dev/null | grep -v '\\$' | head -n 1 | xargs -r basename -s .class) && java -cp \"$HOME/.bin_cache/scala_out:$SCALA_CP\" \"${MAIN_CLS:-Main}\"");
+        LanguageRunner gleamRunner = new GenericCommandRunner("Gleam", "gleam --version", null, "mkdir -p \"$HOME/.bin_cache/gleam_app/src\" && printf 'name = \"app\"\\nversion = \"1.0.0\"\\n\\n[dependencies]\\ngleam_stdlib = \">= 0.34.0 and < 2.0.0\"\\n' > \"$HOME/.bin_cache/gleam_app/gleam.toml\" && cp \"{src}\" \"$HOME/.bin_cache/gleam_app/src/app.gleam\" && (cd \"$HOME/.bin_cache/gleam_app\" && if command -v erl >/dev/null 2>&1; then gleam run; else gleam run --target javascript; fi)");
+        LanguageRunner valaRunner = new GenericCommandRunner("Vala", "valac --version", null, "mkdir -p \"$HOME/.bin_cache\" && valac -X \"-I$PREFIX/include/glib-2.0\" -X \"-I$PREFIX/lib/glib-2.0/include\" -X \"-L$PREFIX/lib\" -X -lglib-2.0 -X -lgobject-2.0 \"{src}\" -o \"$HOME/.bin_cache/vala_out\" && chmod +x \"$HOME/.bin_cache/vala_out\" && \"$HOME/.bin_cache/vala_out\"");
+        LanguageRunner cobolRunner = new GenericCommandRunner("COBOL", "cobc --version", null, "mkdir -p \"$HOME/.bin_cache\" && cobc -x -free \"{src}\" -o \"$HOME/.bin_cache/cob_out\" && chmod +x \"$HOME/.bin_cache/cob_out\" && \"$HOME/.bin_cache/cob_out\"");
+        LanguageRunner guileRunner = new GenericCommandRunner("Guile", "guile --version", null, "guile --no-auto-compile \"{src}\"");
+        LanguageRunner sbclRunner = new GenericCommandRunner("Lisp", "sbcl --version", null, "export SBCL_HOME=\"$PREFIX/lib/sbcl\"; sbcl --script \"{src}\"");
+        LanguageRunner forthRunner = new GenericCommandRunner("Forth", "$(command -v gforth || command -v gforth-0.7.3) --version", null, "$(command -v gforth || command -v gforth-0.7.3) \"{src}\" -e bye");
+        LanguageRunner psRunner = new GenericCommandRunner("PowerShell", "chmod -R 755 \"$PREFIX/lib/dotnet\" \"$PREFIX/lib/powershell\" 2>/dev/null; export LD_LIBRARY_PATH=\"$PREFIX/lib/powershell:$PREFIX/lib/dotnet:$PREFIX/lib:$LD_LIBRARY_PATH\"; DOTNET_GCHeapHardLimit=1C000000 \"$PREFIX/lib/dotnet/dotnet\" \"$PREFIX/lib/powershell/pwsh.dll\" --version", null, "chmod -R 755 \"$PREFIX/lib/dotnet\" \"$PREFIX/lib/powershell\" 2>/dev/null; export LD_LIBRARY_PATH=\"$PREFIX/lib/powershell:$PREFIX/lib/dotnet:$PREFIX/lib:$LD_LIBRARY_PATH\"; DOTNET_GCHeapHardLimit=1C000000 \"$PREFIX/lib/dotnet/dotnet\" \"$PREFIX/lib/powershell/pwsh.dll\" -NoProfile -File \"{src}\"");
+        LanguageRunner zshRunner = new GenericCommandRunner("Zsh", "zsh --version", null, "zsh \"{src}\"");
+        LanguageRunner fishRunner = new GenericCommandRunner("Fish", "fish --version", null, "fish \"{src}\"");
+        LanguageRunner octaveRunner = new GenericCommandRunner("Octave", "export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/lib/octave/11.3.0:$LD_LIBRARY_PATH\" && $(command -v octave-cli || command -v octave-cli-11.3.0 || command -v octave) --version", null, "export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/lib/octave/11.3.0:$LD_LIBRARY_PATH\" && $(command -v octave-cli || command -v octave-cli-11.3.0 || command -v octave) --no-gui --quiet \"{src}\"");
 
         // C & C++
         runners.put("c++", cppRunner);
@@ -105,6 +118,34 @@ public class RunManager {
         runners.put("f03", fortranRunner);
         runners.put("awk", gawkRunner);
         runners.put("gawk", gawkRunner);
+        runners.put("swift", swiftRunner);
+        runners.put("d", dRunner);
+        runners.put("ldc", dRunner);
+        runners.put("scala", scalaRunner);
+        runners.put("sc", scalaRunner);
+        runners.put("gleam", gleamRunner);
+        runners.put("vala", valaRunner);
+        runners.put("cobol", cobolRunner);
+        runners.put("cob", cobolRunner);
+        runners.put("cbl", cobolRunner);
+        runners.put("guile", guileRunner);
+        runners.put("ss", guileRunner);
+        runners.put("lisp", sbclRunner);
+        runners.put("lsp", sbclRunner);
+        runners.put("cl", sbclRunner);
+        runners.put("sbcl", sbclRunner);
+        runners.put("forth", forthRunner);
+        runners.put("fs", forthRunner);
+        runners.put("fth", forthRunner);
+        runners.put("4th", forthRunner);
+        runners.put("gforth", forthRunner);
+        runners.put("ps1", psRunner);
+        runners.put("powershell", psRunner);
+        runners.put("zsh", zshRunner);
+        runners.put("fish", fishRunner);
+        runners.put("octave", octaveRunner);
+        runners.put("m", octaveRunner);
+        runners.put("oct", octaveRunner);
 
         // HTML & Shell
         runners.put("html", htmlRunner);

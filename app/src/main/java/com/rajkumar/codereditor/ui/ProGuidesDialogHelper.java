@@ -19,11 +19,11 @@ public class ProGuidesDialogHelper {
     private static final String[][] LANGUAGE_ENTRIES = {
             {"C", "main.c", "Systems programming compiled with Clang (clang -Wall -O2)."},
             {"C++", "main.cpp", "Modern C++17/20 compiled with Clang++ and interactive I/O."},
-            {"Python", "main.py", "Python 3.14 scripting, automation, Flask/FastAPI, data tasks."},
+            {"Python", "main.py", "Python 3.14 scripting, automation, and data tasks."},
             {"Java", "Main.java", "OpenJDK 21; class name should match file name (Main)."},
-            {"JavaScript (Node.js)", "main.js", "Node.js & NPM backend scripts, Express servers, utilities."},
+            {"JavaScript (Node.js)", "main.js", "Node.js scripts and local JavaScript utilities."},
             {"TypeScript (Deno)", "main.ts", "TypeScript / TSX (.ts, .tsx, .mts) executed via Deno."},
-            {"Bun (JS/TS)", "index.ts", "Fast JS/TS full-stack runtime (run in Terminal: bun run index.ts)."},
+            {"Bun (JS/TS)", "index.ts", "Fast JS/TS runtime (run in Terminal: bun run index.ts)."},
             {"HTML / CSS / JS", "index.html", "Runs local HTTP server for In-App Browser and External Chrome."},
             {"Go (Golang)", "main.go", "Compiled Go programs and backend HTTP services."},
             {"Rust", "main.rs", "Safe systems programming compiled via rustc / cargo."},
@@ -46,7 +46,20 @@ public class ProGuidesDialogHelper {
             {"Apache Groovy", "Main.groovy", "Dynamic JVM scripting (.groovy, .gvy) via groovy."},
             {"Racket", "main.rkt", "Lisp/Scheme programming (.rkt, .scm) via racket."},
             {"Fortran", "main.f90", "Scientific computing (.f90, .f95, .f03) via lfortran."},
-            {"GNU AWK", "script.awk", "Pattern scanning & text processing (.awk, .gawk) via gawk."}
+            {"GNU AWK", "script.awk", "Pattern scanning & text processing (.awk, .gawk) via gawk."},
+            {"Swift", "main.swift", "Modern compiled systems & app language (.swift) via swiftc."},
+            {"D (LDC)", "main.d", "Fast native systems language (.d) compiled with ldc2."},
+            {"Scala", "Main.scala", "JVM functional & OOP language (.scala, .sc) via scala."},
+            {"Gleam", "main.gleam", "Type-safe functional language (.gleam) via gleam run."},
+            {"Vala", "main.vala", "Object-oriented GObject language (.vala) compiled via valac."},
+            {"COBOL (GnuCOBOL)", "main.cob", "Classic business language (.cob, .cbl) compiled via cobc."},
+            {"Scheme (Guile)", "main.guile", "GNU Guile Scheme interpreter (.guile, .ss)."},
+            {"Common Lisp (SBCL)", "main.lisp", "Steel Bank Common Lisp (.lisp, .lsp, .cl) via sbcl."},
+            {"Forth (Gforth)", "main.fs", "Stack-based Forth language (.fs, .fth, .4th) via gforth."},
+            {"PowerShell", "script.ps1", "Cross-platform PowerShell scripting (.ps1) via pwsh."},
+            {"Zsh", "script.zsh", "Z Shell scripting (.zsh) via zsh."},
+            {"Fish", "script.fish", "Friendly Interactive Shell scripting (.fish) via fish."},
+            {"GNU Octave", "main.m", "Scientific computing & MATLAB-compatible scripts (.m, .oct) via octave-cli."}
     };
 
     public static void showLanguageAndSqlGuide(Context context) {

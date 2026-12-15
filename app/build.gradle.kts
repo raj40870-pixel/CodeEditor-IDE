@@ -16,8 +16,8 @@ android {
     applicationId = "app.code.editor"
     minSdk = 24
     targetSdk = 36
-    versionCode = 39
-    versionName = "1.42"
+    versionCode = 40
+    versionName = "1.43"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -25,10 +25,16 @@ android {
 
   signingConfigs {
     create("release") {
-      storeFile = file("${rootDir}/codeeditor-release.jks")
-      storePassword = "CodeEditor@2026"
-      keyAlias = "codeeditor"
-      keyPassword = "CodeEditor@2026"
+      val ksProps = java.util.Properties()
+      val ksFile = rootProject.file("keystore.properties")
+      if (ksFile.exists()) {
+        ksFile.inputStream().use { ksProps.load(it) }
+      }
+      val storePath = ksProps.getProperty("storeFile") ?: System.getenv("KEYSTORE_PATH") ?: "codeeditor-release.jks"
+      storeFile = rootProject.file(storePath)
+      storePassword = ksProps.getProperty("storePassword") ?: System.getenv("KEYSTORE_STORE_PASSWORD") ?: ""
+      keyAlias = ksProps.getProperty("keyAlias") ?: System.getenv("KEYSTORE_KEY_ALIAS") ?: ""
+      keyPassword = ksProps.getProperty("keyPassword") ?: System.getenv("KEYSTORE_KEY_PASSWORD") ?: ""
     }
   }
 
@@ -38,10 +44,16 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      val releaseSigning = signingConfigs.getByName("release")
+      if (releaseSigning.storeFile?.exists() == true && !releaseSigning.storePassword.isNullOrEmpty()) {
+        signingConfig = releaseSigning
+      }
     }
     debug {
-      signingConfig = signingConfigs.getByName("release")
+      val releaseSigning = signingConfigs.getByName("release")
+      if (releaseSigning.storeFile?.exists() == true && !releaseSigning.storePassword.isNullOrEmpty()) {
+        signingConfig = releaseSigning
+      }
     }
   }
   compileOptions {

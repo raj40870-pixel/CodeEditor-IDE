@@ -23,6 +23,6 @@ public class GoRunner implements LanguageRunner {
 
     @Override
     public String getRunCommand(String sourcePath) {
-        return "chmod -R 755 $PREFIX/lib/go 2>/dev/null; go run \"" + sourcePath + "\"";
+        return "chmod -R 755 \"$PREFIX/lib/go\" 2>/dev/null; mkdir -p \"$HOME/.bin_cache/go-build\" \"$HOME/.bin_cache/go-tmp\" && GOCACHE=\"$HOME/.bin_cache/go-build\" GOTMPDIR=\"$HOME/.bin_cache/go-tmp\" go build -o \"$HOME/.bin_cache/go_out\" \"" + sourcePath + "\" && chmod +x \"$HOME/.bin_cache/go_out\" && \"$HOME/.bin_cache/go_out\"";
     }
 }

@@ -149,6 +149,19 @@ public class TemplateManager {
         templates.put("f90", "program hello\n    print *, \"Hello from Fortran in Code Editor!\"\nend program hello\n");
         templates.put("awk", "BEGIN { print \"Hello from GNU AWK in Code Editor!\" }\n");
         templates.put("bun", "console.log(\"Hello from Bun in Code Editor!\");\n");
+        templates.put("swift", "print(\"Hello from Swift in Code Editor!\")\n");
+        templates.put("d", "import std.stdio;\n\nvoid main() {\n    writeln(\"Hello from D (LDC) in Code Editor!\");\n}\n");
+        templates.put("scala", "object Main {\n  def main(args: Array[String]): Unit = {\n    println(\"Hello from Scala in Code Editor!\")\n  }\n}\n");
+        templates.put("gleam", "import gleam/io\n\npub fn main() {\n  io.println(\"Hello from Gleam in Code Editor!\")\n}\n");
+        templates.put("vala", "void main() {\n    print(\"Hello from Vala in Code Editor!\\n\");\n}\n");
+        templates.put("cob", "IDENTIFICATION DIVISION.\nPROGRAM-ID. HELLO.\nPROCEDURE DIVISION.\n    DISPLAY \"Hello from GnuCOBOL in Code Editor!\".\n    STOP RUN.\n");
+        templates.put("guile", "(display \"Hello from GNU Guile (Scheme) in Code Editor!\")\n(newline)\n");
+        templates.put("lisp", "(format t \"Hello from Common Lisp (SBCL) in Code Editor!~%\")\n");
+        templates.put("fs", ".\" Hello from Gforth in Code Editor!\" cr\n");
+        templates.put("ps1", "Write-Host \"Hello from PowerShell in Code Editor!\"\n");
+        templates.put("zsh", "echo \"Hello from Zsh in Code Editor!\"\n");
+        templates.put("fish", "echo \"Hello from Fish Shell in Code Editor!\"\n");
+        templates.put("m", "disp(\"Hello from GNU Octave in Code Editor!\");\n");
     }
 
     public static String getTemplate(String fileNameOrLang) {
@@ -226,6 +239,19 @@ public class TemplateManager {
         if (ext.equals("cr") || ext.equals("crystal")) return templates.get("cr");
         if (ext.equals("f90") || ext.equals("f95") || ext.equals("f03") || ext.equals("fortran")) return templates.get("f90");
         if (ext.equals("awk") || ext.equals("gawk")) return templates.get("awk");
+        if (ext.equals("swift")) return templates.get("swift");
+        if (ext.equals("d") || ext.equals("ldc")) return templates.get("d");
+        if (ext.equals("scala") || ext.equals("sc")) return templates.get("scala");
+        if (ext.equals("gleam")) return templates.get("gleam");
+        if (ext.equals("vala")) return templates.get("vala");
+        if (ext.equals("cob") || ext.equals("cbl") || ext.equals("cobol")) return templates.get("cob");
+        if (ext.equals("guile") || ext.equals("ss") || ext.equals("scheme")) return templates.get("guile");
+        if (ext.equals("lisp") || ext.equals("lsp") || ext.equals("cl") || ext.equals("sbcl")) return templates.get("lisp");
+        if (ext.equals("fs") || ext.equals("fth") || ext.equals("4th") || ext.equals("forth") || ext.equals("gforth")) return templates.get("fs");
+        if (ext.equals("ps1") || ext.equals("powershell")) return templates.get("ps1");
+        if (ext.equals("zsh")) return templates.get("zsh");
+        if (ext.equals("fish")) return templates.get("fish");
+        if (ext.equals("m") || ext.equals("oct") || ext.equals("octave")) return templates.get("m");
         if (templates.containsKey(ext)) return templates.get(ext);
 
         return "// Start coding in " + fileNameOrLang + "\n\n";

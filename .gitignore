@@ -16,3 +16,5 @@ debug.keystore
 *.keystore
 *.apk
 
+
+keystore.properties

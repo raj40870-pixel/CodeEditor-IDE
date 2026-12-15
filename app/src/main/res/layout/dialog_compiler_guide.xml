@@ -669,52 +669,7 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- 15. Full-Stack Node.js Projects Section -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="#1B2E24"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🚀 15. Full-Stack Web Projects (package.json / Node.js &amp; Express)"
-                android:textColor="#66BB6A"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Run complete backend and web application folders with automatic npm install and npm start:"
-                android:textColor="#AAAAAA"
-                android:textSize="11sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="#181818"
-                android:padding="8dp"
-                android:text="pkg install nodejs&#10;npm install&#10;npm start"
-                android:textColor="#80D8FF"
-                android:textSize="12sp"
-                android:fontFamily="monospace" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Automatically detects package.json and executes npm start in your terminal."
-                android:textColor="#81C784"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <!-- 16. Deno & Bun (TypeScript / Full-Stack JS) -->
+        <!-- 15. Deno & Bun (TypeScript / JS) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -726,7 +681,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="16. TypeScript &amp; Modern JS (Deno / Bun)"
+                android:text="15. TypeScript &amp; JS (Deno / Bun)"
                 android:textColor="#38BDF8"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -812,6 +767,80 @@
                 android:background="#181818"
                 android:padding="8dp"
                 android:text="pkg install nim&#10;pkg install crystal&#10;pkg install fortran&#10;pkg install nasm"
+                android:textColor="#80D8FF"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Modern & JVM (Swift, D, Scala, Gleam, Vala) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#252525"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="18. Modern &amp; JVM (Swift, D, Scala, Gleam, Vala)"
+                android:textColor="#34D399"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Files: main.swift, main.d, Main.scala, main.gleam, main.vala"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#181818"
+                android:padding="8dp"
+                android:text="pkg install swift&#10;pkg install ldc&#10;pkg install scala&#10;pkg install gleam&#10;pkg install valac"
+                android:textColor="#80D8FF"
+                android:textSize="12sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Classic & Shells (COBOL, Guile, SBCL, Gforth, PowerShell, Zsh, Fish) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="#252525"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="19. Classic &amp; Shells (COBOL, Guile, SBCL, Gforth, PowerShell, Zsh, Fish)"
+                android:textColor="#F472B6"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Files: main.cob, main.guile, main.lisp, main.fs, script.ps1, script.zsh, script.fish, main.m (Octave)"
+                android:textColor="#AAAAAA"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="#181818"
+                android:padding="8dp"
+                android:text="pkg install gnucobol&#10;pkg install guile&#10;pkg install sbcl&#10;pkg install gforth&#10;pkg install powershell&#10;pkg install zsh&#10;pkg install fish&#10;pkg install octave"
                 android:textColor="#80D8FF"
                 android:textSize="12sp"
                 android:fontFamily="monospace" />

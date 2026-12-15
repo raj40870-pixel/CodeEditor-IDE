@@ -259,7 +259,7 @@ public class DevServerForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel ch = new NotificationChannel(
                     CHANNEL_ID, "CodeEditor Local Server", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Keeps localhost web & full-stack servers running for In-App Browser and Chrome.");
+            ch.setDescription("Keeps localhost web servers running for In-App Browser and Chrome.");
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) {
                 nm.createNotificationChannel(ch);
