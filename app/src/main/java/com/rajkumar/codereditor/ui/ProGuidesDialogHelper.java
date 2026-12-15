@@ -1,6 +1,8 @@
 package com.rajkumar.codereditor.ui;
 
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -9,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /**
  * Displays the Supported Languages & Sample File Naming Reference
@@ -100,6 +103,7 @@ public class ProGuidesDialogHelper {
             tvLang.setTextColor(Color.WHITE);
             tvLang.setTextSize(13f);
             tvLang.setTypeface(Typeface.DEFAULT_BOLD);
+            tvLang.setTextIsSelectable(true);
             tvLang.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             topRow.addView(tvLang);
 
@@ -108,6 +112,14 @@ public class ProGuidesDialogHelper {
             tvFile.setTextColor(Color.parseColor("#5B9DF5"));
             tvFile.setTextSize(11.5f);
             tvFile.setTypeface(Typeface.MONOSPACE);
+            tvFile.setTextIsSelectable(true);
+            tvFile.setOnClickListener(v -> {
+                ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    cm.setPrimaryClip(ClipData.newPlainText("filename", entry[1]));
+                    Toast.makeText(context, "Copied: " + entry[1], Toast.LENGTH_SHORT).show();
+                }
+            });
             topRow.addView(tvFile);
 
             card.addView(topRow);
@@ -117,6 +129,7 @@ public class ProGuidesDialogHelper {
             tvDesc.setTextColor(Color.parseColor("#A1A1AA"));
             tvDesc.setTextSize(11.5f);
             tvDesc.setPadding(0, 6, 0, 0);
+            tvDesc.setTextIsSelectable(true);
             card.addView(tvDesc);
 
             root.addView(card);

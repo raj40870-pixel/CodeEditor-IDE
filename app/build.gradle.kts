@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Properties
 
 plugins {
   alias(libs.plugins.android.application)
@@ -25,7 +26,7 @@ android {
 
   signingConfigs {
     create("release") {
-      val ksProps = java.util.Properties()
+      val ksProps = Properties()
       val ksFile = rootProject.file("keystore.properties")
       if (ksFile.exists()) {
         ksFile.inputStream().use { ksProps.load(it) }

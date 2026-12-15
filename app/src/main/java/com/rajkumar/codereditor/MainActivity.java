@@ -1602,8 +1602,20 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    private void makeAllTextSelectable(View v) {
+        if (v instanceof TextView && !(v instanceof Button) && !(v instanceof EditText)) {
+            ((TextView) v).setTextIsSelectable(true);
+        } else if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                makeAllTextSelectable(vg.getChildAt(i));
+            }
+        }
+    }
+
     private void showCompilerGuideDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_compiler_guide, null);
+        makeAllTextSelectable(view);
         new AlertDialog.Builder(this)
                 .setView(view)
                 .setPositiveButton("Open Terminal", (dialog, which) -> {
@@ -1615,28 +1627,32 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showAboutDialog() {
-        new AlertDialog.Builder(this)
-                .setTitle("Code Editor v" + BuildConfig.VERSION_NAME)
-                .setMessage("A universal, multi-language standalone mobile IDE powered by an embedded Linux userland.\n\n" +
-                        "• Supported Languages & Compilers (30+):\n" +
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("CodeEditor IDE v" + BuildConfig.VERSION_NAME)
+                .setMessage("An open-source, Linux-powered Android IDE (aarch64) with zero root required.\n\n" +
+                        "• 43 Supported Offline Languages & Compilers:\n" +
                         "  - Systems: C, C++, Rust, Go, Zig, Nim, Crystal, Fortran, NASM, D (LDC), COBOL\n" +
-                        "  - JVM & Mobile: Java, Kotlin, Groovy, Scala, Swift, Dart\n" +
-                        "  - Web & Shells: Python, Node.js, TypeScript, Deno, Bun, PHP, Ruby, Lua, Perl, Tcl, Bash, Zsh, Fish, PowerShell, AWK, HTML/CSS\n" +
-                        "  - Functional & Logic: Elixir, Erlang, Racket, Scheme (Guile), Common Lisp (SBCL), Forth, Gleam, Vala, Prolog, C# (Mono)\n" +
-                        "  - Databases: SQLite3, PostgreSQL, MariaDB\n\n" +
-                        "• Multi-File Horizontal Tab Bar (VS Code / Spck style)\n" +
-                        "• Authentic Language Vector Logos & Badges\n" +
-                        "• Zero-Config Automated Toolchain CDN Installer (0-100% Progress)\n" +
-                        "• Built-in Linux Terminal with full 'pkg' package manager\n" +
-                        "• Floating IntelliSense Auto-Complete & Syntax Highlighting\n" +
-                        "• Two-Tier Coding Accessory Bar (Keywords & Symbols)")
+                        "  - JVM & Mobile: Java (OpenJDK 21), Kotlin, Groovy, Scala 3, Swift, Dart\n" +
+                        "  - Web, Scripting & Scientific: Python 3, Node.js, TypeScript, Deno, Bun, PHP, Ruby, Lua, Perl, Tcl, AWK, GNU Octave, HTML/CSS/JS\n" +
+                        "  - Functional & Shells: Elixir, Erlang, Racket, Scheme (Guile), Common Lisp (SBCL), Forth, Gleam, Vala, Prolog, C# (Mono), Bash, Zsh, Fish, PowerShell\n\n" +
+                        "• Pro Multi-Tab Developer Browser (:8080 Python HTML/CSS/JS Server & DevTools Console)\n" +
+                        "• Built-in BYOK AI Coding Assistant (Encrypted AndroidKeyStore)\n" +
+                        "• Flat-Dark Git & GitHub Integration (Clone, Pull, Commit, Push)\n" +
+                        "• Built-in Termux Linux Terminal & SHA-256 Toolchain Manager\n" +
+                        "• Floating IntelliSense Auto-Complete, Syntax Highlighting & Multi-Tab Editor\n\n" +
+                        "• License: GNU GPL v3.0\n" +
+                        "• Source: https://github.com/raj40870-pixel/CodeEditor-IDE\n" +
+                        "• Support: codeeditor.mobile.ide@gmail.com")
                 .setPositiveButton("OK", null)
-                .setNeutralButton("📜 Licenses", (dialog, which) -> showLicensesDialog())
+                .setNeutralButton("📜 Licenses", (d, which) -> showLicensesDialog())
                 .show();
+        TextView msg = dialog.findViewById(android.R.id.message);
+        if (msg != null) msg.setTextIsSelectable(true);
     }
 
     private void showLicensesDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_licenses, null);
+        makeAllTextSelectable(view);
         new AlertDialog.Builder(this)
                 .setView(view)
                 .setPositiveButton("Close", null)
