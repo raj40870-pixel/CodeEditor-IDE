@@ -30,9 +30,9 @@ An open-source, Linux-powered Android IDE with **30+ programming languages live 
 
 ---
 
-## 🛠️ Languages: 30+ Live (v1.42), 50+ Planned (v1.43)
+## 🛠️ Languages: 30+ Live (v1.42), 43+ Planned (v1.43)
 
-All **30+ languages** below are live and runnable offline in **v1.42**, with additional databases, scientific tools, modern compilers, and shells planned for **v1.43**.
+All **30+ languages** below are live and runnable offline in **v1.42**, with additional scientific tools, modern compilers, and shells planned for **v1.43**.
 
 | Status | Category | Languages |
 | :--- | :--- | :--- |
@@ -40,7 +40,7 @@ All **30+ languages** below are live and runnable offline in **v1.42**, with add
 | **Live v1.42** | JVM, Web & Scripting | Java (OpenJDK 21), Kotlin, Python 3.14, Node.js, TypeScript, PHP, Ruby, Lua, HTML/CSS |
 | **Live v1.42** | Systems & Mobile | Dart, Zig, Nim, Crystal, Groovy, Fortran, NASM Assembly |
 | **Live v1.42** | Scripting & Functional | Deno, Bun, Elixir, Erlang, Racket, Prolog, Perl, Tcl, AWK |
-| **Planned v1.43** | Databases & Scientific | SQL (SQLite, MariaDB, PostgreSQL), DuckDB, GNU Octave |
+| **Planned v1.43** | Scientific | GNU Octave |
 | **Planned v1.43** | Modern & JVM | Swift, D (LDC), Scala, Gleam, Vala |
 | **Planned v1.43** | Classic & Shells | COBOL (GnuCOBOL), Scheme (Guile), Common Lisp (SBCL), Forth (Gforth), PowerShell, Zsh, Fish |
 
