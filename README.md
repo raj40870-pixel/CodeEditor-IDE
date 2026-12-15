@@ -66,6 +66,19 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ---
 
-## 📄 License
+## 📄 License, Permissions & Conditions
 
-This project is licensed under the **GNU General Public License v3.0 (GPLv3)** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **GNU General Public License v3.0 (GPLv3)** — see the [LICENSE](LICENSE) file for the complete legal text.
+
+### ✅ What You Are Permitted To Do (Rights Granted)
+- **Use:** Use this application and source code for personal, educational, or commercial purposes.
+- **Study:** Read and inspect how the editor, terminal environment, and toolchain integrations work.
+- **Modify:** Fork the repository, fix bugs, and build new features or improvements.
+- **Share / Redistribute:** Share original or modified copies of the source code or builds under the same GPL-3.0 terms.
+
+### 📌 Conditions You Must Follow
+1. **Same License (Copyleft) & Source Disclosure:** If you distribute a modified version or derivative app, you **must** release its corresponding source code under **GPL-3.0** (you cannot convert it into a closed-source/proprietary product).
+2. **Preserve Notices & Document Changes:** Keep all original copyright notices and the unmodified `LICENSE` file intact, and clearly state any changes you made.
+3. **Respect Third-Party Licenses:** Prebuilt compilers, libraries, and Termux-derived archives are governed by their own upstream licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+4. **No Warranty / No Liability:** This software is provided **"AS IS"**, without warranty of any kind. The maintainer is not liable for damages, data loss, or third-party API costs.
+5. **No Official Endorsement:** Using or forking this project does not grant permission to use the project name/branding to imply official endorsement by **CodeEditor IDE**, **Termux**, or any institution.
