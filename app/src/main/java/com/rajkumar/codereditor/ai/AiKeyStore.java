@@ -29,6 +29,7 @@ public class AiKeyStore {
     private static final String KEY_CUSTOM_URL = "ai_custom_url";
     private static final String KEY_ENC_API_KEY = "ai_enc_api_key";
     private static final String KEY_ENC_IV = "ai_enc_iv";
+    private static final String KEY_VERIFIED_MODELS = "ai_verified_models";
 
     private final SharedPreferences prefs;
 
@@ -103,7 +104,29 @@ public class AiKeyStore {
         return prefs.getString(KEY_CUSTOM_URL, "");
     }
 
+    public void saveVerifiedModels(java.util.List<String> models) {
+        org.json.JSONArray arr = new org.json.JSONArray();
+        if (models != null) {
+            for (String m : models) arr.put(m);
+        }
+        prefs.edit().putString(KEY_VERIFIED_MODELS, arr.toString()).apply();
+    }
+
+    public java.util.List<String> getVerifiedModels() {
+        java.util.List<String> list = new java.util.ArrayList<>();
+        String raw = prefs.getString(KEY_VERIFIED_MODELS, "");
+        if (raw.isEmpty()) return list;
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                String m = arr.optString(i, "");
+                if (!m.isEmpty()) list.add(m);
+            }
+        } catch (Exception ignored) {}
+        return list;
+    }
+
     public void clearApiKey() {
-        prefs.edit().remove(KEY_ENC_API_KEY).remove(KEY_ENC_IV).apply();
+        prefs.edit().remove(KEY_ENC_API_KEY).remove(KEY_ENC_IV).remove(KEY_VERIFIED_MODELS).apply();
     }
 }

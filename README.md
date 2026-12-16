@@ -20,16 +20,16 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ## 📦 Latest Release (`v1.43`)
 
-- **APK:** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,674,466 bytes`, `aarch64`)
+- **APK:** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,678,318 bytes`, `aarch64`)
 - **Application ID:** `app.code.editor` · `versionName = "1.43"` (`versionCode = 40`)
-- **SHA-256:** `127A4FB976929E0AA3A7ACCFE8CB58CB0C227ED647EBDFF6897A57B3DDB85187`
+- **SHA-256:** `8B74EA717837735C9A36E7E9A77814DC1C753E6BF19251728BA36BF6AF410D0A`
 
 ---
 
 ## ✨ Key Features (v1.43)
 
 - **43 Live Programming Languages** — Write, compile, and run code natively on Android (`aarch64`) with zero root required and one-tap auto-toolchain setup.
-- **Built-in BYOK AI Coding Assistant** — ChatGPT-style interface using your own API key (Gemini, OpenAI, Groq, OpenRouter, or Custom) encrypted locally via `AndroidKeyStore` (`AES-256-GCM`), with live working-model verification, smart quota detection, voice-to-text mic, saved chat history, and workspace-scoped coding/terminal tools.
+- **Built-in BYOK AI Coding Assistant** — ChatGPT-style interface using your own API key (Gemini, OpenAI, Groq, OpenRouter, or Custom) encrypted locally via `AndroidKeyStore` (`AES-256-GCM`), with live working-model verification, persisted model selector, smart quota detection, voice-to-text mic, **Image (`JPG`/`PNG`/`WebP`), PDF, PPTX & text/code attachments**, saved chat history, and workspace-scoped coding/terminal tools.
 - **Pro Multi-Tab Developer Browser** — Chrome-style tab switcher, `:8080` Live Dev Server (**HTML, CSS & JavaScript — Python Server**), Mobile/Desktop viewport toggle, and built-in **Developer Console** (live JS execution + HTML Source viewer).
 - **Built-in Termux Linux Terminal** — Real `aarch64` Linux shell environment with `bash`, environment variables, and interactive `stdin`/`stdout`.
 - **On-Demand Toolchain Manager** — Downloads only the compilers/runtimes you need over HTTPS with **SHA-256** verification.

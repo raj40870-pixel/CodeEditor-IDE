@@ -8,14 +8,15 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 **Status:** Released on GitHub Releases (`apk` tag)
 
 - **43 Offline Languages Live:** Added Swift, D (`ldc2`), Scala 3 (Dotty), Gleam, Vala, GnuCOBOL, Scheme (`guile`), Common Lisp (`sbcl`), Forth (`gforth`), PowerShell (`pwsh`), Zsh, Fish, and GNU Octave (`octave-cli`).
-- **Built-in BYOK AI Coding Assistant:** ChatGPT-style interface with `AndroidKeyStore` AES-256-GCM encrypted API key storage, multi-provider support (Gemini, OpenAI, Groq, OpenRouter, Custom), live working-model verification, smart quota/rate-limit detection, saved chat history, voice-to-text mic input, and workspace-scoped coding/terminal tools.
+- **Built-in BYOK AI Coding Assistant:** ChatGPT-style interface with `AndroidKeyStore` AES-256-GCM encrypted API key storage, multi-provider support (Gemini, OpenAI, Groq, OpenRouter, Custom), live working-model verification, persisted model selector, smart quota/rate-limit detection, saved chat history, voice-to-text mic input, **Image (`JPG`/`PNG`/`WebP`), PDF, PPTX & text/code file attachments**, and workspace-scoped coding/terminal tools.
 - **Fixes & Improvements:**
   - Fixed Go execution in PRoot (`GOCACHE`/`GOTMPDIR` + `$HOME/.bin_cache/go_out` + `chmod -R 755 "$PREFIX/lib/go"`).
   - Updated global PRoot `PATH` & `LD_LIBRARY_PATH` for Dart SDK, PHP, and Swift NDK/runtime libraries.
   - Fixed `ConcurrentModificationException` in AI chat message rendering.
   - Streamlined Browser Live Dev Server to `:8080` (`HTML, CSS & JavaScript (Python Server)`).
-- **APK (`aarch64`):** `CodeEditor-v1.43.apk` (`3,674,466 bytes`)
-  - **SHA-256:** `127A4FB976929E0AA3A7ACCFE8CB58CB0C227ED647EBDFF6897A57B3DDB85187`
+  - Made `Languages & File Names` (1-tap filename copy), `Compiler & Setup Guide`, `Licenses`, and `About` dialogs selectable & copyable.
+- **APK (`aarch64`):** `CodeEditor-v1.43.apk` (`3,678,318 bytes`)
+  - **SHA-256:** `8B74EA717837735C9A36E7E9A77814DC1C753E6BF19251728BA36BF6AF410D0A`
   - **Application ID / Version:** `app.code.editor` · `versionName = "1.43"` · `versionCode = 40`
 
 ---

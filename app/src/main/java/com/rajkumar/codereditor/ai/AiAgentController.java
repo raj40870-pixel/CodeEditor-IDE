@@ -56,6 +56,7 @@ public class AiAgentController {
         void openUrlInBrowser(String url);
         void openNavigationDrawer();
         void startVoiceInput();
+        void startFileAttachmentPicker();
         TerminalView getTerminalView();
     }
 
@@ -78,6 +79,20 @@ public class AiAgentController {
     private final AtomicBoolean isRunning = new AtomicBoolean(false);
     private final AtomicBoolean stopRequested = new AtomicBoolean(false);
     private final List<String> cachedModels = new ArrayList<>();
+    private PendingAttachment pendingAttachment;
+
+    private static class PendingAttachment {
+        final String fileName;
+        final String mimeType;
+        final String base64Data;
+        final String extractedText;
+        PendingAttachment(String fileName, String mimeType, String base64Data, String extractedText) {
+            this.fileName = fileName;
+            this.mimeType = mimeType;
+            this.base64Data = base64Data;
+            this.extractedText = extractedText;
+        }
+    }
 
     public AiAgentController(Context context, LayoutTabAiBinding binding, TermuxEnvironment termuxEnv, Callbacks callbacks) {
         this.context = context;
@@ -89,6 +104,8 @@ public class AiAgentController {
     }
 
     public void init() {
+        cachedModels.clear();
+        cachedModels.addAll(keyStore.getVerifiedModels());
         List<AiChatStore.ChatSession> sessions = chatStore.listSessions();
         if (sessions.isEmpty()) {
             currentSession = chatStore.createSession("New AI Chat");
@@ -105,6 +122,8 @@ public class AiAgentController {
         binding.tvAiModelPill.setOnClickListener(v -> {
             if (!cachedModels.isEmpty()) {
                 showModelPickerDialog();
+            } else if (!keyStore.getApiKey().isEmpty()) {
+                verifyAndFetchModels(keyStore.getProvider(), keyStore.getApiKey(), keyStore.getCustomUrl());
             } else {
                 showApiKeyDialog();
             }
@@ -113,6 +132,8 @@ public class AiAgentController {
             stopRequested.set(true);
             binding.tvAiRunningStatus.setText("⏹ Stopping agent...");
         });
+        binding.btnAiAttach.setOnClickListener(v -> callbacks.startFileAttachmentPicker());
+        binding.btnAiClearAttachment.setOnClickListener(v -> clearPendingAttachment());
         binding.btnAiMic.setOnClickListener(v -> callbacks.startVoiceInput());
         binding.btnAiSend.setOnClickListener(v -> onSendClicked());
     }
@@ -361,6 +382,7 @@ public class AiAgentController {
                         }
                         String picked = pickBestDefault(provider, orderedWorking);
                         keyStore.saveConfig(provider, apiKey, picked, customUrl);
+                        keyStore.saveVerifiedModels(orderedWorking);
                         renderHeader();
                         Toast.makeText(context, "✓ " + orderedWorking.size() + " working models verified!", Toast.LENGTH_SHORT).show();
                         showModelPickerDialog();
@@ -376,14 +398,144 @@ public class AiAgentController {
         if (cachedModels.isEmpty()) return;
         String[] arr = cachedModels.toArray(new String[0]);
         new AlertDialog.Builder(context)
-                .setTitle("Select Available Model (" + arr.length + ")")
+                .setTitle("Verified Models (" + arr.length + ")")
                 .setItems(arr, (d, which) -> {
                     keyStore.saveConfig(keyStore.getProvider(), null, arr[which], keyStore.getCustomUrl());
                     renderHeader();
                     Toast.makeText(context, "Selected: " + arr[which], Toast.LENGTH_SHORT).show();
                 })
+                .setNeutralButton("↻ Refresh", (d, w) -> {
+                    String key = keyStore.getApiKey();
+                    if (!key.isEmpty()) {
+                        verifyAndFetchModels(keyStore.getProvider(), key, keyStore.getCustomUrl());
+                    } else {
+                        showApiKeyDialog();
+                    }
+                })
                 .setNegativeButton("Close", null)
                 .show();
+    }
+
+    public void handleSelectedAttachment(android.net.Uri uri) {
+        if (uri == null) return;
+        new Thread(() -> {
+            try {
+                String name = getFileNameFromUri(uri);
+                String mime = context.getContentResolver().getType(uri);
+                if (mime == null) mime = "application/octet-stream";
+                String lower = name.toLowerCase(java.util.Locale.ROOT);
+
+                if (mime.startsWith("image/")) {
+                    try (java.io.InputStream is = context.getContentResolver().openInputStream(uri)) {
+                        android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeStream(is);
+                        if (bmp == null) throw new Exception("Cannot decode image");
+                        int maxDim = 1280;
+                        int w = bmp.getWidth(), h = bmp.getHeight();
+                        if (w > maxDim || h > maxDim) {
+                            float scale = Math.min((float) maxDim / w, (float) maxDim / h);
+                            bmp = android.graphics.Bitmap.createScaledBitmap(bmp, Math.round(w * scale), Math.round(h * scale), true);
+                        }
+                        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                        bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, baos);
+                        String b64 = android.util.Base64.encodeToString(baos.toByteArray(), android.util.Base64.NO_WRAP);
+                        setPendingAttachment(new PendingAttachment(name, "image/jpeg", b64, null));
+                    }
+                } else if ("application/pdf".equals(mime) || lower.endsWith(".pdf")) {
+                    try (java.io.InputStream is = context.getContentResolver().openInputStream(uri)) {
+                        byte[] bytes = readAllBytes(is, 10 * 1024 * 1024);
+                        String b64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP);
+                        setPendingAttachment(new PendingAttachment(name, "application/pdf", b64, null));
+                    }
+                } else if (lower.endsWith(".pptx") || mime.contains("presentationml")) {
+                    try (java.io.InputStream is = context.getContentResolver().openInputStream(uri)) {
+                        String slideText = extractPptxText(is);
+                        if (slideText.trim().isEmpty()) slideText = "(No readable slide text found in PPTX)";
+                        setPendingAttachment(new PendingAttachment(name, "text/plain", null, slideText));
+                    }
+                } else {
+                    try (java.io.InputStream is = context.getContentResolver().openInputStream(uri)) {
+                        byte[] bytes = readAllBytes(is, 256 * 1024);
+                        String text = new String(bytes, StandardCharsets.UTF_8);
+                        setPendingAttachment(new PendingAttachment(name, "text/plain", null, text));
+                    }
+                }
+            } catch (Exception e) {
+                mainHandler.post(() -> Toast.makeText(context, "Attachment error: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    private void setPendingAttachment(PendingAttachment att) {
+        this.pendingAttachment = att;
+        mainHandler.post(() -> {
+            binding.llAiAttachmentBar.setVisibility(View.VISIBLE);
+            binding.tvAiAttachmentName.setText("📎 " + att.fileName);
+        });
+    }
+
+    private void clearPendingAttachment() {
+        this.pendingAttachment = null;
+        binding.llAiAttachmentBar.setVisibility(View.GONE);
+    }
+
+    private String getFileNameFromUri(android.net.Uri uri) {
+        String name = "attachment";
+        try (android.database.Cursor c = context.getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) name = c.getString(idx);
+            }
+        } catch (Exception ignored) {}
+        return name;
+    }
+
+    private byte[] readAllBytes(java.io.InputStream is, int maxBytes) throws Exception {
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n, total = 0;
+        while ((n = is.read(buf)) != -1) {
+            total += n;
+            if (total > maxBytes) throw new Exception("File too large (max " + (maxBytes / (1024 * 1024)) + " MB)");
+            baos.write(buf, 0, n);
+        }
+        return baos.toByteArray();
+    }
+
+    private String extractPptxText(java.io.InputStream is) throws Exception {
+        java.util.TreeMap<Integer, String> slides = new java.util.TreeMap<>();
+        try (java.util.zip.ZipInputStream zis = new java.util.zip.ZipInputStream(is)) {
+            java.util.zip.ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                String ename = entry.getName();
+                if (ename.startsWith("ppt/slides/slide") && ename.endsWith(".xml")) {
+                    int num = 0;
+                    try {
+                        String digits = ename.replaceAll("[^0-9]", "");
+                        if (!digits.isEmpty()) num = Integer.parseInt(digits);
+                    } catch (Exception ignored) {}
+                    org.xmlpull.v1.XmlPullParser parser = android.util.Xml.newPullParser();
+                    parser.setInput(zis, "UTF-8");
+                    StringBuilder sb = new StringBuilder();
+                    int ev = parser.getEventType();
+                    while (ev != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                        if (ev == org.xmlpull.v1.XmlPullParser.TEXT) {
+                            String t = parser.getText();
+                            if (t != null && !t.trim().isEmpty()) sb.append(t).append(" ");
+                        } else if (ev == org.xmlpull.v1.XmlPullParser.END_TAG && "p".equals(parser.getName())) {
+                            sb.append("\n");
+                        }
+                        ev = parser.next();
+                    }
+                    slides.put(num, sb.toString().trim());
+                }
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (java.util.Map.Entry<Integer, String> e : slides.entrySet()) {
+            out.append("--- Slide ").append(e.getKey()).append(" ---\n").append(e.getValue()).append("\n\n");
+        }
+        String res = out.toString();
+        return res.length() > 16000 ? res.substring(0, 16000) + "\n...[truncated]" : res;
     }
 
     private void onSendClicked() {
@@ -397,14 +549,23 @@ public class AiAgentController {
             return;
         }
         String prompt = binding.etAiPrompt.getText().toString().trim();
-        if (prompt.isEmpty()) return;
+        PendingAttachment turnAttachment = this.pendingAttachment;
+        if (prompt.isEmpty() && turnAttachment == null) return;
+        if (prompt.isEmpty()) prompt = "Analyze this attached file.";
         binding.etAiPrompt.setText("");
+        clearPendingAttachment();
 
-        if (currentSession.messages.isEmpty()) {
-            currentSession.title = prompt.length() > 32 ? prompt.substring(0, 32) + "..." : prompt;
+        String displayPrompt = turnAttachment != null
+                ? "[📎 " + turnAttachment.fileName + "]\n" + prompt
+                : prompt;
+
+        synchronized (currentSession.messages) {
+            if (currentSession.messages.isEmpty()) {
+                currentSession.title = prompt.length() > 32 ? prompt.substring(0, 32) + "..." : prompt;
+            }
+            currentSession.messages.add(new AiChatStore.ChatMessage("user", displayPrompt, System.currentTimeMillis()));
+            chatStore.saveSession(currentSession);
         }
-        currentSession.messages.add(new AiChatStore.ChatMessage("user", prompt, System.currentTimeMillis()));
-        chatStore.saveSession(currentSession);
         renderHeader();
         renderMessages();
 
@@ -413,10 +574,10 @@ public class AiAgentController {
         binding.llAiStatusBar.setVisibility(View.VISIBLE);
         binding.tvAiRunningStatus.setText("⚡ Agent thinking...");
 
-        new Thread(() -> runAgentLoop(key)).start();
+        new Thread(() -> runAgentLoop(key, turnAttachment)).start();
     }
 
-    private void runAgentLoop(String apiKey) {
+    private void runAgentLoop(String apiKey, PendingAttachment turnAttachment) {
         String provider = keyStore.getProvider();
         String model = keyStore.getModel();
         if (model.isEmpty()) model = defaultModelFor(provider);
@@ -424,9 +585,9 @@ public class AiAgentController {
 
         try {
             if ("gemini".equals(provider)) {
-                runGeminiAgentLoop(apiKey, model);
+                runGeminiAgentLoop(apiKey, model, turnAttachment);
             } else {
-                runOpenAiAgentLoop(baseUrlFor(provider, customUrl), apiKey, model);
+                runOpenAiAgentLoop(baseUrlFor(provider, customUrl), apiKey, model, turnAttachment);
             }
         } catch (Exception e) {
             appendAssistantMessage("✗ Error: " + (e.getMessage() != null ? e.getMessage() : "Request failed"));
@@ -436,8 +597,20 @@ public class AiAgentController {
         }
     }
 
-    private void runGeminiAgentLoop(String apiKey, String model) throws Exception {
+    private void runGeminiAgentLoop(String apiKey, String model, PendingAttachment turnAttachment) throws Exception {
         JSONArray contents = buildGeminiHistory();
+        if (turnAttachment != null && contents.length() > 0) {
+            JSONObject lastMsg = contents.getJSONObject(contents.length() - 1);
+            JSONArray lastParts = lastMsg.getJSONArray("parts");
+            if (turnAttachment.base64Data != null) {
+                lastParts.put(new JSONObject().put("inlineData", new JSONObject()
+                        .put("mimeType", turnAttachment.mimeType)
+                        .put("data", turnAttachment.base64Data)));
+            } else if (turnAttachment.extractedText != null) {
+                lastParts.put(new JSONObject().put("text",
+                        "\n\n[Attached File: " + turnAttachment.fileName + "]\n" + turnAttachment.extractedText));
+            }
+        }
         JSONArray tools = buildGeminiTools();
         String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + apiKey;
 
@@ -498,8 +671,23 @@ public class AiAgentController {
         }
     }
 
-    private void runOpenAiAgentLoop(String baseUrl, String apiKey, String model) throws Exception {
+    private void runOpenAiAgentLoop(String baseUrl, String apiKey, String model, PendingAttachment turnAttachment) throws Exception {
         JSONArray messages = buildOpenAiHistory();
+        if (turnAttachment != null && messages.length() > 0) {
+            JSONObject lastMsg = messages.getJSONObject(messages.length() - 1);
+            String origText = lastMsg.optString("content", "");
+            if (turnAttachment.mimeType != null && turnAttachment.mimeType.startsWith("image/") && turnAttachment.base64Data != null) {
+                JSONArray multi = new JSONArray();
+                multi.put(new JSONObject().put("type", "text").put("text", origText));
+                multi.put(new JSONObject().put("type", "image_url").put("image_url",
+                        new JSONObject().put("url", "data:" + turnAttachment.mimeType + ";base64," + turnAttachment.base64Data)));
+                lastMsg.put("content", multi);
+            } else if (turnAttachment.extractedText != null) {
+                lastMsg.put("content", origText + "\n\n[Attached File: " + turnAttachment.fileName + "]\n" + turnAttachment.extractedText);
+            } else if ("application/pdf".equals(turnAttachment.mimeType)) {
+                lastMsg.put("content", origText + "\n\n[Attached PDF: " + turnAttachment.fileName + " — Note: Direct PDF reading requires Gemini provider]");
+            }
+        }
         JSONArray tools = buildOpenAiTools();
         String endpoint = baseUrl + "/chat/completions";
 

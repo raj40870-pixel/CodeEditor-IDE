@@ -115,6 +115,7 @@ public class MainActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> folderPickerLauncher;
     private ActivityResultLauncher<Intent> filePickerLauncher;
     private ActivityResultLauncher<Intent> voiceInputLauncher;
+    private ActivityResultLauncher<Intent> attachmentPickerLauncher;
 
     public enum MainTab {
         BROWSER, EDITOR, AI, TERMINAL, GIT, EXPLORER
@@ -241,6 +242,24 @@ public class MainActivity extends AppCompatActivity {
                     voiceInputLauncher.launch(intent);
                 } catch (android.content.ActivityNotFoundException e) {
                     Toast.makeText(MainActivity.this, "Speech recognition not available on this device.", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void startFileAttachmentPicker() {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                        "image/*",
+                        "application/pdf",
+                        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                        "text/*"
+                });
+                try {
+                    attachmentPickerLauncher.launch(intent);
+                } catch (android.content.ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "No file picker found on this device.", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -779,6 +798,17 @@ public class MainActivity extends AppCompatActivity {
                                 .getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
                         if (matches != null && !matches.isEmpty() && aiAgentController != null) {
                             aiAgentController.appendSpokenText(matches.get(0));
+                        }
+                    }
+                }
+        );
+
+        attachmentPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                        if (aiAgentController != null) {
+                            aiAgentController.handleSelectedAttachment(result.getData().getData());
                         }
                     }
                 }
