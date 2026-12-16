@@ -67,7 +67,6 @@ import com.rajkumar.codereditor.runner.LanguageRunner;
 import com.rajkumar.codereditor.runner.RunManager;
 import com.rajkumar.codereditor.runner.TemplateManager;
 import com.rajkumar.codereditor.server.DevServerForegroundService;
-import com.rajkumar.codereditor.sql.SqlStudioController;
 import com.rajkumar.codereditor.terminal.LocalTerminalSession;
 import com.rajkumar.codereditor.terminal.TermuxEnvironment;
 import com.rajkumar.codereditor.ui.CodeAutoCompleteManager;
@@ -106,7 +105,6 @@ public class MainActivity extends AppCompatActivity {
     private TermuxEnvironment termuxEnv;
     private RunManager runManager;
     private CodeAutoCompleteManager autoCompleteManager;
-    private SqlStudioController sqlStudioController;
     private ProBrowserController proBrowserController;
     private AiAgentController aiAgentController;
     private GitHubController gitHubController;
@@ -190,7 +188,6 @@ public class MainActivity extends AppCompatActivity {
         setupToolbarActions();
         setupTwoTierBottomBar();
         setupProBottomNavigation();
-        sqlStudioController = new SqlStudioController(this, binding.sqlPanel);
         proBrowserController = new ProBrowserController(this, binding.tabBrowser);
         proBrowserController.init();
         aiAgentController = new AiAgentController(this, binding.tabAi, termuxEnv, new AiAgentController.Callbacks() {
@@ -1868,9 +1865,6 @@ public class MainActivity extends AppCompatActivity {
         File localFile = currentFSNode != null ? currentFSNode.getFile() : currentFile;
         String lowerName = fileName.toLowerCase();
 
-        if (binding.sqlPanel != null) {
-            binding.sqlPanel.sqlResultsPanel.setVisibility(View.GONE);
-        }
         if (lowerName.endsWith(".sql") || lowerName.contains(".sql")) {
             Toast.makeText(this, "SQL runner is temporarily disabled and will return in a future update.", Toast.LENGTH_LONG).show();
             return;

@@ -189,14 +189,6 @@
                     android:fadingEdge="none" />
             </FrameLayout>
 
-            <!-- SSMS-Style SQL Results Split Panel (Shown when running .sql files) -->
-            <include
-                android:id="@+id/sql_panel"
-                layout="@layout/layout_sql_results"
-                android:layout_width="match_parent"
-                android:layout_height="260dp"
-                android:visibility="gone" />
-
             <!-- Preserved Two-Tier Bottom Accessory Bar -->
             <LinearLayout
                 android:id="@+id/two_tier_bar_container"
