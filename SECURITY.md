@@ -31,4 +31,4 @@ We aim to acknowledge reports within **3–5 days** and coordinate a fix before 
 
 - **API Keys (BYOK):** User-supplied AI API keys are encrypted locally on-device using hardware-backed `AndroidKeyStore` (`AES-256-GCM`) and are never transmitted to any CodeEditor server.
 - **Package Downloads:** On-demand toolchains are downloaded over HTTPS and verified using **SHA-256** checksums before extraction.
-- **Workspace Sandboxing:** Built-in AI file/folder tools are restricted to the active project workspace (`resolveSafe`) and cannot browse arbitrary external device directories.
+- **Workspace & Terminal Sandboxing:** Built-in AI file/folder tools are restricted to the active project workspace (`resolveSafe`) and cannot browse external device directories. AI `run_terminal` commands are filtered by `validateTerminalCommand` (blocking `$PREFIX`, `/usr`, `/data/data`, `shared_prefs`, `keystore`, `curl|sh`, and package removal) with a 45s timeout and 200 KB output cap.

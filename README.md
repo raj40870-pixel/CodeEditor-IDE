@@ -20,9 +20,9 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ## 📦 Latest Release (`v1.43`)
 
-- **APK:** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,678,318 bytes`, `aarch64`)
+- **APK:** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,030 bytes`, `aarch64`)
 - **Application ID:** `app.code.editor` · `versionName = "1.43"` (`versionCode = 40`)
-- **SHA-256:** `8B74EA717837735C9A36E7E9A77814DC1C753E6BF19251728BA36BF6AF410D0A`
+- **SHA-256:** `A082B3180C7245703045036062DAF1A14A2E8F9BAC92ABF9884361A48140B4C3`
 
 ---
 

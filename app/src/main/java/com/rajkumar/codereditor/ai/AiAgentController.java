@@ -822,22 +822,42 @@ public class AiAgentController {
                 }
                 case "run_terminal": {
                     String cmd = args.optString("command", "");
+                    String blockReason = validateTerminalCommand(cmd);
+                    if (blockReason != null) {
+                        appendToolBubble("🛡️ Blocked unsafe command: " + blockReason);
+                        return "SECURITY BLOCKED: " + blockReason + " You can only compile, run, and manage files inside the project workspace (/home/projects) and $HOME/.bin_cache. Use install_toolchain for packages.";
+                    }
                     updateStatus("▶ " + (cmd.length() > 40 ? cmd.substring(0, 40) + "..." : cmd));
                     appendToolBubble("$ " + cmd);
                     String wrapped = termuxEnv.wrapWithProot(cmd, ws.getAbsolutePath());
                     ProcessBuilder pb = new ProcessBuilder("/system/bin/sh", "-c", wrapped);
+                    pb.redirectErrorStream(true);
                     Map<String, String> env = pb.environment();
                     env.putAll(termuxEnv.getEnvironment());
                     Process p = pb.start();
                     StringBuilder out = new StringBuilder();
-                    try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()));
-                         BufferedReader eb = new BufferedReader(new InputStreamReader(p.getErrorStream()))) {
+                    final int MAX_READ_CHARS = 200 * 1024;
+                    boolean capped = false;
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
                         String l;
-                        while ((l = br.readLine()) != null) out.append(l).append("\n");
-                        while ((l = eb.readLine()) != null) out.append(l).append("\n");
+                        while ((l = br.readLine()) != null) {
+                            if (out.length() + l.length() < MAX_READ_CHARS) {
+                                out.append(l).append("\n");
+                            } else {
+                                capped = true;
+                                break;
+                            }
+                        }
                     }
-                    int exit = p.waitFor();
+                    boolean finished = p.waitFor(45, TimeUnit.SECONDS);
+                    if (!finished) {
+                        p.destroyForcibly();
+                        appendToolBubble("⏱ Command timed out (45s) — stopped to protect app.");
+                        return "✗ Command timed out after 45s (killed to protect app stability).\nPartial Output:\n" + out.toString().trim();
+                    }
+                    int exit = p.exitValue();
                     String outputStr = out.toString().trim();
+                    if (capped) outputStr += "\n...[output capped at 200KB for app stability]";
                     if (outputStr.length() > 4000) outputStr = outputStr.substring(0, 4000) + "\n...[truncated]";
                     final String termLog = "\n$ " + cmd + "\n" + outputStr + "\n[Exit code " + exit + "]\n";
                     mainHandler.post(() -> {
@@ -857,6 +877,52 @@ public class AiAgentController {
         } catch (Exception e) {
             return "Tool Error: " + e.getMessage();
         }
+    }
+
+    private String validateTerminalCommand(String cmd) {
+        if (cmd == null || cmd.trim().isEmpty()) return "Empty command";
+        String norm = cmd.toLowerCase(java.util.Locale.ROOT).replaceAll("\\s+", " ").trim();
+
+        // 1. Block access to Android app internal storage, prefs, keystores, or system partitions
+        String[] forbiddenPaths = {"/data/data", "shared_prefs", "ai_chats", "termcode_ai_secure_prefs",
+                ".jks", "keystore", "/system", "/vendor", "/sbin", "/proc/", "/sys/", "/dev/block"};
+        for (String fp : forbiddenPaths) {
+            if (norm.contains(fp)) return "Protected app/system path access is blocked (" + fp + ").";
+        }
+
+        // 2. Block fork bombs, process killers, privilege escalation, and remote piped scripts
+        if (norm.contains(":(){") || norm.contains("pkill") || norm.contains("killall")
+                || norm.contains("kill -9") || norm.startsWith("su ") || norm.contains(" sudo ")
+                || norm.contains("mkfs") || norm.contains("dd if=")) {
+            return "System/process control command is blocked for app safety.";
+        }
+        if (norm.matches(".*\\b(curl|wget)\\b.*\\|\\s*(sh|bash|zsh|fish|python).*")) {
+            return "Piping remote scripts directly into a shell is blocked.";
+        }
+        if (norm.matches(".*\\b(pkg|apt|apt-get|dpkg)\\s+(remove|uninstall|purge|-r|--remove)\\b.*")) {
+            return "Removing installed system packages via AI terminal is blocked.";
+        }
+
+        // 3. Block mutating/destructive commands targeting $PREFIX or Linux system directories
+        String stripped = norm.replace("2>/dev/null", "").replace(">/dev/null", "");
+        boolean hasSysDir = stripped.contains("/usr") || stripped.contains("$prefix")
+                || stripped.contains("${prefix}") || stripped.contains("/etc/")
+                || stripped.contains("/var/") || stripped.contains("/lib/")
+                || stripped.contains("/bin/") || stripped.contains("/opt/");
+        boolean hasMutator = stripped.matches(".*\\b(rm|rmdir|mv|cp|ln|chmod|chown|truncate|tee|sed -i)\\b.*")
+                || stripped.contains(" > ") || stripped.contains(" >> ");
+        if (hasSysDir && hasMutator) {
+            // Allow only read-only safe chmod 755 on known compiler dirs if needed by runners
+            boolean safeChmod = stripped.startsWith("chmod -r 755")
+                    && (stripped.contains("lib/go") || stripped.contains("opt/kotlin")
+                        || stripped.contains("lib/jvm") || stripped.contains("lib/dotnet")
+                        || stripped.contains("lib/powershell"))
+                    && !stripped.contains("rm ") && !stripped.contains("mv ");
+            if (!safeChmod) {
+                return "Modifying or deleting files inside $PREFIX / /usr is blocked. Only workspace (/home) and $HOME/.bin_cache are writable.";
+            }
+        }
+        return null;
     }
 
     private File resolveSafe(File ws, String relPath) {

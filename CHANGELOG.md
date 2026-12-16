@@ -15,8 +15,9 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
   - Fixed `ConcurrentModificationException` in AI chat message rendering.
   - Streamlined Browser Live Dev Server to `:8080` (`HTML, CSS & JavaScript (Python Server)`).
   - Made `Languages & File Names` (1-tap filename copy), `Compiler & Setup Guide`, `Licenses`, and `About` dialogs selectable & copyable.
-- **APK (`aarch64`):** `CodeEditor-v1.43.apk` (`3,678,318 bytes`)
-  - **SHA-256:** `8B74EA717837735C9A36E7E9A77814DC1C753E6BF19251728BA36BF6AF410D0A`
+  - **Security & Stability Fix (AI Terminal Sandbox):** Added `validateTerminalCommand` guard in `AiAgentController.java` blocking destructive/system writes (`$PREFIX`, `/usr`, `/data/data`, `shared_prefs`, `keystore`, `curl|sh`, `pkg remove`), plus a 45s execution timeout and 200 KB output cap to prevent hangs/OOM crashes.
+- **APK (`aarch64`):** `CodeEditor-v1.43.apk` (`3,676,030 bytes`)
+  - **SHA-256:** `A082B3180C7245703045036062DAF1A14A2E8F9BAC92ABF9884361A48140B4C3`
   - **Application ID / Version:** `app.code.editor` · `versionName = "1.43"` · `versionCode = 40`
 
 ---
