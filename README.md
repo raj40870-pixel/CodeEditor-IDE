@@ -4,8 +4,8 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(aarch64)-green.svg)]()
-[![Latest Release](https://img.shields.io/badge/Release-v1.43-brightgreen.svg)](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk)
-[![Languages](https://img.shields.io/badge/Languages-43%20Live-orange.svg)]()
+[![Latest Release](https://img.shields.io/badge/Preview-v1.43_(Testing)-yellow.svg)](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk)
+[![Languages](https://img.shields.io/badge/Languages-43%20(Testing)-orange.svg)]()
 
 ---
 
@@ -18,8 +18,9 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ---
 
-## 📦 Latest Release (`v1.43`)
+## 📦 Latest Release (`v1.43` — Preview / Active Testing)
 
+- **Status:** `Preview / Active Testing` — Final 43-language manual verification in progress (`v1.41` remains the manually verified stable QR build).
 - **APK:** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,030 bytes`, `aarch64`)
 - **Application ID:** `app.code.editor` · `versionName = "1.43"` (`versionCode = 40`)
 - **SHA-256:** `A082B3180C7245703045036062DAF1A14A2E8F9BAC92ABF9884361A48140B4C3`

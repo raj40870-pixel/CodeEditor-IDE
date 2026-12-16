@@ -4,8 +4,8 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 
 ---
 
-## CodeEditor v1.43 — 2026-12-15
-**Status:** Released on GitHub Releases (`apk` tag)
+## CodeEditor v1.43 — 2026-12-16
+**Status:** Preview / Active Testing on GitHub Releases (`apk` tag) — Final 43-language manual verification in progress
 
 - **43 Offline Languages Live:** Added Swift, D (`ldc2`), Scala 3 (Dotty), Gleam, Vala, GnuCOBOL, Scheme (`guile`), Common Lisp (`sbcl`), Forth (`gforth`), PowerShell (`pwsh`), Zsh, Fish, and GNU Octave (`octave-cli`).
 - **Built-in BYOK AI Coding Assistant:** ChatGPT-style interface with `AndroidKeyStore` AES-256-GCM encrypted API key storage, multi-provider support (Gemini, OpenAI, Groq, OpenRouter, Custom), live working-model verification, persisted model selector, smart quota/rate-limit detection, saved chat history, voice-to-text mic input, **Image (`JPG`/`PNG`/`WebP`), PDF, PPTX & text/code file attachments**, and workspace-scoped coding/terminal tools.
