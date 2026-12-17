@@ -18,7 +18,13 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
   - Added `2.5x` free storage check before toolchain downloads in `ToolchainInstaller.java` (`D-04`), fixed `bun.zip` SHA-256 mismatch (`D-01`, 40/40 live CDN hashes verified), and removed 3 dead hash entries (`sqlite`, `postgresql`, `mariadb`, `D-14`).
   - Removed `2>/dev/null` from `CRunner`, `CppRunner`, and `RustRunner` so runtime `stderr`/`panic!` output is visible (`D-05`).
   - Removed `< /dev/null` from `racketRunner` for `stdin` support (`D-15`), added `curl -fsSL` + `sha256sum` verification for Swift runtime libs (`D-07`), and added full-path hashing for `.bin_cache` outputs (`D-21`).
-  - Updated `ProGuidesDialogHelper.java` (`index.bun`, `NASM assemble-only`) and `README.md` language list (`D-18`, `D-23`).
+  - **QA Round (18 Dec 2026) — 37/43 Initial Pass & Follow-up Fixes:**
+    - Fixed infinite auto-dependency install loop in `MainActivity.executeInTermux` (now installs `missingPkg` instead of re-prompting `libKey` for `D`, `Scala`, `Vala`, `Kotlin`, `Groovy`, `Crystal`, `Nim`).
+    - Fixed `D (ldc2)` Android `druntime` TLS/segment aborts (`sections_android.d`) using `d_tls.ld` (`INSERT AFTER .tdata`) + `-Xcc=-Wl,-z,norelro` in `RunManager.java`.
+    - Fixed `Gleam` first-run `/tmp` read-only error by exporting `TMPDIR="$HOME/.bin_cache/tmp"`.
+    - Fixed `GnuCOBOL` (`libgmp.so` via `gawk`), `GNU Guile` (`libandroid-support.so` via `python`), and `GNU Octave` (`libpcre2-8.so` via `prolog`) missing shared library dependencies in `MainActivity.java`.
+    - Patched `powershell.zip` on CDN (`v1.3.1`) with Termux's `libandroid-posix-semaphore.so` and updated `ToolchainInstaller.java` SHA-256 (`40/40` verified) to resolve `.NET CoreCLR` `0x80008088` load failure.
+    - Updated `ProGuidesDialogHelper.java` (`index.bun`, `NASM assemble-only`) and `README.md` language list (`D-18`, `D-23`).
 
 ---
 
