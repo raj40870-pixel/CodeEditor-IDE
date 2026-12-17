@@ -1932,6 +1932,11 @@ public class MainActivity extends AppCompatActivity {
                 && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "python")) {
             return "python";
         }
+        if ("octave".equals(libKey)
+                && !new File(getFilesDir(), "usr/lib/libpcre2-8.so").exists()
+                && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "prolog")) {
+            return "prolog";
+        }
         if (!com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, libKey)) {
             return libKey;
         }
