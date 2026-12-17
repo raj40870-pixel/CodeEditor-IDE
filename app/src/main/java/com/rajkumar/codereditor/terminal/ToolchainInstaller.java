@@ -246,7 +246,7 @@ public class ToolchainInstaller {
         TARGET_SHA256.put("guile", "d5d15c2aaa1c5c2eb68463a6d841357cce3b3c0b4626322d80c5ed3c60f3531a");
         TARGET_SHA256.put("sbcl", "d5c759ffb6180e99327aa82964286df892fbd9dd06c54ec1557db1723042ba47");
         TARGET_SHA256.put("gforth", "8a0fab18cebe9060d912a0d45fe4a7acdee4373fcb9b55774a342624207e0911");
-        TARGET_SHA256.put("powershell", "dfa53f8177a1b0d88828b148c3c85216de3fa80b0876d5bbb0c82650486027fc");
+        TARGET_SHA256.put("powershell", "e2a67d20fbd886665f3f4397ac889ea3283f20bbe160b02cd19470610f2e2015");
         TARGET_SHA256.put("zsh", "ada0e45bc188ebd3f495b3c792b548ee7bcc2d5d0df6487ef4ef27e1cc4be8a7");
         TARGET_SHA256.put("fish", "1c8e5afac48741aa54413ee6be3e5ef3790e256e728645f445698ad6b6448724");
         TARGET_SHA256.put("octave", "3976ad90736837815a52c88f8d06817b33a8fe546f818aeb81a308f31ff5c3ff");
