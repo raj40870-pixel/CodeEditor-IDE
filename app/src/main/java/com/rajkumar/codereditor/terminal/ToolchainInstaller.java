@@ -229,7 +229,7 @@ public class ToolchainInstaller {
         TARGET_SHA256.put("nasm", "b6cecca2b2e9b56a77989fd202f552a88c420c6b754b612774d14ce9953372e9");
         TARGET_SHA256.put("tcl", "358ad4f0e45a162de08cdd919093bde2b56e102b65f0e5176bc94f4613e77dbf");
         TARGET_SHA256.put("deno", "c5d257bd07717dc1a0c5c47124a3ac29f42de5370d9d7ecbad869825169a2bb5");
-        TARGET_SHA256.put("bun", "2ebfc16c27d946f6f06894f9c57f710b2eaed0846fef36a5417c8a6f2edaf734");
+        TARGET_SHA256.put("bun", "2ebfc16c27d946f6f0689f4d750f710b2eaed0846fef36a5417c8a6f2edaf734");
         TARGET_SHA256.put("elixir", "bb1a0b77945032dfc1a88dbe54d1c73a894560a028f9100fbac55abc5a840a51");
         TARGET_SHA256.put("groovy", "36808470f4c12d92998bd064ac6b3d0dc40726301cbba906d0c132c268eee8b6");
         TARGET_SHA256.put("racket", "986e5301c428842f23f4044b780afacbd5396a9570017edc5bea5795b485434e");

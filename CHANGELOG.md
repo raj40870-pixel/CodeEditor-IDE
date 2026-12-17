@@ -15,7 +15,7 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
   - Bound `LocalWebServer` and Python `:8080` dev server strictly to `127.0.0.1` (`D-08`), and disabled `setAllowFileAccessFromFileURLs` / `setAllowUniversalAccessFromFileURLs` in WebViews (`D-09`).
 - **Runner, Dependency & Storage Fixes:**
   - Added missing auto-dependency checks for **Scala (`java`)**, **Vala (`c_cpp`)**, and **D / LDC (`c_cpp`)** (`MainActivity.java`, `D-03`).
-  - Added `2.5x` free storage check before toolchain downloads in `ToolchainInstaller.java` (`D-04`) and removed 3 dead hash entries (`sqlite`, `postgresql`, `mariadb`, `D-14`).
+  - Added `2.5x` free storage check before toolchain downloads in `ToolchainInstaller.java` (`D-04`), fixed `bun.zip` SHA-256 mismatch (`D-01`, 40/40 live CDN hashes verified), and removed 3 dead hash entries (`sqlite`, `postgresql`, `mariadb`, `D-14`).
   - Removed `2>/dev/null` from `CRunner`, `CppRunner`, and `RustRunner` so runtime `stderr`/`panic!` output is visible (`D-05`).
   - Removed `< /dev/null` from `racketRunner` for `stdin` support (`D-15`), added `curl -fsSL` + `sha256sum` verification for Swift runtime libs (`D-07`), and added full-path hashing for `.bin_cache` outputs (`D-21`).
   - Updated `ProGuidesDialogHelper.java` (`index.bun`, `NASM assemble-only`) and `README.md` language list (`D-18`, `D-23`).
