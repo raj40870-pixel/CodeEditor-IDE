@@ -221,9 +221,6 @@ public class ToolchainInstaller {
         TARGET_SHA256.put("python", "530aea72801e0f11bd4b8a810f537e1cc50827ca115bbeb0720009777cf1fe6a");
         TARGET_SHA256.put("ruby", "7d73424ae0bd7848ab554340d264f96b7f4062ba4e811f15f46d77affaf88dac");
         TARGET_SHA256.put("rust", "05df11c9f8239bac001caa073bfb5150b8037cf18f3a74a03382598122a2cc62");
-        TARGET_SHA256.put("sqlite", "eb098cf53876faf9770215234ca4b12f3623c4c73d72602acebde51b2373b699");
-        TARGET_SHA256.put("postgresql", "50cbd1d4644768827f1ce9310f89b0eee9cdda94dc43b8fc3c4a68063df48726");
-        TARGET_SHA256.put("mariadb", "23836962115d5c826aae023ac1cab278fbc4e131cc993d20ec166fe20effa4db");
         TARGET_SHA256.put("git", "8f7e5c1f78eecffb57c29cbb49cb19db08a81785f4e7ee9dde559e140acbdb49");
         TARGET_SHA256.put("perl", "d0a884c2dd0c020fd0c6e26edad0671c57f9e86137ca499c424d7681ae2425b4");
         TARGET_SHA256.put("dart", "f6ea2b1de260a1ef4c336bbce8905484d34e90866726fc27584e18ed9123c6df");
@@ -462,6 +459,19 @@ public class ToolchainInstaller {
                                 throw new IOException("The server returned an invalid partial package download.");
                             }
                             throw new IOException("The server returned an invalid partial package download.");
+                        }
+
+                        if (totalSize > 0) {
+                            long remainingBytes = Math.max(0L, totalSize - totalDownloaded);
+                            long requiredBytes = (long) (remainingBytes + (totalSize * 1.5));
+                            long availableBytes = context.getFilesDir().getUsableSpace();
+                            if (availableBytes > 0 && availableBytes < requiredBytes) {
+                                if (tempZip.exists()) {
+                                    tempZip.delete();
+                                }
+                                long needMb = Math.max(1L, requiredBytes / (1024L * 1024L));
+                                throw new IOException("Not enough free storage: need ~" + needMb + " MB free.");
+                            }
                         }
 
                         in = conn.getInputStream();

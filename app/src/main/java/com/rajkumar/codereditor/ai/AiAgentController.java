@@ -369,7 +369,9 @@ public class AiAgentController {
                         cachedModels.clear();
                         cachedModels.addAll(orderedWorking);
                         if (orderedWorking.isEmpty()) {
-                            keyStore.saveConfig(provider, apiKey, defaultModelFor(provider), customUrl);
+                            if (!keyStore.saveConfig(provider, apiKey, defaultModelFor(provider), customUrl)) {
+                                Toast.makeText(context, "Could not save key securely", Toast.LENGTH_LONG).show();
+                            }
                             renderHeader();
                             new AlertDialog.Builder(context)
                                     .setTitle(sawQuotaHit[0] ? "⚠ API Quota / Rate Limit Hit" : "No Working Models Passed")
@@ -381,7 +383,10 @@ public class AiAgentController {
                             return;
                         }
                         String picked = pickBestDefault(provider, orderedWorking);
-                        keyStore.saveConfig(provider, apiKey, picked, customUrl);
+                        if (!keyStore.saveConfig(provider, apiKey, picked, customUrl)) {
+                            Toast.makeText(context, "Could not save key securely", Toast.LENGTH_LONG).show();
+                            return;
+                        }
                         keyStore.saveVerifiedModels(orderedWorking);
                         renderHeader();
                         Toast.makeText(context, "✓ " + orderedWorking.size() + " working models verified!", Toast.LENGTH_SHORT).show();
@@ -826,6 +831,26 @@ public class AiAgentController {
                     if (blockReason != null) {
                         appendToolBubble("🛡️ Blocked unsafe command: " + blockReason);
                         return "SECURITY BLOCKED: " + blockReason + " You can only compile, run, and manage files inside the project workspace (/home/projects) and $HOME/.bin_cache. Use install_toolchain for packages.";
+                    }
+                    final boolean[] allowed = new boolean[]{false};
+                    java.util.concurrent.CountDownLatch confirmLatch = new java.util.concurrent.CountDownLatch(1);
+                    mainHandler.post(() -> new AlertDialog.Builder(context)
+                            .setTitle("🛡 Allow AI Terminal Command?")
+                            .setMessage("The AI Assistant wants to execute:\n\n$ " + cmd)
+                            .setCancelable(false)
+                            .setPositiveButton("Allow once", (d, w) -> {
+                                allowed[0] = true;
+                                confirmLatch.countDown();
+                            })
+                            .setNegativeButton("Deny", (d, w) -> {
+                                allowed[0] = false;
+                                confirmLatch.countDown();
+                            })
+                            .show());
+                    confirmLatch.await();
+                    if (!allowed[0]) {
+                        appendToolBubble("⛔ Denied command: " + cmd);
+                        return "DENIED BY USER: The user declined to run this terminal command.";
                     }
                     updateStatus("▶ " + (cmd.length() > 40 ? cmd.substring(0, 40) + "..." : cmd));
                     appendToolBubble("$ " + cmd);

@@ -1914,16 +1914,12 @@ public class MainActivity extends AppCompatActivity {
         if (libKey == null || libKey.equals("html") || libKey.equals("shell") || libKey.equals("sql")) {
             return null;
         }
-        if ("kotlin".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "java")) {
+        if (("kotlin".equals(libKey) || "groovy".equals(libKey) || "scala".equals(libKey))
+                && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "java")) {
             return "java";
         }
-        if ("groovy".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "java")) {
-            return "java";
-        }
-        if ("crystal".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "c_cpp")) {
-            return "c_cpp";
-        }
-        if ("nim".equals(libKey) && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "c_cpp")) {
+        if (("crystal".equals(libKey) || "nim".equals(libKey) || "valac".equals(libKey) || "ldc".equals(libKey))
+                && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "c_cpp")) {
             return "c_cpp";
         }
         if (!com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, libKey)) {
@@ -1990,8 +1986,9 @@ public class MainActivity extends AppCompatActivity {
         }
         LanguageRunner runner = runManager.getRunnerForFile(fileName);
         String baseName = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
+        String pathHash = Integer.toHexString((workingDir + "/" + fileName).hashCode());
         String binDir = "$HOME/.bin_cache";
-        String outputBinary = binDir + "/" + baseName + ".out";
+        String outputBinary = binDir + "/" + baseName + "_" + pathHash + ".out";
         String langName = runner.getLanguageName();
 
         // 0. Auto-clean expired binary artifacts (>24h)
@@ -2106,8 +2103,8 @@ public class MainActivity extends AppCompatActivity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
-        settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setBuiltInZoomControls(true);

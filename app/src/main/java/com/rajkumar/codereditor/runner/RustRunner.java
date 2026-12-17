@@ -24,6 +24,6 @@ public class RustRunner implements LanguageRunner {
     @Override
     public String getRunCommand(String outputPath) {
         String exec = (outputPath.startsWith("/") || outputPath.startsWith("$")) ? "\"" + outputPath + "\"" : "./\"" + outputPath + "\"";
-        return "if command -v stdbuf >/dev/null 2>&1; then stdbuf -o0 -e0 " + exec + " 2>/dev/null; else " + exec + "; fi";
+        return "if command -v stdbuf >/dev/null 2>&1; then stdbuf -o0 -e0 " + exec + "; else " + exec + "; fi";
     }
 }

@@ -62,23 +62,37 @@ public class AppSecurity {
     }
 
     /**
-     * Checks integrity on app launch. If tampered, informs user and exits.
+     * Checks integrity on app launch. Allows official release builds and Play App Signing
+     * distributions, and shows a dismissible warning for custom/community builds.
      */
     public static void checkTamperAndEnforce(Activity activity) {
+        boolean isDebug = (activity.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        if (isDebug) return;
+        String installer = null;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                installer = activity.getPackageManager().getInstallSourceInfo(activity.getPackageName()).getInstallingPackageName();
+            } else {
+                installer = activity.getPackageManager().getInstallerPackageName(activity.getPackageName());
+            }
+        } catch (Exception ignored) {
+        }
+        if ("com.android.vending".equals(installer)) {
+            return; // Signed by Google Play App Signing
+        }
         if (!verifyAppAuthenticity(activity)) {
             new AlertDialog.Builder(activity)
-                    .setTitle("⚠️ Security Alert: Modified APK")
-                    .setMessage("This copy of Code Editor has an unauthorized digital signature and may have been tampered with or modified.\n\nTo ensure your device security, please install the official verified build.")
-                    .setCancelable(false)
-                    .setPositiveButton("Get Official Build", (dialog, which) -> {
+                    .setTitle("⚠️ Unofficial / Re-signed Build")
+                    .setMessage("This build has a different signing certificate from the official release.\n\nIf you built this from open-source code or installed via an app store that re-signs APKs, you can continue. Otherwise, get the official build from GitHub Releases.")
+                    .setCancelable(true)
+                    .setPositiveButton("Continue Anyway", null)
+                    .setNeutralButton("Get Official Build", (dialog, which) -> {
                         try {
                             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(AppUpdateManager.WEBSITE_URL));
                             activity.startActivity(intent);
                         } catch (Exception ignored) {
                         }
-                        activity.finishAffinity();
                     })
-                    .setNegativeButton("Exit", (dialog, which) -> activity.finishAffinity())
                     .show();
         }
     }

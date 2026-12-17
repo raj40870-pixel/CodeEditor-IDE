@@ -4,6 +4,24 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 
 ---
 
+## CodeEditor v1.43.1 — 2026-12-17 (Upcoming / Active Bug-Fix & Testing)
+**Status:** Internal Testing & Verification (APK not yet published to Releases — will be released after final 43-language QA)
+
+- **Security, Play Store & Architecture Fixes:**
+  - Restricted native libraries to **64-bit ARM (`arm64-v8a`) only** in `app/build.gradle.kts` and removed 32-bit `armeabi-v7a` binaries (`D-19`).
+  - Added interactive **`Allow once` / `Deny`** user confirmation dialog before AI `run_terminal` command execution (`AiAgentController.java`, `D-06`).
+  - Updated `AppSecurity.java` to support Google Play App Signing & debug builds with a dismissible warning on unofficial builds (`D-02`).
+  - Set `android:allowBackup="false"` (`AndroidManifest.xml`, `D-10`), added error reporting in `AiKeyStore.saveConfig` (`D-11`), and masked/cleared the GitHub PAT input field (`GitHubController.java`, `D-12`).
+  - Bound `LocalWebServer` and Python `:8080` dev server strictly to `127.0.0.1` (`D-08`), and disabled `setAllowFileAccessFromFileURLs` / `setAllowUniversalAccessFromFileURLs` in WebViews (`D-09`).
+- **Runner, Dependency & Storage Fixes:**
+  - Added missing auto-dependency checks for **Scala (`java`)**, **Vala (`c_cpp`)**, and **D / LDC (`c_cpp`)** (`MainActivity.java`, `D-03`).
+  - Added `2.5x` free storage check before toolchain downloads in `ToolchainInstaller.java` (`D-04`) and removed 3 dead hash entries (`sqlite`, `postgresql`, `mariadb`, `D-14`).
+  - Removed `2>/dev/null` from `CRunner`, `CppRunner`, and `RustRunner` so runtime `stderr`/`panic!` output is visible (`D-05`).
+  - Removed `< /dev/null` from `racketRunner` for `stdin` support (`D-15`), added `curl -fsSL` + `sha256sum` verification for Swift runtime libs (`D-07`), and added full-path hashing for `.bin_cache` outputs (`D-21`).
+  - Updated `ProGuidesDialogHelper.java` (`index.bun`, `NASM assemble-only`) and `README.md` language list (`D-18`, `D-23`).
+
+---
+
 ## CodeEditor v1.43 — 2026-12-16
 **Status:** Preview / Active Testing on GitHub Releases (`apk` tag) — Final 43-language manual verification in progress
 

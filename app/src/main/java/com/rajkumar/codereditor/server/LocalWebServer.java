@@ -65,7 +65,7 @@ public class LocalWebServer {
         int[] candidatePorts = {preferredPort, 8080, 8081, 8088, 9090, 0};
         for (int port : candidatePorts) {
             try {
-                ServerSocket ss = new ServerSocket(port, 50, InetAddress.getByName("0.0.0.0"));
+                ServerSocket ss = new ServerSocket(port, 50, InetAddress.getByName("127.0.0.1"));
                 ss.setReuseAddress(true);
                 this.serverSocket = ss;
                 this.activePort = ss.getLocalPort();

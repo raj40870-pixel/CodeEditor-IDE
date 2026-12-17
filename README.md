@@ -18,9 +18,9 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ---
 
-## 📦 Latest Release (`v1.43` — Preview / Active Testing)
+## 📦 Latest Release (`v1.43` — Preview / Active Testing · `v1.43.1` Bug-Fix Build Incoming)
 
-- **Status:** `Preview / Active Testing` — Final 43-language manual verification in progress (`v1.41` remains the manually verified stable QR build).
+- **Status:** `Preview / Active Testing` — `v1.43` APK is live on GitHub Releases for preview, while **`v1.43.1` (with 64-bit-only `arm64-v8a`, AI terminal confirmation, storage checks, `stderr` visibility, and Scala/Vala/D dependency fixes)** is currently in active testing and will be published to Releases next.
 - **APK:** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`)
 - **Application ID:** `app.code.editor` · `versionName = "1.43"` (`versionCode = 40`)
 - **SHA-256:** `79BA15E5E54562651303D61D297A00764160FE5ED5A89706E0A4CEEF08429280`
@@ -44,7 +44,7 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 | :--- | :--- |
 | **Core & Systems** | C, C++, Rust, Go, C# (Mono), Bash / Shell, NASM Assembly, Zig |
 | **JVM, Web & Scripting** | Java (OpenJDK 21), Kotlin, Scala 3, Groovy, Python 3, Node.js, TypeScript (Deno), Bun, PHP, Ruby, Lua, Perl, HTML / CSS / JS |
-| **Modern, Mobile & Functional** | Dart, Swift, D (LDC), Nim, Crystal, Vala, Gleam, Elixir, Erlang, Racket, Prolog, Haskell/Scheme (Guile), Common Lisp (SBCL) |
+| **Modern, Mobile & Functional** | Dart, Swift, D (LDC), Nim, Crystal, Vala, Gleam, Elixir, Erlang, Racket, Prolog, Scheme (Guile), Common Lisp (SBCL) |
 | **Classic, Scientific & Shells** | Fortran (LFortran), GNU Octave, GnuCOBOL, GNU Forth (Gforth), Tcl, GNU AWK, PowerShell (`pwsh`), Zsh, Fish |
 
 ---

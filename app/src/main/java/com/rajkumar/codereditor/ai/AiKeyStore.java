@@ -57,7 +57,7 @@ public class AiKeyStore {
         return kg.generateKey();
     }
 
-    public void saveConfig(String provider, String apiKey, String model, String customUrl) {
+    public boolean saveConfig(String provider, String apiKey, String model, String customUrl) {
         SharedPreferences.Editor ed = prefs.edit();
         ed.putString(KEY_PROVIDER, provider != null ? provider : "gemini");
         ed.putString(KEY_MODEL, model != null ? model : "");
@@ -71,9 +71,13 @@ public class AiKeyStore {
                 byte[] iv = cipher.getIV();
                 ed.putString(KEY_ENC_API_KEY, Base64.encodeToString(encrypted, Base64.NO_WRAP));
                 ed.putString(KEY_ENC_IV, Base64.encodeToString(iv, Base64.NO_WRAP));
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                ed.apply();
+                return false;
+            }
         }
         ed.apply();
+        return true;
     }
 
     public String getApiKey() {

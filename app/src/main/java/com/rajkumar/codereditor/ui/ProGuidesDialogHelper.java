@@ -26,7 +26,7 @@ public class ProGuidesDialogHelper {
             {"Java", "Main.java", "OpenJDK 21; class name should match file name (Main)."},
             {"JavaScript (Node.js)", "main.js", "Node.js scripts and local JavaScript utilities."},
             {"TypeScript (Deno)", "main.ts", "TypeScript / TSX (.ts, .tsx, .mts) executed via Deno."},
-            {"Bun (JS/TS)", "index.ts", "Fast JS/TS runtime (run in Terminal: bun run index.ts)."},
+            {"Bun (JS/TS)", "index.bun", "Fast JS/TS runtime (.bun files or Terminal: bun run index.ts)."},
             {"HTML / CSS / JS", "index.html", "Runs local HTTP server for In-App Browser and External Chrome."},
             {"Go (Golang)", "main.go", "Compiled Go programs and backend HTTP services."},
             {"Rust", "main.rs", "Safe systems programming compiled via rustc / cargo."},

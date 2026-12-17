@@ -188,11 +188,13 @@ public class GitHubController {
         desc.setTextSize(12.5f);
         container.addView(desc);
 
+        String existingPat = getSavedPat();
         EditText etToken = new EditText(activity);
-        etToken.setHint("ghp_xxxxxxxxxxxx or github_pat_...");
-        etToken.setText(getSavedPat());
+        etToken.setHint(existingPat.isEmpty()
+                ? "ghp_xxxxxxxxxxxx or github_pat_..."
+                : "Token saved (hidden) — paste new token to replace");
         etToken.setSingleLine(true);
-        etToken.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        etToken.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         etToken.setTextColor(Color.WHITE);
         etToken.setHintTextColor(Color.parseColor("#666A73"));
         etToken.setTextSize(13f);

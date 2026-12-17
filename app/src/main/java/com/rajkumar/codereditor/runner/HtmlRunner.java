@@ -23,6 +23,6 @@ public class HtmlRunner implements LanguageRunner {
 
     @Override
     public String getRunCommand(String sourcePath) {
-        return "python -m http.server 8080";
+        return "python -m http.server 8080 --bind 127.0.0.1";
     }
 }
