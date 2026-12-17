@@ -1922,6 +1922,16 @@ public class MainActivity extends AppCompatActivity {
                 && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "c_cpp")) {
             return "c_cpp";
         }
+        if ("gnucobol".equals(libKey)
+                && !new File(getFilesDir(), "usr/lib/libgmp.so").exists()
+                && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "gawk")) {
+            return "gawk";
+        }
+        if ("guile".equals(libKey)
+                && !new File(getFilesDir(), "usr/lib/libandroid-support.so").exists()
+                && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "python")) {
+            return "python";
+        }
         if (!com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, libKey)) {
             return libKey;
         }
@@ -2005,10 +2015,10 @@ public class MainActivity extends AppCompatActivity {
         String missingPkg = getMissingToolchainPackage(langName, fileName);
         if (missingPkg != null) {
             termuxEnv.clearAptLocks();
-            String toolName = getToolchainDisplayName(langName, fileName);
-            String libKey = getLibraryKey(langName, fileName);
-            binding.terminalView.appendOutput("\n\u001B[33m⚠️ " + toolName + " is not installed yet!\u001B[0m\n");
-            showToolchainInstallDialog(libKey, () -> {
+            String pkgDisplayName = com.rajkumar.codereditor.terminal.ToolchainInstaller.getDisplayName(missingPkg);
+            String toolName = !"Unknown package".equals(pkgDisplayName) ? pkgDisplayName : getToolchainDisplayName(langName, fileName);
+            binding.terminalView.appendOutput("\n\u001B[33m⚠️ " + toolName + " is required and not installed yet!\u001B[0m\n");
+            showToolchainInstallDialog(missingPkg, () -> {
                 executeInTermux(workingDir, fileName, localFile);
             });
             return;
