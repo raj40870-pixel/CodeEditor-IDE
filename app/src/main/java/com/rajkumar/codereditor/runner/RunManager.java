@@ -27,12 +27,12 @@ public class RunManager {
         LanguageRunner zigRunner = new GenericCommandRunner("Zig", "zig version", null, "zig run \"{src}\"");
         LanguageRunner prologRunner = new GenericCommandRunner("Prolog", "swipl --version", null, "swipl -q -s \"{src}\" -g halt");
         LanguageRunner nasmRunner = new GenericCommandRunner("NASM", "nasm -v", null, "nasm -f elf64 \"{src}\" -o \"{src}.o\" && echo \"Assembled {src}.o\"");
-        LanguageRunner tclRunner = new GenericCommandRunner("Tcl", "tclsh", null, "$(command -v tclsh || command -v tclsh9.1) \"{src}\"");
+        LanguageRunner tclRunner = new GenericCommandRunner("Tcl", "tclsh", null, "for d in \"$PREFIX/lib/tcl9.1\" \"$PREFIX/lib/tcl9.0\" \"$PREFIX/lib/tcl8.6\"; do if [ -d \"$d\" ]; then export TCL_LIBRARY=\"$d\"; break; fi; done; if command -v tclsh >/dev/null 2>&1; then tclsh \"{src}\"; elif command -v tclsh9.1 >/dev/null 2>&1; then tclsh9.1 \"{src}\"; else echo 'Tcl (tclsh) is not installed'; exit 127; fi");
         LanguageRunner denoRunner = new GenericCommandRunner("Deno", "deno --version", null, "deno run -A \"{src}\"");
-        LanguageRunner bunRunner = new GenericCommandRunner("Bun", "bun --version", null, "bun run \"{src}\"");
+        LanguageRunner bunRunner = new GenericCommandRunner("Bun", "bun --version", null, "(cd \"$HOME\" && mkdir -p .bin_cache .bin_cache/tmp) && export TMPDIR=\"$HOME/.bin_cache/tmp\" TEMP=\"$HOME/.bin_cache/tmp\" TMP=\"$HOME/.bin_cache/tmp\" && if ! command -v bun >/dev/null 2>&1; then echo 'Bun is not installed'; exit 127; fi; case \"{src}\" in *.bun) cp \"{src}\" \"$HOME/.bin_cache/bun_main.ts\" && bun run \"$HOME/.bin_cache/bun_main.ts\";; *) bun run \"{src}\";; esac");
         LanguageRunner elixirRunner = new GenericCommandRunner("Elixir", "elixir --version", null, "elixir \"{src}\"");
         LanguageRunner erlangRunner = new GenericCommandRunner("Erlang", "erl -version", null, "erlc \"{src}\" && erl -noshell -s \"$(basename \"{src}\" .erl | tr '[:upper:]' '[:lower:]')\" start -s init stop");
-        LanguageRunner groovyRunner = new GenericCommandRunner("Groovy", "sh \"$PREFIX/opt/groovy/bin/groovy\" --version", null, "sh \"$PREFIX/opt/groovy/bin/groovy\" \"{src}\"");
+        LanguageRunner groovyRunner = new GenericCommandRunner("Groovy", "export JAVA_HOME=\"${JAVA_HOME:-$PREFIX/lib/jvm}\"; export PATH=\"$JAVA_HOME/bin:$PATH\"; if command -v groovy >/dev/null 2>&1; then groovy --version; elif [ -f \"$PREFIX/opt/groovy/bin/groovy\" ]; then sh \"$PREFIX/opt/groovy/bin/groovy\" --version; fi", null, "export JAVA_HOME=\"${JAVA_HOME:-$PREFIX/lib/jvm}\"; export PATH=\"$JAVA_HOME/bin:$PATH\"; if command -v groovy >/dev/null 2>&1; then groovy \"{src}\"; elif [ -f \"$PREFIX/opt/groovy/bin/groovy\" ]; then sh \"$PREFIX/opt/groovy/bin/groovy\" \"{src}\"; else echo 'Groovy is not installed'; exit 127; fi");
         LanguageRunner racketRunner = new GenericCommandRunner("Racket", "racket --version", null, "racket \"{src}\"");
         LanguageRunner nimRunner = new GenericCommandRunner("Nim", "nim --version", null, "nim c -r --verbosity:0 \"{src}\"");
         LanguageRunner crystalRunner = new GenericCommandRunner("Crystal", "crystal --version", null, "crystal run --link-flags=\"-L$PREFIX/lib -lgc\" \"{src}\"");
@@ -44,13 +44,13 @@ public class RunManager {
         LanguageRunner gleamRunner = new GenericCommandRunner("Gleam", "gleam --version", null, "(cd \"$HOME\" && mkdir -p .bin_cache/tmp .bin_cache/gleam_app/src) && export TMPDIR=\"$HOME/.bin_cache/tmp\" TEMP=\"$HOME/.bin_cache/tmp\" TMP=\"$HOME/.bin_cache/tmp\" && printf 'name = \"app\"\\nversion = \"1.0.0\"\\n\\n[dependencies]\\ngleam_stdlib = \">= 0.34.0 and < 2.0.0\"\\n' > \"$HOME/.bin_cache/gleam_app/gleam.toml\" && cp \"{src}\" \"$HOME/.bin_cache/gleam_app/src/app.gleam\" && (cd \"$HOME/.bin_cache/gleam_app\" && if command -v erl >/dev/null 2>&1; then gleam run; else gleam run --target javascript; fi)");
         LanguageRunner valaRunner = new GenericCommandRunner("Vala", "valac --version", null, "mkdir -p \"$HOME/.bin_cache\" && valac -X \"-I$PREFIX/include/glib-2.0\" -X \"-I$PREFIX/lib/glib-2.0/include\" -X \"-L$PREFIX/lib\" -X -lglib-2.0 -X -lgobject-2.0 \"{src}\" -o \"$HOME/.bin_cache/vala_out\" && chmod +x \"$HOME/.bin_cache/vala_out\" && \"$HOME/.bin_cache/vala_out\"");
         LanguageRunner cobolRunner = new GenericCommandRunner("COBOL", "cobc --version", null, "mkdir -p \"$HOME/.bin_cache\" && cobc -x -free \"{src}\" -o \"$HOME/.bin_cache/cob_out\" && chmod +x \"$HOME/.bin_cache/cob_out\" && \"$HOME/.bin_cache/cob_out\"");
-        LanguageRunner guileRunner = new GenericCommandRunner("Guile", "guile --version", null, "guile --no-auto-compile \"{src}\"");
+        LanguageRunner guileRunner = new GenericCommandRunner("Guile", "guile --version", null, "GUILE_AUTO_COMPILE=0 guile --no-auto-compile -s \"{src}\"");
         LanguageRunner sbclRunner = new GenericCommandRunner("Lisp", "sbcl --version", null, "export SBCL_HOME=\"$PREFIX/lib/sbcl\"; sbcl --script \"{src}\"");
         LanguageRunner forthRunner = new GenericCommandRunner("Forth", "$(command -v gforth || command -v gforth-0.7.3) --version", null, "$(command -v gforth || command -v gforth-0.7.3) \"{src}\" -e bye");
         LanguageRunner psRunner = new GenericCommandRunner("PowerShell", "chmod -R 755 \"$PREFIX/lib/dotnet\" \"$PREFIX/lib/powershell\" 2>/dev/null; export LD_LIBRARY_PATH=\"$PREFIX/lib/powershell:$PREFIX/lib/dotnet:$PREFIX/lib:$LD_LIBRARY_PATH\"; DOTNET_GCHeapHardLimit=1C000000 \"$PREFIX/lib/dotnet/dotnet\" \"$PREFIX/lib/powershell/pwsh.dll\" --version", null, "chmod -R 755 \"$PREFIX/lib/dotnet\" \"$PREFIX/lib/powershell\" 2>/dev/null; export LD_LIBRARY_PATH=\"$PREFIX/lib/powershell:$PREFIX/lib/dotnet:$PREFIX/lib:$LD_LIBRARY_PATH\"; DOTNET_GCHeapHardLimit=1C000000 \"$PREFIX/lib/dotnet/dotnet\" \"$PREFIX/lib/powershell/pwsh.dll\" -NoProfile -File \"{src}\"");
         LanguageRunner zshRunner = new GenericCommandRunner("Zsh", "zsh --version", null, "zsh \"{src}\"");
         LanguageRunner fishRunner = new GenericCommandRunner("Fish", "fish --version", null, "fish \"{src}\"");
-        LanguageRunner octaveRunner = new GenericCommandRunner("Octave", "export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/lib/octave/11.3.0:$LD_LIBRARY_PATH\" && $(command -v octave-cli || command -v octave-cli-11.3.0 || command -v octave) --version", null, "export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/lib/octave/11.3.0:$LD_LIBRARY_PATH\" && $(command -v octave-cli || command -v octave-cli-11.3.0 || command -v octave) --no-gui --quiet \"{src}\"");
+        LanguageRunner octaveRunner = new GenericCommandRunner("Octave", "export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/lib/octave/11.3.0:$LD_LIBRARY_PATH\" && $(command -v octave-cli || command -v octave-cli-11.3.0 || command -v octave) --version", null, "cd \"$HOME\" && mkdir -p .bin_cache .bin_cache/tmp && export TMPDIR=\"$HOME/.bin_cache/tmp\" TEMP=\"$HOME/.bin_cache/tmp\" TMP=\"$HOME/.bin_cache/tmp\" && export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/lib/octave/11.3.0:$PREFIX/lib/octave:$LD_LIBRARY_PATH\" && OCT=$(command -v octave-cli || command -v octave-cli-11.3.0 || command -v octave) && if [ -z \"$OCT\" ]; then echo 'Octave (octave-cli) is not installed'; exit 127; fi && \"$OCT\" --no-gui --quiet --no-init-file \"{src}\"");
 
         // C & C++
         runners.put("c++", cppRunner);
@@ -108,7 +108,7 @@ public class RunManager {
         runners.put("gvy", groovyRunner);
         runners.put("racket", racketRunner);
         runners.put("rkt", racketRunner);
-        runners.put("scm", racketRunner);
+        runners.put("scm", guileRunner);
         runners.put("nim", nimRunner);
         runners.put("crystal", crystalRunner);
         runners.put("cr", crystalRunner);

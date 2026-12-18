@@ -1927,7 +1927,7 @@ public class MainActivity extends AppCompatActivity {
                 && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "gawk")) {
             return "gawk";
         }
-        if ("guile".equals(libKey)
+        if (("guile".equals(libKey) || "zsh".equals(libKey))
                 && !new File(getFilesDir(), "usr/lib/libandroid-support.so").exists()
                 && !com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "python")) {
             return "python";

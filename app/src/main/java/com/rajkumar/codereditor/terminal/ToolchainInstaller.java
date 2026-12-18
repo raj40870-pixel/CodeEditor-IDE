@@ -59,7 +59,8 @@ public class ToolchainInstaller {
         PACKAGE_TO_TARGET.put("nodejs", "nodejs");
         PACKAGE_TO_TARGET.put("npm", "nodejs");
         PACKAGE_TO_TARGET.put("js", "nodejs");
-        PACKAGE_TO_TARGET.put("ts", "nodejs");
+        PACKAGE_TO_TARGET.put("ts", "deno");
+        PACKAGE_TO_TARGET.put("typescript", "deno");
 
         // Java
         PACKAGE_TO_TARGET.put("java", "java");
@@ -99,16 +100,6 @@ public class ToolchainInstaller {
         // Lua
         PACKAGE_TO_TARGET.put("lua", "lua");
         PACKAGE_TO_TARGET.put("lua54", "lua");
-
-        // SQL & Databases
-        PACKAGE_TO_TARGET.put("sql", "sqlite");
-        PACKAGE_TO_TARGET.put("sqlite", "sqlite");
-        PACKAGE_TO_TARGET.put("sqlite3", "sqlite");
-        PACKAGE_TO_TARGET.put("postgres", "postgresql");
-        PACKAGE_TO_TARGET.put("postgresql", "postgresql");
-        PACKAGE_TO_TARGET.put("psql", "postgresql");
-        PACKAGE_TO_TARGET.put("mariadb", "mariadb");
-        PACKAGE_TO_TARGET.put("mysql", "mariadb");
 
         // Git & Tools
         PACKAGE_TO_TARGET.put("git", "git");
@@ -177,9 +168,6 @@ public class ToolchainInstaller {
         TARGET_DISPLAY_NAMES.put("php", "PHP Interpreter");
         TARGET_DISPLAY_NAMES.put("ruby", "Ruby Interpreter");
         TARGET_DISPLAY_NAMES.put("lua", "Lua Interpreter");
-        TARGET_DISPLAY_NAMES.put("sqlite", "SQLite 3 SQL Engine");
-        TARGET_DISPLAY_NAMES.put("postgresql", "PostgreSQL 18 (psql)");
-        TARGET_DISPLAY_NAMES.put("mariadb", "MariaDB / MySQL (SQL)");
         TARGET_DISPLAY_NAMES.put("git", "Git CLI (GitHub)");
         TARGET_DISPLAY_NAMES.put("perl", "Perl 5 Interpreter");
         TARGET_DISPLAY_NAMES.put("dart", "Google Dart SDK");
@@ -288,9 +276,6 @@ public class ToolchainInstaller {
         TARGET_CHECK_BINS.put("php", new String[]{"php"});
         TARGET_CHECK_BINS.put("ruby", new String[]{"ruby"});
         TARGET_CHECK_BINS.put("lua", new String[]{"lua", "lua5.4"});
-        TARGET_CHECK_BINS.put("sqlite", new String[]{"sqlite3"});
-        TARGET_CHECK_BINS.put("postgresql", new String[]{"psql"});
-        TARGET_CHECK_BINS.put("mariadb", new String[]{"mariadb", "mysql"});
         TARGET_CHECK_BINS.put("git", new String[]{"git"});
         TARGET_CHECK_BINS.put("perl", new String[]{"perl"});
         TARGET_CHECK_BINS.put("dart", new String[]{"dart"});

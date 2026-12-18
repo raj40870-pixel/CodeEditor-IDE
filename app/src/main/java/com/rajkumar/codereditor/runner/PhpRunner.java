@@ -23,6 +23,6 @@ public class PhpRunner implements LanguageRunner {
 
     @Override
     public String getRunCommand(String sourcePath) {
-        return "export LD_LIBRARY_PATH=\"$PREFIX/lib:/usr/lib:/data/data/com.termux/files/usr/lib:$LD_LIBRARY_PATH\" && php \"" + sourcePath + "\"";
+        return "export LD_LIBRARY_PATH=\"$PREFIX/lib:/usr/lib:/data/data/com.termux/files/usr/lib:$LD_LIBRARY_PATH\" && if [ -f \"$PREFIX/lib/php.ini\" ]; then export PHPRC=\"$PREFIX/lib/php.ini\"; fi && if command -v php >/dev/null 2>&1; then php \"" + sourcePath + "\"; else echo 'PHP is not installed'; exit 127; fi";
     }
 }

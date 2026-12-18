@@ -25,6 +25,12 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
     - Fixed `GnuCOBOL` (`libgmp.so` via `gawk`), `GNU Guile` (`libandroid-support.so` via `python`), and `GNU Octave` (`libpcre2-8.so` via `prolog`) missing shared library dependencies in `MainActivity.java`.
     - Patched `powershell.zip` on CDN (`v1.3.1`) with Termux's `libandroid-posix-semaphore.so` and updated `ToolchainInstaller.java` SHA-256 (`40/40` verified) to resolve `.NET CoreCLR` `0x80008088` load failure.
     - Updated `ProGuidesDialogHelper.java` (`index.bun`, `NASM assemble-only`) and `README.md` language list (`D-18`, `D-23`).
+  - **QA Test-Fix 1 (18 Dec 2026 — follow-up for the 6 failed languages):**
+    - Fixed Scheme (`.scm`) routing — now runs on GNU Guile instead of Racket (`RunManager.java`); language guide sample is `main.scm`.
+    - Made `.bun` files run through Bun's TS loader by copying to `$HOME/.bin_cache/bun_main.ts`, with `TMPDIR` set for Bun.
+    - Hardened Tcl (`TCL_LIBRARY` auto-detect, `tclsh` / `tclsh9.1` fallback), Groovy (`JAVA_HOME` + PATH lookup, `$PREFIX/opt/groovy/bin` fallback), Octave (`TMPDIR`, `--no-init-file`, `octave-cli` fallback) and PHP (`PHPRC`, missing-binary message).
+    - Removed dead SQL targets (`sqlite`, `postgresql`, `mariadb`) from `ToolchainInstaller` (SQL stays disabled) and mapped `ts` / `typescript` aliases to `deno`.
+    - Updated stale unit tests and added `LanguageRoutingFixTest` (8 tests); unit suite 20/20 passing, `assembleRelease` BUILD SUCCESSFUL.
 
 ---
 
