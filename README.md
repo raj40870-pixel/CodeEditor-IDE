@@ -19,20 +19,23 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ---
 
-## 📦 Releases & Upcoming Build (`v1.43` Live · `v1.43.1` live on Testing code verify last ones you also try given feed back)
+## 📦 Releases & Version Status (`v1.43` Live · `v1.43.1` Live)
 
-- **Current GitHub APK (`v1.43`):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`, `versionCode = 40`) — Development on `v1.43` is closed.
-- **Upcoming Version (`v1.43.1`, `versionCode = 41`):** Currently in active bug-fixing and final testing (includes 64-bit-only `arm64-v8a`, AI terminal confirmation guard, storage checks, `stderr` visibility, and Scala/Vala/D/C#/Bun fixes). The `v1.43.1` APK will be published after final verification.
+- **GitHub APK (`v1.43`, `versionCode = 40` — Live):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`) — **Live and available on GitHub Releases.**
+- **Latest GitHub APK (`v1.43.1`, `versionCode = 41` — Live):** [`CodeEditor-v1.43.1.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.final.apk) (`3,557,231 bytes` / `3.39 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Published and live on GitHub Releases.** Submitted to Indus Appstore (currently under review).
+  - **SHA-256:** `782B00DA7EE97AA3FE77963FB9CF3EF1E4255BD3D3FC434D0C0E3068465C59E2`
+  - **What's New:** 64-bit-only `arm64-v8a`, AI terminal confirmation guard, storage checks, `stderr` visibility, and Scala/Vala/D/C#/Bun fixes.
+- **Indus Appstore (`v1.42` — Live):** Currently live on Indus Appstore (`app.code.editor`) while `v1.43.1` completes store review.
 
 ---
 
-## ✨ Key Features (v1.43)
+## ✨ Key Features (`v1.43` · `v1.43.1`)
 
-- **43 Live Programming Languages** — Write, compile, and run code natively on Android (`aarch64`) with zero root required and one-tap auto-toolchain setup.
-- **Built-in BYOK AI Coding Assistant** — ChatGPT-style interface using your own API key (Gemini, OpenAI, Groq, OpenRouter, or Custom) encrypted locally via `AndroidKeyStore` (`AES-256-GCM`), with live working-model verification, persisted model selector, smart quota detection, voice-to-text mic, **Image (`JPG`/`PNG`/`WebP`), PDF, PPTX & text/code attachments**, saved chat history, and workspace-scoped coding/terminal tools.
+- **43 Live Programming Languages** — Write, compile, and run code natively on Android (`arm64-v8a` / `aarch64`) with zero root required and one-tap auto-toolchain setup.
+- **Built-in BYOK AI Coding Assistant** — ChatGPT-style interface using your own API key (Gemini, OpenAI, Groq, OpenRouter, or Custom) encrypted locally via `AndroidKeyStore` (`AES-256-GCM`), with live working-model verification, persisted model selector, smart quota detection, voice-to-text mic, **Image (`JPG`/`PNG`/`WebP`), PDF, PPTX & text/code attachments**, saved chat history, and workspace-scoped coding/terminal tools with terminal confirmation guard.
 - **Pro Multi-Tab Developer Browser** — Chrome-style tab switcher, `:8080` Live Dev Server (**HTML, CSS & JavaScript — Python Server**), Mobile/Desktop viewport toggle, and built-in **Developer Console** (live JS execution + HTML Source viewer).
-- **Built-in Termux Linux Terminal** — Real `aarch64` Linux shell environment with `bash`, environment variables, and interactive `stdin`/`stdout`.
-- **On-Demand Toolchain Manager** — Downloads only the compilers/runtimes you need over HTTPS with **SHA-256** verification.
+- **Built-in Termux Linux Terminal** — Real `aarch64` Linux shell environment with `bash`, environment variables, interactive `stdin`/`stdout`, and clear `stderr` visibility.
+- **On-Demand Toolchain Manager** — Downloads only the compilers/runtimes you need over HTTPS with pre-flight storage checks and **SHA-256** verification.
 - **Smart Code Editor & Git UI** — Syntax highlighting, multi-tab editing, auto-completion, quick-insert symbol bar, and flat-dark GitHub integration (PAT, Clone, Pull, Status, Commit, Push).
 
 ---
