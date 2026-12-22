@@ -1,6 +1,6 @@
 # CodeEditor IDE - Mobile Coding 🚀
 
-An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming languages live in v1.43**, a built-in Termux Linux terminal, on-demand SHA-256-verified compiler/toolchain installation, flat-dark Git & GitHub integration, a Pro Multi-Tab Developer Browser, and a privacy-first BYOK AI Coding Assistant.
+An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming languages live in v1.43.1**, a built-in Termux Linux terminal, on-demand SHA-256-verified compiler/toolchain installation, flat-dark Git & GitHub integration, a Pro Multi-Tab Developer Browser, and a privacy-first BYOK AI Coding Assistant.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(aarch64)-green.svg)]()
@@ -19,7 +19,7 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ---
 
-## 📦 Releases & Version Status (`v1.43` Live · `v1.43.1` Live)
+## 📦 Releases & Version Status (`v1.43.1` Live)
 
 - **GitHub APK (`v1.43`, `versionCode = 40` — Live):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`) — **Live and available on GitHub Releases.**
 - **Latest APK (`v1.43.1`, `versionCode = 41` — Live):** [`CodeEditor-v1.43.1.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.final.apk) (`3,557,231 bytes` / `3.39 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Published & Live on Indus Appstore (Dec 22, 2026) and GitHub Releases.**
@@ -29,7 +29,7 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ---
 
-## ✨ Key Features (`v1.43` · `v1.43.1`)
+## ✨ Key Features (`v1.43.1`)
 
 - **43 Live Programming Languages** — Write, compile, and run code natively on Android (`arm64-v8a` / `aarch64`) with zero root required and one-tap auto-toolchain setup.
 - **Built-in BYOK AI Coding Assistant** — ChatGPT-style interface using your own API key (Gemini, OpenAI, Groq, OpenRouter, or Custom) encrypted locally via `AndroidKeyStore` (`AES-256-GCM`), with live working-model verification, persisted model selector, smart quota detection, voice-to-text mic, **Image (`JPG`/`PNG`/`WebP`), PDF, PPTX & text/code attachments**, saved chat history, and workspace-scoped coding/terminal tools with terminal confirmation guard.
@@ -40,7 +40,7 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 ---
 
-## 🛠️ 43 Supported Languages (v1.43)
+## 🛠️ 43 Supported Languages (v1.43.1)
 
 | Category | Languages |
 | :--- | :--- |

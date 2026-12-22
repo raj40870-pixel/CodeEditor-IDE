@@ -4,8 +4,8 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 
 ---
 
-## CodeEditor v1.43.1 — Upcoming (Active Bug-Fix & Final Testing)
-**Status:** Upcoming Release (In Final Testing — `v1.43` development is closed; `v1.43.1` APK will be published after final verification)
+## CodeEditor v1.43.1 — 2026-12-22 (Published Live)
+**Status:** Published &amp; Live on Indus / PhonePe Appstore (`app.code.editor`) and GitHub Releases (`CodeEditor-v1.43.1.final.apk`, `versionCode = 41`, SHA-256: `782B00DA7EE97AA3FE77963FB9CF3EF1E4255BD3D3FC434D0C0E3068465C59E2`)
 
 - **Security, Play Store & Architecture Fixes:**
   - Restricted native libraries to **64-bit ARM (`arm64-v8a`) only** in `app/build.gradle.kts` and removed 32-bit `armeabi-v7a` binaries (`D-19`).
