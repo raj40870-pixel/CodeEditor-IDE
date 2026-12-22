@@ -4,8 +4,8 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(aarch64)-green.svg)]()
-[![Latest Release](https://img.shields.io/badge/Release-v1.43-blue.svg)](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk)
-[![Upcoming](https://img.shields.io/badge/Upcoming-v1.43.1_(Bug_Fixes)-yellow.svg)](CHANGELOG.md)
+[![Latest Release](https://img.shields.io/badge/Release-v1.43.1_Live-brightgreen.svg)](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk)
+[![Indus Appstore](https://img.shields.io/badge/Indus_Appstore-Published-blue.svg)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
 [![Languages](https://img.shields.io/badge/Languages-43-brightgreen.svg)]()
 
 ---
@@ -22,10 +22,10 @@ An open-source, Linux-powered Android IDE (`aarch64`) with **43 programming lang
 ## 📦 Releases & Version Status (`v1.43` Live · `v1.43.1` Live)
 
 - **GitHub APK (`v1.43`, `versionCode = 40` — Live):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`) — **Live and available on GitHub Releases.**
-- **Latest GitHub APK (`v1.43.1`, `versionCode = 41` — Live):** [`CodeEditor-v1.43.1.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.final.apk) (`3,557,231 bytes` / `3.39 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Published and live on GitHub Releases.** Submitted to Indus Appstore (currently under review).
+- **Latest APK (`v1.43.1`, `versionCode = 41` — Live):** [`CodeEditor-v1.43.1.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.final.apk) (`3,557,231 bytes` / `3.39 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Published & Live on Indus Appstore (Dec 22, 2026) and GitHub Releases.**
   - **SHA-256:** `782B00DA7EE97AA3FE77963FB9CF3EF1E4255BD3D3FC434D0C0E3068465C59E2`
   - **What's New:** 64-bit-only `arm64-v8a`, AI terminal confirmation guard, storage checks, `stderr` visibility, and Scala/Vala/D/C#/Bun fixes.
-- **Indus Appstore (`v1.42` — Live):** Currently live on Indus Appstore (`app.code.editor`) while `v1.43.1` completes store review.
+- **Indus Appstore (`v1.43.1` — Published Live):** Officially published and live on Indus / PhonePe Appstore (`app.code.editor`).
 
 ---
 
