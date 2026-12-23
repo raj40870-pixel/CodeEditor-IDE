@@ -4,7 +4,8 @@
 
 | Version | Status | Security Support |
 | :--- | :--- | :--- |
-| **v1.43** | Latest Release | Supported |
+**v1.43.1** | Latest Release | Supported |
+| **v1.43** | Previous Release | Supported |
 | **v1.42** | Previous Release | Critical fixes only |
 | **v1.40 – v1.41** | Historical | Upgrade recommended |
 
