@@ -235,7 +235,7 @@ public class TemplateManager {
         if (ext.equals("asm") || ext.equals("nasm")) return templates.get("asm");
         if (ext.equals("ex") || ext.equals("exs") || ext.equals("elixir")) return templates.get("ex");
         if (ext.equals("groovy") || ext.equals("gvy")) return templates.get("groovy");
-        if (ext.equals("rkt") || ext.equals("scm") || ext.equals("racket")) return templates.get("rkt");
+        if (ext.equals("rkt") || ext.equals("racket")) return templates.get("rkt");
         if (ext.equals("cr") || ext.equals("crystal")) return templates.get("cr");
         if (ext.equals("f90") || ext.equals("f95") || ext.equals("f03") || ext.equals("fortran")) return templates.get("f90");
         if (ext.equals("awk") || ext.equals("gawk")) return templates.get("awk");
@@ -245,7 +245,7 @@ public class TemplateManager {
         if (ext.equals("gleam")) return templates.get("gleam");
         if (ext.equals("vala")) return templates.get("vala");
         if (ext.equals("cob") || ext.equals("cbl") || ext.equals("cobol")) return templates.get("cob");
-        if (ext.equals("guile") || ext.equals("ss") || ext.equals("scheme")) return templates.get("guile");
+        if (ext.equals("guile") || ext.equals("scm") || ext.equals("ss") || ext.equals("scheme")) return templates.get("guile");
         if (ext.equals("lisp") || ext.equals("lsp") || ext.equals("cl") || ext.equals("sbcl")) return templates.get("lisp");
         if (ext.equals("fs") || ext.equals("fth") || ext.equals("4th") || ext.equals("forth") || ext.equals("gforth")) return templates.get("fs");
         if (ext.equals("ps1") || ext.equals("powershell")) return templates.get("ps1");

@@ -25,10 +25,16 @@ public class EditorTabsAdapter extends RecyclerView.Adapter<EditorTabsAdapter.Ta
 
     private final List<FSNode> openTabs = new ArrayList<>();
     private FSNode activeNode = null;
+    private int accentColor = Color.parseColor("#FFFFFF");
     private final OnTabActionListener listener;
 
     public EditorTabsAdapter(OnTabActionListener listener) {
         this.listener = listener;
+    }
+
+    public void setAccentColor(int color) {
+        this.accentColor = color;
+        notifyDataSetChanged();
     }
 
     public void openTab(FSNode node) {
@@ -107,7 +113,7 @@ public class EditorTabsAdapter extends RecyclerView.Adapter<EditorTabsAdapter.Ta
     public void onBindViewHolder(@NonNull TabViewHolder holder, int position) {
         FSNode node = openTabs.get(position);
         boolean isActive = activeNode != null && activeNode.getKey().equals(node.getKey());
-        holder.bind(node, isActive, listener);
+        holder.bind(node, isActive, accentColor, listener);
     }
 
     @Override
@@ -129,22 +135,23 @@ public class EditorTabsAdapter extends RecyclerView.Adapter<EditorTabsAdapter.Ta
             btnClose = itemView.findViewById(R.id.btn_tab_close);
         }
 
-        public void bind(FSNode node, boolean isActive, OnTabActionListener listener) {
+        public void bind(FSNode node, boolean isActive, int accentColor, OnTabActionListener listener) {
             tvTitle.setText(node.getName());
 
             // Set official vector logo (HTML5, JS, CSS3, Python, Java, etc.)
             int logoRes = LanguageBadgeHelper.getLogoDrawable(node.getName());
             ivLogo.setImageResource(logoRes);
 
-            // Visual Styling: Active vs Inactive Tab
+            // Visual Styling: Active vs Inactive Tab (apply App Theme Color across all open tabs)
             if (isActive) {
                 root.setBackgroundColor(Color.parseColor("#1E1E1E")); // Dark Active Tab
-                tvTitle.setTextColor(Color.parseColor("#FFFFFF"));
+                tvTitle.setTextColor(accentColor);
                 tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
                 btnClose.setColorFilter(Color.parseColor("#CCCCCC"));
             } else {
                 root.setBackgroundColor(Color.parseColor("#141414")); // Darker Inactive Tab
-                tvTitle.setTextColor(Color.parseColor("#888888"));
+                int mutedAccent = Color.argb(180, Color.red(accentColor), Color.green(accentColor), Color.blue(accentColor));
+                tvTitle.setTextColor(mutedAccent);
                 tvTitle.setTypeface(Typeface.MONOSPACE, Typeface.NORMAL);
                 btnClose.setColorFilter(Color.parseColor("#555555"));
             }

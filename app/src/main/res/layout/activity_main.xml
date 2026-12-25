@@ -8,14 +8,131 @@
     android:background="@color/editor_bg"
     tools:context=".MainActivity">
 
+    <!-- Root Horizontal Shell: Left Vertical Rail (42dp) + Divider + Main IDE Screen -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:background="@color/editor_bg">
+
+        <!-- LEFT VERTICAL RAIL (Hamburger + Editor + AI + Terminal + Settings) -->
+        <LinearLayout
+            android:id="@+id/left_nav_rail"
+            android:layout_width="42dp"
+            android:layout_height="match_parent"
+            android:background="#16181E"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
+
+            <ImageView
+                android:id="@+id/iv_menu_toggle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:padding="7dp"
+                android:src="@drawable/ic_menu"
+                app:tint="@color/white"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Menu" />
+
+            <View
+                android:layout_width="24dp"
+                android:layout_height="1dp"
+                android:layout_marginVertical="6dp"
+                android:background="#2A2E39" />
+
+            <!-- 1. Editor -->
+            <LinearLayout
+                android:id="@+id/nav_editor"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:background="?attr/selectableItemBackground">
+                <View android:id="@+id/ind_editor" android:layout_width="2dp" android:layout_height="26dp" android:background="@color/pro_accent" android:visibility="visible" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                    <ImageView android:id="@+id/iv_nav_editor" android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_tab_editor" app:tint="@color/pro_accent" />
+                    <TextView android:id="@+id/tv_nav_editor" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Code" android:textColor="@color/pro_accent" android:textSize="9sp" android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 2. AI -->
+            <LinearLayout
+                android:id="@+id/nav_ai"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:background="?attr/selectableItemBackground">
+                <View android:id="@+id/ind_ai" android:layout_width="2dp" android:layout_height="26dp" android:background="@color/pro_accent" android:visibility="invisible" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                    <ImageView android:id="@+id/iv_nav_ai" android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_ai_spark" app:tint="@color/pro_muted" />
+                    <TextView android:id="@+id/tv_nav_ai" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="AI" android:textColor="@color/pro_muted" android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 3. Terminal -->
+            <LinearLayout
+                android:id="@+id/nav_terminal"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:background="?attr/selectableItemBackground">
+                <View android:id="@+id/ind_terminal" android:layout_width="2dp" android:layout_height="26dp" android:background="@color/pro_accent" android:visibility="invisible" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                    <ImageView android:id="@+id/iv_nav_terminal" android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_terminal" app:tint="@color/pro_muted" />
+                    <TextView android:id="@+id/tv_nav_terminal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Term" android:textColor="@color/pro_muted" android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Hidden legacy nav holders (Browser, Git, Explorer removed from rail) -->
+            <LinearLayout android:id="@+id/nav_browser" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:orientation="vertical">
+                <View android:id="@+id/ind_browser" android:layout_width="1dp" android:layout_height="1dp" />
+                <ImageView android:id="@+id/iv_nav_browser" android:layout_width="1dp" android:layout_height="1dp" />
+                <TextView android:id="@+id/tv_nav_browser" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/nav_git" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:orientation="vertical">
+                <View android:id="@+id/ind_git" android:layout_width="1dp" android:layout_height="1dp" />
+                <ImageView android:id="@+id/iv_nav_git" android:layout_width="1dp" android:layout_height="1dp" />
+                <TextView android:id="@+id/tv_nav_git" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/nav_explorer" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:orientation="vertical">
+                <View android:id="@+id/ind_explorer" android:layout_width="1dp" android:layout_height="1dp" />
+                <ImageView android:id="@+id/iv_nav_explorer" android:layout_width="1dp" android:layout_height="1dp" />
+                <TextView android:id="@+id/tv_nav_explorer" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
+            <!-- Bottom: Settings -->
+            <LinearLayout
+                android:id="@+id/nav_settings"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:background="?attr/selectableItemBackground">
+                <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_settings" app:tint="@color/pro_muted" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Settings" android:textColor="@color/pro_muted" android:textSize="8sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Clean Vertical Line -->
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="#2A2E39" />
+
     <!-- Main IDE Screen -->
     <LinearLayout
         android:id="@+id/main_content_container"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="match_parent"
+        android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- ==================== TAB 3 (DEFAULT): CLASSIC CODE EDITOR WORKSPACE ==================== -->
+        <!-- ==================== TAB: CODE EDITOR WORKSPACE ==================== -->
         <LinearLayout
             android:id="@+id/layout_tab_editor"
             android:layout_width="match_parent"
@@ -23,27 +140,29 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <!-- Preserved Top App Bar -->
+            <!-- Preserved v1.43.1 Top App Bar + File Logo + Search -->
             <LinearLayout
                 android:id="@+id/custom_toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="54dp"
+                android:minHeight="48dp"
                 android:background="@color/ide_toolbar_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="10dp">
+                android:paddingHorizontal="8dp">
 
-                <ImageView
-                    android:id="@+id/iv_menu_toggle"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center_vertical"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_menu"
-                    app:tint="@color/white"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Menu" />
+                <TextView
+                    android:id="@+id/tv_top_file_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="19dp"
+                    android:background="@drawable/bg_badge_pill"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:paddingHorizontal="5dp"
+                    android:text="&lt;/&gt;"
+                    android:textColor="#E06C75"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tv_project_title"
@@ -51,29 +170,35 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_gravity="center_vertical"
-                    android:paddingStart="8dp"
+                    android:paddingStart="6dp"
                     android:paddingEnd="4dp"
-                    android:text="Code Editor - C++"
+                    android:text="main.cpp"
                     android:textColor="@color/white"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:maxLines="1"
-                    android:ellipsize="end"
-                    app:autoSizeTextType="uniform"
-                    app:autoSizeMinTextSize="11sp"
-                    app:autoSizeMaxTextSize="15sp"
-                    app:autoSizeStepGranularity="1sp" />
+                    android:ellipsize="end" />
+
+                <ImageView
+                    android:id="@+id/btn_toolbar_search"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_search"
+                    app:tint="#ABB2BF"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Find in file" />
 
                 <TextView
                     android:id="@+id/btn_toolbar_paste"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="38dp"
                     android:layout_gravity="center_vertical"
                     android:gravity="center"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="6dp"
                     android:text="PASTE"
                     android:textColor="@color/paste_blue"
-                    android:textSize="13.5sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
@@ -82,18 +207,18 @@
                 <LinearLayout
                     android:id="@+id/btn_toggle_terminal"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="38dp"
                     android:layout_gravity="center_vertical"
                     android:gravity="center"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="6dp"
+                    android:paddingHorizontal="5dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
                     android:focusable="true">
 
                     <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
                         android:src="@drawable/ic_terminal"
                         app:tint="#80D8FF" />
 
@@ -103,7 +228,7 @@
                         android:layout_marginStart="3dp"
                         android:text="TERM"
                         android:textColor="#80D8FF"
-                        android:textSize="13sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold"
                         android:fontFamily="monospace" />
                 </LinearLayout>
@@ -111,13 +236,13 @@
                 <TextView
                     android:id="@+id/btn_toolbar_run"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
+                    android:layout_height="38dp"
                     android:layout_gravity="center_vertical"
                     android:gravity="center"
-                    android:paddingHorizontal="8dp"
+                    android:paddingHorizontal="7dp"
                     android:text="RUN"
                     android:textColor="@color/run_white"
-                    android:textSize="13.5sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:clickable="true"
@@ -125,10 +250,10 @@
 
                 <ImageView
                     android:id="@+id/btn_save"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
                     android:layout_gravity="center_vertical"
-                    android:padding="8dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_save"
                     app:tint="@color/white"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -136,10 +261,38 @@
 
             </LinearLayout>
 
+            <!-- In-File Find Bar -->
+            <LinearLayout
+                android:id="@+id/layout_find_bar"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:background="#21252B"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:visibility="gone">
+                <EditText
+                    android:id="@+id/et_find_query"
+                    android:layout_width="0dp"
+                    android:layout_height="26dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_input_dark"
+                    android:hint="Find in file..."
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:textColor="#E6EDF3"
+                    android:textColorHint="#6E7681"
+                    android:textSize="12sp" />
+                <TextView android:id="@+id/tv_find_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginHorizontal="8dp" android:fontFamily="monospace" android:text="0/0" android:textColor="#6E7681" android:textSize="11sp" />
+                <TextView android:id="@+id/btn_find_prev" android:layout_width="26dp" android:layout_height="26dp" android:gravity="center" android:text="↑" android:textColor="#ABB2BF" android:textSize="13sp" />
+                <TextView android:id="@+id/btn_find_next" android:layout_width="26dp" android:layout_height="26dp" android:gravity="center" android:text="↓" android:textColor="#ABB2BF" android:textSize="13sp" />
+                <TextView android:id="@+id/btn_find_close" android:layout_width="26dp" android:layout_height="26dp" android:gravity="center" android:text="✕" android:textColor="#ABB2BF" android:textSize="12sp" />
+            </LinearLayout>
+
             <!-- Horizontal Multi-File Open Tabs Bar -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="35dp"
+                android:layout_height="34dp"
                 android:background="#141414">
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -162,10 +315,7 @@
                     android:visibility="gone" />
             </FrameLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/divider_color" />
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_color" />
 
             <!-- Full-Height Code Editor Area -->
             <FrameLayout
@@ -189,7 +339,7 @@
                     android:fadingEdge="none" />
             </FrameLayout>
 
-            <!-- Preserved Two-Tier Bottom Accessory Bar -->
+            <!-- Preserved Two-Tier Bottom Accessory Bar + Status Bar + Action Bar -->
             <LinearLayout
                 android:id="@+id/two_tier_bar_container"
                 android:layout_width="match_parent"
@@ -199,10 +349,9 @@
                 <HorizontalScrollView
                     android:id="@+id/scroll_keywords"
                     android:layout_width="match_parent"
-                    android:layout_height="36dp"
+                    android:layout_height="34dp"
                     android:background="@color/tier1_keywords_bg"
                     android:scrollbars="none">
-
                     <LinearLayout
                         android:id="@+id/ll_keywords"
                         android:layout_width="wrap_content"
@@ -212,18 +361,14 @@
                         android:paddingHorizontal="8dp" />
                 </HorizontalScrollView>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#222222" />
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#222222" />
 
                 <HorizontalScrollView
                     android:id="@+id/scroll_symbols"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
+                    android:layout_height="36dp"
                     android:background="@color/tier2_symbols_bg"
                     android:scrollbars="none">
-
                     <LinearLayout
                         android:id="@+id/ll_symbols"
                         android:layout_width="wrap_content"
@@ -233,11 +378,46 @@
                         android:paddingHorizontal="8dp" />
                 </HorizontalScrollView>
 
+                <!-- Crisp Status Bar -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="20dp"
+                    android:background="#181A20"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp">
+                    <TextView android:id="@+id/tv_status_pos" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="monospace" android:text="Ln 1, Col 1" android:textColor="#6E7681" android:textSize="9.5sp" />
+                    <TextView android:id="@+id/tv_status_words" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:fontFamily="monospace" android:text="Words: 0" android:textColor="#6E7681" android:textSize="9.5sp" />
+                    <TextView android:id="@+id/tv_status_lang" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="Sp: 4  CODE  LF  UTF-8" android:textColor="#6E7681" android:textSize="9.5sp" />
+                </LinearLayout>
+
+                <!-- Monochrome Action Toolbar (Outdent/Indent + Left/Right + Undo/Redo + AI + Symbols) -->
+                <LinearLayout
+                    android:id="@+id/bottom_action_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:background="#16181E"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView android:id="@+id/act_outdent" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="⇤" android:textColor="#ABB2BF" android:textSize="13sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_indent" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="⇥" android:textColor="#ABB2BF" android:textSize="13sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_up" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="⌃" android:textColor="#ABB2BF" android:textSize="13sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_down" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="⌄" android:textColor="#ABB2BF" android:textSize="13sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_left" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="‹" android:textColor="#ABB2BF" android:textSize="15sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_right" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="›" android:textColor="#ABB2BF" android:textSize="15sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_undo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="↶" android:textColor="#ABB2BF" android:textSize="14sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_redo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="↷" android:textColor="#ABB2BF" android:textSize="14sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_ai" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="✨" android:textColor="#ABB2BF" android:textSize="12sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_cmd" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="⌘" android:textColor="#ABB2BF" android:textSize="12sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_scroll_left" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="«" android:textColor="#ABB2BF" android:textSize="13sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                    <TextView android:id="@+id/act_more" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="»" android:textColor="#ABB2BF" android:textSize="13sp" android:background="?attr/selectableItemBackgroundBorderless" />
+                </LinearLayout>
+
             </LinearLayout>
 
         </LinearLayout>
 
-        <!-- ==================== TAB 4: DEDICATED FULL-SCREEN TERMINAL ==================== -->
+        <!-- ==================== TAB: DEDICATED FULL-SCREEN TERMINAL ==================== -->
         <LinearLayout
             android:id="@+id/terminal_section"
             android:layout_width="match_parent"
@@ -247,10 +427,9 @@
             android:background="@color/terminal_bg"
             android:visibility="gone">
 
-            <!-- Top Terminal Toolbar -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="50dp"
                 android:background="@color/ide_toolbar_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -258,9 +437,9 @@
 
                 <ImageView
                     android:id="@+id/btn_terminal_menu"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:padding="8dp"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="7dp"
                     android:src="@drawable/ic_menu"
                     app:tint="@color/white"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -273,7 +452,7 @@
                     android:paddingStart="6dp"
                     android:text="Termux Linux Terminal"
                     android:textColor="@color/white"
-                    android:textSize="15sp"
+                    android:textSize="14.5sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -283,27 +462,23 @@
                     android:background="@drawable/bg_pro_card"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
-                    android:text="43 LANGS"
+                    android:text="FULL-STACK • 43+"
                     android:textColor="#4CAF50"
                     android:textSize="10.5sp"
                     android:textStyle="bold"
                     android:fontFamily="monospace" />
             </LinearLayout>
 
-            <!-- Terminal Subheader -->
             <LinearLayout
                 android:id="@+id/terminal_header"
                 android:layout_width="match_parent"
-                android:layout_height="34dp"
+                android:layout_height="32dp"
                 android:background="@color/terminal_header_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="12dp">
 
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:background="@drawable/bg_run_btn" />
+                <View android:layout_width="8dp" android:layout_height="8dp" android:background="@drawable/bg_run_btn" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -315,10 +490,7 @@
                     android:textStyle="bold"
                     android:fontFamily="monospace" />
 
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
 
                 <TextView
                     android:id="@+id/btn_term_clear"
@@ -361,14 +533,7 @@
                 android:orientation="horizontal"
                 android:paddingHorizontal="10dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="$ "
-                    android:textColor="#4CAF50"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    android:fontFamily="monospace" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="$ " android:textColor="#4CAF50" android:textSize="14sp" android:textStyle="bold" android:fontFamily="monospace" />
 
                 <EditText
                     android:id="@+id/et_terminal_input"
@@ -393,18 +558,8 @@
                     app:tint="@color/run_green"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Send" />
-
             </LinearLayout>
         </LinearLayout>
-
-        <!-- ==================== TAB 1: IN-APP CHROMIUM BROWSER ==================== -->
-        <include
-            android:id="@+id/tab_browser"
-            layout="@layout/layout_tab_browser"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:visibility="gone" />
 
         <!-- ==================== TAB: AI CODING AGENT ==================== -->
         <include
@@ -415,149 +570,31 @@
             android:layout_weight="1"
             android:visibility="gone" />
 
-        <!-- ==================== TAB 5: GIT & GITHUB ==================== -->
-        <include
-            android:id="@+id/tab_git"
-            layout="@layout/layout_tab_git"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:visibility="gone" />
-
-        <!-- ==================== TAB 6: FULL-SCREEN PRO EXPLORER ==================== -->
-        <include
-            android:id="@+id/tab_explorer"
-            layout="@layout/layout_tab_explorer"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:visibility="gone" />
-
-        <!-- ==================== ULTRA-SLIM 5-TAB BOTTOM DOCK ==================== -->
-        <LinearLayout
-            android:id="@+id/bottom_nav_bar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/pro_bg"
-            android:orientation="vertical">
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/pro_border" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:orientation="horizontal">
-
-                <!-- 1. Browser -->
-                <LinearLayout
-                    android:id="@+id/nav_browser"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:background="?attr/selectableItemBackground">
-                    <View android:id="@+id/ind_browser" android:layout_width="26dp" android:layout_height="2dp" android:background="@color/pro_accent" android:visibility="invisible" />
-                    <ImageView android:id="@+id/iv_nav_browser" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginTop="4dp" android:src="@drawable/ic_tab_browser" app:tint="@color/pro_muted" />
-                    <TextView android:id="@+id/tv_nav_browser" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Browser" android:textColor="@color/pro_muted" android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- 3. Editor -->
-                <LinearLayout
-                    android:id="@+id/nav_editor"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:background="?attr/selectableItemBackground">
-                    <View android:id="@+id/ind_editor" android:layout_width="26dp" android:layout_height="2dp" android:background="@color/pro_accent" android:visibility="visible" />
-                    <ImageView android:id="@+id/iv_nav_editor" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginTop="4dp" android:src="@drawable/ic_tab_editor" app:tint="@color/pro_accent" />
-                    <TextView android:id="@+id/tv_nav_editor" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Editor" android:textColor="@color/pro_accent" android:textSize="10sp" android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- AI Agent -->
-                <LinearLayout
-                    android:id="@+id/nav_ai"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:background="?attr/selectableItemBackground">
-                    <View android:id="@+id/ind_ai" android:layout_width="26dp" android:layout_height="2dp" android:background="@color/pro_accent" android:visibility="invisible" />
-                    <ImageView android:id="@+id/iv_nav_ai" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginTop="4dp" android:src="@drawable/ic_ai_spark" app:tint="@color/pro_muted" />
-                    <TextView android:id="@+id/tv_nav_ai" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="AI" android:textColor="@color/pro_muted" android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- 4. Terminal -->
-                <LinearLayout
-                    android:id="@+id/nav_terminal"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:background="?attr/selectableItemBackground">
-                    <View android:id="@+id/ind_terminal" android:layout_width="26dp" android:layout_height="2dp" android:background="@color/pro_accent" android:visibility="invisible" />
-                    <ImageView android:id="@+id/iv_nav_terminal" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginTop="4dp" android:src="@drawable/ic_terminal" app:tint="@color/pro_muted" />
-                    <TextView android:id="@+id/tv_nav_terminal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Terminal" android:textColor="@color/pro_muted" android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- 5. Git -->
-                <LinearLayout
-                    android:id="@+id/nav_git"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:background="?attr/selectableItemBackground">
-                    <View android:id="@+id/ind_git" android:layout_width="26dp" android:layout_height="2dp" android:background="@color/pro_accent" android:visibility="invisible" />
-                    <ImageView android:id="@+id/iv_nav_git" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginTop="4dp" android:src="@drawable/ic_tab_git" app:tint="@color/pro_muted" />
-                    <TextView android:id="@+id/tv_nav_git" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Git" android:textColor="@color/pro_muted" android:textSize="10sp" />
-                </LinearLayout>
-
-                <!-- 6. Explorer -->
-                <LinearLayout
-                    android:id="@+id/nav_explorer"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:background="?attr/selectableItemBackground">
-                    <View android:id="@+id/ind_explorer" android:layout_width="26dp" android:layout_height="2dp" android:background="@color/pro_accent" android:visibility="invisible" />
-                    <ImageView android:id="@+id/iv_nav_explorer" android:layout_width="19dp" android:layout_height="19dp" android:layout_marginTop="4dp" android:src="@drawable/ic_folder" app:tint="@color/pro_muted" />
-                    <TextView android:id="@+id/tv_nav_explorer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="Explorer" android:textColor="@color/pro_muted" android:textSize="10sp" />
-                </LinearLayout>
-
-            </LinearLayout>
-        </LinearLayout>
+        <!-- Hidden legacy Browser & Explorer includes for compatibility -->
+        <include android:id="@+id/tab_browser" layout="@layout/layout_tab_browser" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+        <include android:id="@+id/tab_explorer" layout="@layout/layout_tab_explorer" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
 
     </LinearLayout>
+    </LinearLayout>
 
-    <!-- Preserved Side Navigation Drawer (Quick Access & Settings) -->
+    <!-- ==================== SIDE WORKSPACE DRAWER (EXPLORER + GIT SHIFTED HERE) ==================== -->
     <LinearLayout
         android:id="@+id/nav_view_container"
         android:layout_width="290dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="#1E1E1E"
+        android:background="#1D1D1D"
         android:orientation="vertical">
 
         <LinearLayout
             android:id="@+id/explorer_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="54dp"
+            android:minHeight="48dp"
             android:background="#181818"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="16dp">
+            android:paddingHorizontal="12dp">
 
             <TextView
                 android:id="@+id/tv_explorer_title"
@@ -567,28 +604,39 @@
                 android:layout_gravity="center_vertical"
                 android:text="EXPLORER"
                 android:textColor="@color/white"
-                android:textSize="15sp"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 android:fontFamily="monospace" />
 
             <ImageView
                 android:id="@+id/btn_explorer_search"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_gravity="center_vertical"
-                android:padding="7dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:padding="6dp"
                 android:src="@drawable/ic_search"
                 app:tint="#CCCCCC"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Search Files" />
 
+            <!-- GitHub / Git shifted inside Drawer Header with gap -->
+            <ImageView
+                android:id="@+id/btn_explorer_git"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:padding="6dp"
+                android:src="@drawable/ic_tab_git"
+                app:tint="#7AA2F7"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Git &amp; GitHub" />
+
             <ImageView
                 android:id="@+id/btn_explorer_add"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_marginStart="2dp"
-                android:layout_gravity="center_vertical"
-                android:padding="7dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="6dp"
+                android:padding="6dp"
                 android:src="@drawable/ic_new_item"
                 app:tint="#CCCCCC"
                 android:background="?attr/selectableItemBackgroundBorderless"
@@ -596,90 +644,82 @@
 
             <ImageView
                 android:id="@+id/btn_explorer_more"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_marginStart="2dp"
-                android:layout_gravity="center_vertical"
-                android:padding="7dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:padding="6dp"
                 android:src="@drawable/ic_more_vert"
                 app:tint="#CCCCCC"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="More Options" />
-
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/layout_search_bar"
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:background="#222222"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="12dp"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:src="@drawable/ic_search"
-                app:tint="#777777" />
-
-            <EditText
-                android:id="@+id/et_explorer_search"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:background="@android:color/transparent"
-                android:hint="Search files &amp; folders..."
-                android:textColorHint="#666666"
-                android:textColor="@color/white"
-                android:textSize="13sp"
-                android:singleLine="true" />
-
-            <ImageView
-                android:id="@+id/btn_search_clear"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:padding="4dp"
-                android:src="@drawable/ic_close"
-                app:tint="#888888"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Close Search" />
-
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#282828" />
-
-        <TextView
-            android:id="@+id/tv_project_subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="26dp"
-            android:background="#1B1B1B"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="16dp"
-            android:text="PROJECT ROOT"
-            android:textColor="#888888"
-            android:textSize="11sp"
-            android:fontFamily="monospace"
-            android:textStyle="bold" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#252525" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_explorer"
+        <!-- Drawer Body: Files Panel OR Git Panel -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:background="#1E1E1E"
-            android:scrollbars="vertical" />
+            android:layout_weight="1">
 
+            <LinearLayout
+                android:id="@+id/dpanel_files"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <LinearLayout
+                    android:id="@+id/layout_search_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:background="#222222"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="12dp"
+                    android:visibility="gone">
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_search" app:tint="#777777" />
+                    <EditText android:id="@+id/et_explorer_search" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="8dp" android:background="@android:color/transparent" android:hint="Search files &amp; folders..." android:textColorHint="#666666" android:textColor="@color/white" android:textSize="13sp" android:singleLine="true" />
+                    <ImageView android:id="@+id/btn_search_clear" android:layout_width="26dp" android:layout_height="26dp" android:padding="4dp" android:src="@drawable/ic_close" app:tint="#888888" android:background="?attr/selectableItemBackgroundBorderless" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#282828" />
+
+                <TextView
+                    android:id="@+id/tv_project_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="26dp"
+                    android:background="#1B1B1B"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="16dp"
+                    android:text="PROJECT ROOT"
+                    android:textColor="#888888"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace"
+                    android:textStyle="bold" />
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#252525" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_explorer"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:background="#1C1C1C"
+                    android:scrollbars="vertical" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/dpanel_git"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <include
+                    android:id="@+id/tab_git"
+                    layout="@layout/layout_tab_git"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </LinearLayout>
+
+        </FrameLayout>
     </LinearLayout>
 
 </androidx.drawerlayout.widget.DrawerLayout>

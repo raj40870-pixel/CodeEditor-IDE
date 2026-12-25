@@ -30,8 +30,11 @@ public class LanguageBadgeHelper {
             return R.drawable.ic_logo_html5;
         }
 
-        // 2. JavaScript (Official Yellow Square with JS)
-        if (lower.endsWith(".js") || lower.endsWith(".mjs") || lower.endsWith(".cjs") || lower.endsWith(".jsx")) {
+        // 2. JavaScript / React JSX
+        if (lower.endsWith(".jsx") || lower.endsWith(".tsx")) {
+            return R.drawable.ic_logo_react;
+        }
+        if (lower.endsWith(".js") || lower.endsWith(".mjs") || lower.endsWith(".cjs")) {
             return R.drawable.ic_logo_javascript;
         }
 
@@ -70,10 +73,43 @@ public class LanguageBadgeHelper {
             return R.drawable.ic_logo_json;
         }
 
-        // 10. Shell (Green >_)
-        if (lower.endsWith(".sh") || lower.endsWith(".bash") || lower.endsWith(".zsh")) {
+        // 10. Shell / Scripting
+        if (lower.endsWith(".sh") || lower.endsWith(".bash") || lower.endsWith(".zsh")
+                || lower.endsWith(".fish") || lower.endsWith(".tcl") || lower.endsWith(".awk")) {
             return R.drawable.ic_logo_shell;
         }
+        if (lower.endsWith(".ts") || lower.endsWith(".tsx") || lower.endsWith(".mts")) return R.drawable.ic_logo_ts;
+        if (lower.endsWith(".bun")) return R.drawable.ic_logo_bun;
+        if (lower.endsWith(".go")) return R.drawable.ic_logo_go;
+        if (lower.endsWith(".kt") || lower.endsWith(".kts") || lower.endsWith(".vala")) return R.drawable.ic_logo_kotlin;
+        if (lower.endsWith(".cs")) return R.drawable.ic_logo_csharp;
+        if (lower.endsWith(".php")) return R.drawable.ic_logo_php;
+        if (lower.endsWith(".rb")) return R.drawable.ic_logo_ruby;
+        if (lower.endsWith(".lua")) return R.drawable.ic_logo_lua;
+        if (lower.endsWith(".dart")) return R.drawable.ic_logo_dart;
+        if (lower.endsWith(".zig")) return R.drawable.ic_logo_zig;
+        if (lower.endsWith(".nim")) return R.drawable.ic_logo_nim;
+        if (lower.endsWith(".cr")) return R.drawable.ic_logo_crystal;
+        if (lower.endsWith(".pl") || lower.endsWith(".pm")) return R.drawable.ic_logo_perl;
+        if (lower.endsWith(".pro") || lower.endsWith(".plg") || lower.endsWith(".rkt")
+                || lower.endsWith(".scm") || lower.endsWith(".ss")
+                || lower.endsWith(".lisp") || lower.endsWith(".lsp") || lower.endsWith(".cl")) {
+            return R.drawable.ic_logo_prolog;
+        }
+        if (lower.endsWith(".asm") || lower.endsWith(".nasm") || lower.endsWith(".cob")
+                || lower.endsWith(".cbl") || lower.endsWith(".fs")
+                || lower.endsWith(".fth") || lower.endsWith(".4th")) {
+            return R.drawable.ic_logo_asm;
+        }
+        if (lower.endsWith(".ex") || lower.endsWith(".exs")) return R.drawable.ic_logo_elixir;
+        if (lower.endsWith(".erl")) return R.drawable.ic_logo_erlang;
+        if (lower.endsWith(".groovy") || lower.endsWith(".gvy") || lower.endsWith(".gleam")) return R.drawable.ic_logo_groovy;
+        if (lower.endsWith(".f90") || lower.endsWith(".f95") || lower.endsWith(".f03")) return R.drawable.ic_logo_fortran;
+        if (lower.endsWith(".swift")) return R.drawable.ic_logo_swift;
+        if (lower.endsWith(".d")) return R.drawable.ic_logo_c;
+        if (lower.endsWith(".scala") || lower.endsWith(".sc")) return R.drawable.ic_logo_scala;
+        if (lower.endsWith(".ps1")) return R.drawable.ic_logo_powershell;
+        if (lower.endsWith(".m") || lower.endsWith(".oct")) return R.drawable.ic_logo_octave;
 
         return R.drawable.ic_file;
     }

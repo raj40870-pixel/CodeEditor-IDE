@@ -3,91 +3,92 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#121212">
+    android:background="#16181E">
 
-    <!-- Top Navigation Header -->
+    <!-- Compact Topbar: localhost:8080 + Mobile/Desktop pill + Small Browser icon + Close -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="36dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="#1E1E1E"
-        android:paddingStart="12dp"
-        android:paddingEnd="8dp">
+        android:background="#21252B"
+        android:paddingHorizontal="8dp">
 
-        <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:src="@drawable/ic_logo_html5"
-            android:contentDescription="HTML Preview" />
+        <View
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:background="@drawable/bg_run_btn" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvPreviewTitle"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvPreviewUrl"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
-            android:orientation="vertical">
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_input_dark"
+            android:fontFamily="monospace"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="http://localhost:8080/index.html"
+            android:textColor="#ABB2BF"
+            android:textSize="11sp" />
 
-            <TextView
-                android:id="@+id/tvPreviewTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Web Preview: index.html"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:singleLine="true" />
+        <TextView
+            android:id="@+id/tvSandboxVpPill"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/bg_badge_pill"
+            android:gravity="center"
+            android:paddingHorizontal="7dp"
+            android:text="Mobile"
+            android:textColor="#7AA2F7"
+            android:textSize="10sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvPreviewUrl"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="http://localhost:8080"
-                android:textColor="#5B9DF5"
-                android:textSize="11sp"
-                android:singleLine="true" />
-        </LinearLayout>
-
-        <!-- Refresh Button -->
         <ImageButton
-            android:id="@+id/btnRefreshPreview"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:id="@+id/btnOpenExternalBrowser"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="3dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_redo"
-            android:tint="#E0E0E0"
-            android:contentDescription="Refresh" />
+            android:src="@drawable/ic_tab_browser"
+            android:tint="#7AA2F7"
+            android:contentDescription="Open in Browser" />
 
-        <!-- Close Button -->
         <ImageButton
             android:id="@+id/btnClosePreview"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_close"
-            android:tint="#AAAAAA"
+            android:tint="#ABB2BF"
             android:contentDescription="Close" />
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#2E2E2E" />
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2A2E39" />
 
-    <!-- Progress Bar -->
     <ProgressBar
         android:id="@+id/progressWeb"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="3dp"
+        android:layout_height="2dp"
         android:visibility="gone"
         android:max="100" />
 
-    <!-- WebView Content Frame -->
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:background="#FFFFFF">
 
         <WebView
@@ -95,5 +96,116 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
     </FrameLayout>
+
+    <!-- Collapsible DevTools Console Drawer -->
+    <LinearLayout
+        android:id="@+id/sandboxConsoleDrawer"
+        android:layout_width="match_parent"
+        android:layout_height="170dp"
+        android:background="#181A20"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2A2E39" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:background="#21252B"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="DevTools Console"
+                android:textColor="#E6EDF3"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/btnClearSandboxConsole"
+                android:layout_width="wrap_content"
+                android:layout_height="22dp"
+                android:background="@drawable/bg_ghost_btn"
+                android:gravity="center"
+                android:paddingHorizontal="8dp"
+                android:text="Clear"
+                android:textColor="#ABB2BF"
+                android:textSize="10sp"
+                android:clickable="true"
+                android:focusable="true" />
+            <TextView
+                android:id="@+id/btnCloseSandboxConsole"
+                android:layout_width="24dp"
+                android:layout_height="22dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/bg_ghost_btn"
+                android:gravity="center"
+                android:text="✕"
+                android:textColor="#EF4444"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/svSandboxConsole"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="8dp">
+            <TextView
+                android:id="@+id/tvSandboxConsoleBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="Serving workspace at localhost:8080"
+                android:textColor="#98C379"
+                android:textSize="11sp" />
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:background="#16181E"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="monospace" android:text="&gt; " android:textColor="#7AA2F7" android:textSize="12sp" android:textStyle="bold" />
+            <EditText
+                android:id="@+id/etSandboxEval"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:fontFamily="monospace"
+                android:hint="Run JS in preview (e.g. document.title)"
+                android:imeOptions="actionSend"
+                android:singleLine="true"
+                android:textColor="#E6EDF3"
+                android:textColorHint="#6E7681"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#2A2E39" />
+
+    <!-- Bottom 5-Button Sandbox Dock -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="#21252B"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <TextView android:id="@+id/btnRefreshPreview" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="↻ Reload" android:textColor="#ABB2BF" android:textSize="11sp" android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btnSandboxConsole" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="&gt;_ Console" android:textColor="#ABB2BF" android:textSize="11sp" android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btnSandboxViewport" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="🖥 Desktop" android:textColor="#ABB2BF" android:textSize="11sp" android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btnSandboxSource" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="&lt;&gt; Source" android:textColor="#ABB2BF" android:textSize="11sp" android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true" android:focusable="true" />
+        <TextView android:id="@+id/btnSandboxEditor" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:background="@drawable/bg_badge_pill" android:gravity="center" android:text="✎ Editor" android:textColor="#7AA2F7" android:textSize="11sp" android:textStyle="bold" android:clickable="true" android:focusable="true" />
+    </LinearLayout>
 
 </LinearLayout>

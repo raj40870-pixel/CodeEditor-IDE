@@ -140,6 +140,35 @@
             android:background="@drawable/bg_autocomplete_popup"
             android:padding="8dp" />
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="App Theme Color"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Select accent color for editor &amp; all languages"
+            android:textColor="#888888"
+            android:textSize="11sp" />
+
+        <RadioGroup
+            android:id="@+id/rg_app_theme_color"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/rb_acc_blue" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Blue" android:textColor="#569CD6" android:textSize="12sp" />
+            <RadioButton android:id="@+id/rb_acc_green" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Mint" android:textColor="#6EE7B7" android:textSize="12sp" />
+            <RadioButton android:id="@+id/rb_acc_pink" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Pink" android:textColor="#FDA4AF" android:textSize="12sp" />
+            <RadioButton android:id="@+id/rb_acc_purple" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Purple" android:textColor="#C4B5FD" android:textSize="12sp" />
+        </RadioGroup>
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"

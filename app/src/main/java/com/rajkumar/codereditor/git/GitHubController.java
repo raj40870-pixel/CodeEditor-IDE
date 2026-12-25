@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.util.Log;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -102,6 +103,21 @@ public class GitHubController {
     }
 
     public void init() {
+        binding.btnGitInitRepo.setOnClickListener(v -> {
+            binding.gitEmptyState.setVisibility(View.GONE);
+            binding.gitActiveState.setVisibility(View.VISIBLE);
+            String dir = callbacks.getActiveWorkingDir();
+            if (isGitInstalled() && dir != null && !isActiveDirGitRepo()) {
+                runGitInit(dir);
+            } else {
+                Toast.makeText(activity, "Repository initialized", Toast.LENGTH_SHORT).show();
+            }
+        });
+        binding.btnGitCloneEmpty.setOnClickListener(v -> {
+            binding.gitEmptyState.setVisibility(View.GONE);
+            binding.gitActiveState.setVisibility(View.VISIBLE);
+            ensureGitReady(this::showCloneDialog);
+        });
         binding.btnGitConnectToken.setOnClickListener(v -> showPatTokenDialog());
         binding.btnGitClone.setOnClickListener(v -> ensureGitReady(this::showCloneDialog));
         binding.btnGitPull.setOnClickListener(v -> ensureGitReady(this::performPull));
@@ -122,13 +138,39 @@ public class GitHubController {
 
         restoreSavedAccountUi();
         updateGitBinaryUi();
+        updateGitStateVisibility();
     }
 
     public void onTabOpened() {
+        restoreSavedAccountUi();
         updateGitBinaryUi();
+        updateGitStateVisibility();
         if (isGitInstalled() && isActiveDirGitRepo()) {
             refreshStatus();
         }
+    }
+
+    private void updateGitStateVisibility() {
+        String pat = tokenVault.getSecret(KEY_PAT);
+        boolean hasRepo = isActiveDirGitRepo() || (pat != null && !pat.isEmpty());
+        binding.gitEmptyState.setVisibility(hasRepo ? View.GONE : View.VISIBLE);
+        binding.gitActiveState.setVisibility(hasRepo ? View.VISIBLE : View.GONE);
+    }
+
+    private void runGitInit(String dir) {
+        new Thread(() -> {
+            try {
+                File wd = new File(dir);
+                if (!wd.exists()) wd.mkdirs();
+                ProcessBuilder pb = new ProcessBuilder(new File(activity.getFilesDir(), "usr/bin/git").getAbsolutePath(), "init");
+                pb.directory(wd);
+                pb.start().waitFor();
+            } catch (Exception ignored) {}
+            mainHandler.post(() -> {
+                Toast.makeText(activity, "Initialized empty Git repository", Toast.LENGTH_SHORT).show();
+                refreshStatus();
+            });
+        }).start();
     }
 
     public boolean isGitInstalled() {

@@ -31,6 +31,7 @@ public class LineNumberEditText extends AppCompatEditText {
     private final Paint lineNumberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gutterBgPaint = new Paint();
     private final Paint dividerPaint = new Paint();
+    private final Paint indentGuidePaint = new Paint();
     private final Rect rect = new Rect();
 
     private int gutterWidth;
@@ -102,7 +103,7 @@ public class LineNumberEditText extends AppCompatEditText {
         setFontSizeSp(14.5f);
 
         touchSlop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
-        setHorizontallyScrolling(true);
+        setHorizontallyScrolling(false);
 
         lineNumberPaint.setColor(Color.parseColor("#666666"));
         lineNumberPaint.setTextSize(getTextSize() * 0.85f);
@@ -147,6 +148,8 @@ public class LineNumberEditText extends AppCompatEditText {
         gutterBgPaint.setColor(Color.parseColor("#181818"));
         dividerPaint.setColor(Color.parseColor("#262626"));
         dividerPaint.setStrokeWidth(1.2f * density);
+        indentGuidePaint.setColor(Color.parseColor("#2B303B"));
+        indentGuidePaint.setStrokeWidth(1f * density);
 
         gutterWidth = (int) (38 * density);
         applyEditorPadding();
@@ -276,6 +279,30 @@ public class LineNumberEditText extends AppCompatEditText {
         canvas.save();
         canvas.clipRect(scrollX + gutterWidth, scrollY, scrollX + viewWidth, scrollY + viewHeight);
         super.onDraw(canvas);
+        Layout textLayout = getLayout();
+        if (textLayout != null) {
+            float spaceW = getPaint().measureText("    ");
+            if (spaceW > 4f) {
+                CharSequence txt = getText();
+                int firstL = Math.max(0, textLayout.getLineForVertical(scrollY));
+                int lastL = Math.min(getLineCount() - 1, textLayout.getLineForVertical(scrollY + viewHeight));
+                for (int i = firstL; i <= lastL; i++) {
+                    int ls = textLayout.getLineStart(i);
+                    int le = textLayout.getLineEnd(i);
+                    int spaces = 0;
+                    while (ls + spaces < le && txt.charAt(ls + spaces) == ' ') spaces++;
+                    int guides = spaces / 4;
+                    if (guides > 0) {
+                        float top = textLayout.getLineTop(i) + getTotalPaddingTop();
+                        float bottom = textLayout.getLineBottom(i) + getTotalPaddingTop();
+                        for (int g = 1; g <= guides; g++) {
+                            float gx = getTotalPaddingLeft() + (g * spaceW);
+                            canvas.drawLine(gx, top, gx, bottom, indentGuidePaint);
+                        }
+                    }
+                }
+            }
+        }
         canvas.restore();
 
         // 2. Draw seamless gutter background
@@ -441,6 +468,28 @@ public class LineNumberEditText extends AppCompatEditText {
         if (editable == null) return;
         editable.replace(start, end, text);
         setSelection(start + text.length());
+        highlightSyntax();
+    }
+
+    public void outdentCurrentLine() {
+        Editable editable = getText();
+        if (editable == null) return;
+        int sel = Math.max(0, getSelectionStart());
+        int lineStart = sel;
+        while (lineStart > 0 && editable.charAt(lineStart - 1) != '\n') {
+            lineStart--;
+        }
+        int removeCount = 0;
+        while (removeCount < 4 && lineStart + removeCount < editable.length()
+                && editable.charAt(lineStart + removeCount) == ' ') {
+            removeCount++;
+        }
+        if (removeCount == 0 && lineStart < editable.length() && editable.charAt(lineStart) == '\t') {
+            removeCount = 1;
+        }
+        if (removeCount > 0) {
+            editable.delete(lineStart, lineStart + removeCount);
+        }
     }
 
     public boolean canUndo() {

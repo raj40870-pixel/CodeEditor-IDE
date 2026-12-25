@@ -4,333 +4,300 @@
     android:id="@+id/root_tab_git"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D1117"
+    android:background="#1D2027"
     android:orientation="vertical">
 
-    <!-- Top Toolbar -->
+    <!-- Subheader -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:background="#12151B"
+        android:layout_height="38dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="10dp">
+        android:paddingHorizontal="12dp">
 
         <ImageView
             android:id="@+id/btn_git_menu"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:padding="8dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:padding="4dp"
             android:src="@drawable/ic_menu"
-            app:tint="@color/white"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="#ABB2BF"
+            android:visibility="gone"
             android:contentDescription="Menu" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:paddingStart="6dp"
-            android:text="Git &amp; GitHub"
-            android:textColor="@color/white"
-            android:textSize="15.5sp"
+            android:text="Repository"
+            android:textColor="#E6EDF3"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/tv_git_status_badge"
-            android:layout_width="wrap_content"
+        <ImageView
+            android:id="@+id/btn_git_status_refresh"
+            android:layout_width="28dp"
             android:layout_height="28dp"
-            android:background="@drawable/bg_git_pill"
-            android:gravity="center"
-            android:paddingHorizontal="11dp"
-            android:text="Connect GitHub"
-            android:textColor="#A1A1AA"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:padding="5dp"
+            android:src="@drawable/ic_refresh"
+            app:tint="#ABB2BF"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="Refresh Git" />
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="#21262D" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="12dp"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
+            android:orientation="vertical">
 
-            <!-- Account & PAT Card -->
+            <!-- EMPTY / INIT STATE -->
             <LinearLayout
+                android:id="@+id/git_empty_state"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_git_card"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="12dp"
+                android:paddingBottom="10dp">
 
                 <ImageView
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:background="@drawable/bg_git_pill"
-                    android:padding="7dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="@drawable/bg_m3_card"
+                    android:padding="11dp"
                     android:src="@drawable/ic_tab_git"
-                    app:tint="#E4E4E7"
-                    android:contentDescription="GitHub Account" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="12dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tv_git_username"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Not Connected"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Personal Access Token (PAT)"
-                        android:textColor="#8B949E"
-                        android:textSize="11sp" />
-                </LinearLayout>
+                    app:tint="#7AA2F7" />
 
                 <TextView
-                    android:id="@+id/btn_git_connect_token"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_git_pill"
-                    android:gravity="center"
-                    android:paddingHorizontal="12dp"
-                    android:text="PAT Token"
-                    android:textColor="#58A6FF"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"
-                    android:clickable="true"
-                    android:focusable="true" />
-            </LinearLayout>
-
-            <!-- Active Repository & Quick Actions Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_git_card"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_folder"
-                        app:tint="#8B949E"
-                        android:contentDescription="Repository" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="Active Repository"
-                        android:textColor="@color/white"
-                        android:textSize="13.5sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:layout_marginTop="12dp"
+                    android:text="Track changes with Git"
+                    android:textColor="#E6EDF3"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_git_repo_info"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:background="#0D1117"
-                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:text="Create a repository in this project to save versions of your work. Your files stay as they are."
+                    android:textColor="#6E7681"
+                    android:textSize="11.5sp" />
+
+                <TextView
+                    android:id="@+id/btn_git_init_repo"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_accent_btn"
+                    android:gravity="center"
+                    android:text="Initialize Repository"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/btn_git_clone_empty"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
                     android:paddingHorizontal="10dp"
-                    android:paddingVertical="7dp"
-                    android:text="Tap 'PAT Token' or Clone to connect repository"
-                    android:textColor="#8B949E"
-                    android:textSize="11sp" />
+                    android:text="Clone a Repository Instead"
+                    android:textColor="#7AA2F7"
+                    android:textSize="11.5sp"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="WHAT GIT ADDS"
+                    android:textColor="#6E7681"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06" />
+
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="○" android:textColor="#7AA2F7" android:textSize="13sp" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Commit" android:textColor="#E6EDF3" android:textSize="12sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Save a snapshot of your changes" android:textColor="#6E7681" android:textSize="10.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="⎇" android:textColor="#7AA2F7" android:textSize="13sp" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Branch" android:textColor="#E6EDF3" android:textSize="12sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Try ideas without touching main" android:textColor="#6E7681" android:textSize="10.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView android:layout_width="22dp" android:layout_height="wrap_content" android:text="⇅" android:textColor="#7AA2F7" android:textSize="13sp" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Push and pull" android:textColor="#E6EDF3" android:textSize="12sp" android:textStyle="bold" />
+                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sync with GitHub, GitLab or Bitbucket" android:textColor="#6E7681" android:textSize="10.5sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ACTIVE REPOSITORY STATE -->
+            <LinearLayout
+                android:id="@+id/git_active_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_m3_card"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_tab_git" app:tint="#7AA2F7" />
+
+                        <TextView
+                            android:id="@+id/tv_git_username"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="8dp"
+                            android:singleLine="true"
+                            android:ellipsize="end"
+                            android:text="Not Connected"
+                            android:textColor="#E6EDF3"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_git_status_badge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="22dp"
+                            android:background="@drawable/bg_badge_pill"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="Connect GitHub"
+                            android:textColor="#ABB2BF"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <TextView
-                        android:id="@+id/btn_git_pull"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_git_pill"
-                        android:gravity="center"
-                        android:text="↓ Pull"
-                        android:textColor="#E6EDF3"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
+                        android:id="@+id/tv_git_repo_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Tap 'PAT Token' or Clone to connect repository"
+                        android:textColor="#6E7681"
+                        android:textSize="11sp"
+                        android:fontFamily="monospace" />
 
-                    <TextView
-                        android:id="@+id/btn_git_status_refresh"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_git_pill"
-                        android:gravity="center"
-                        android:text="↻ Status"
-                        android:textColor="#E6EDF3"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/btn_git_push"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_git_pill"
-                        android:gravity="center"
-                        android:text="↑ Push"
-                        android:textColor="#E6EDF3"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/btn_git_clone"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_git_pill"
-                        android:gravity="center"
-                        android:text="+ Clone"
-                        android:textColor="#58A6FF"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
+                        <TextView android:id="@+id/btn_git_connect_token" android:layout_width="0dp" android:layout_height="30dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:background="@drawable/bg_ghost_btn" android:gravity="center" android:text="PAT Token" android:textColor="#7AA2F7" android:textSize="11sp" android:textStyle="bold" android:clickable="true" android:focusable="true" />
+                        <TextView android:id="@+id/btn_git_clone" android:layout_width="0dp" android:layout_height="30dp" android:layout_weight="1" android:background="@drawable/bg_ghost_btn" android:gravity="center" android:text="+ Clone Repo" android:textColor="#E6EDF3" android:textSize="11sp" android:textStyle="bold" android:clickable="true" android:focusable="true" />
+                    </LinearLayout>
                 </LinearLayout>
-            </LinearLayout>
 
-            <!-- Working Tree Changes & Commit Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_git_card"
-                android:orientation="vertical"
-                android:padding="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_m3_card"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <EditText
+                        android:id="@+id/et_git_commit_msg"
+                        android:layout_width="match_parent"
+                        android:layout_height="36dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/bg_input_dark"
+                        android:hint="Commit message (e.g. feat: update UI)"
+                        android:paddingHorizontal="10dp"
+                        android:singleLine="true"
+                        android:textColor="#E6EDF3"
+                        android:textColorHint="#6E7681"
+                        android:textSize="11.5sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+                        <TextView android:id="@+id/btn_git_pull" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:background="@drawable/bg_ghost_btn" android:gravity="center" android:text="↓ Pull" android:textColor="#ABB2BF" android:textSize="11.5sp" android:textStyle="bold" android:clickable="true" android:focusable="true" />
+                        <TextView android:id="@+id/btn_git_push" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:background="@drawable/bg_ghost_btn" android:gravity="center" android:text="↑ Push" android:textColor="#ABB2BF" android:textSize="11.5sp" android:textStyle="bold" android:clickable="true" android:focusable="true" />
+                        <TextView android:id="@+id/btn_git_commit_push" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="1.3" android:background="@drawable/bg_accent_btn" android:gravity="center" android:text="Commit &amp; Push" android:textColor="#FFFFFF" android:textSize="11sp" android:textStyle="bold" android:clickable="true" android:focusable="true" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tv_git_changes_header"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Working Tree Status"
-                    android:textColor="@color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:layout_marginBottom="4dp"
+                    android:text="CHANGES"
+                    android:textColor="#6E7681"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.06" />
 
                 <TextView
                     android:id="@+id/tv_git_changes_list"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="#0D1117"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_input_dark"
                     android:fontFamily="monospace"
                     android:padding="10dp"
-                    android:text="Tap 'Status' to inspect modified files in active project."
-                    android:textColor="#9CA3AF"
-                    android:textSize="11sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <EditText
-                        android:id="@+id/et_git_commit_msg"
-                        android:layout_width="0dp"
-                        android:layout_height="40dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_pro_input"
-                        android:hint="Commit message..."
-                        android:paddingHorizontal="12dp"
-                        android:textColor="@color/white"
-                        android:textColorHint="#6E7681"
-                        android:textSize="12sp"
-                        android:singleLine="true" />
-
-                    <TextView
-                        android:id="@+id/btn_git_commit_push"
-                        android:layout_width="wrap_content"
-                        android:layout_height="40dp"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_pro_btn_primary"
-                        android:gravity="center"
-                        android:paddingHorizontal="14dp"
-                        android:text="Commit &amp; Push"
-                        android:textColor="@color/white"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Termux 30 Toolchains Manager Card -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_git_card"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="&gt;_ 30 Termux Toolchains &amp; Engines"
-                    android:textColor="#58A6FF"
-                    android:textSize="12.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_git_toolchains_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Git, Python 3.14, C/C++, Java, Kotlin, Dart, Zig, Deno, Bun, Elixir, Perl, Prolog, NASM, Rust, Go, Ruby, Lua, PHP, C#, Tcl, Groovy, Racket, Nim, Crystal, Fortran, AWK"
-                    android:textColor="#8B949E"
+                    android:text="Tap refresh to inspect working tree."
+                    android:textColor="#ABB2BF"
                     android:textSize="11sp" />
 
                 <TextView
                     android:id="@+id/btn_git_install_git"
                     android:layout_width="match_parent"
-                    android:layout_height="36dp"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_git_pill"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_ghost_btn"
                     android:gravity="center"
-                    android:text="Install / Verify Git + Toolchains"
-                    android:textColor="#4ADE80"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
+                    android:text="Install Termux Git (Required for Clone/Push)"
+                    android:textColor="#7AA2F7"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
             </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
-
 </LinearLayout>

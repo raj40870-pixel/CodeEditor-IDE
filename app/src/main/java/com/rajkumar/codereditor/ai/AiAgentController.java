@@ -240,7 +240,7 @@ public class AiAgentController {
         root.addView(spProvider);
 
         EditText etCustomUrl = new EditText(context);
-        etCustomUrl.setHint("Custom Base URL (only for Custom, e.g. http://localhost:11434/v1)");
+        etCustomUrl.setHint("Optional Prefix / Custom Base URL (e.g. https://... or http://localhost:11434/v1)");
         etCustomUrl.setText(keyStore.getCustomUrl());
         etCustomUrl.setTextSize(12.5f);
         root.addView(etCustomUrl);
@@ -986,53 +986,85 @@ public class AiAgentController {
             }
         }
         if (currentSession == null || snapshot.isEmpty()) {
-            TextView tv = new TextView(context);
-            tv.setText("What can I help with?");
-            tv.setTextColor(Color.parseColor("#E6EDF3"));
-            tv.setTextSize(19f);
-            tv.setTypeface(null, Typeface.BOLD);
-            tv.setGravity(Gravity.CENTER);
-            tv.setPadding(24, 140, 24, 8);
-            binding.llAiMessages.addView(tv);
+            LinearLayout card = new LinearLayout(context);
+            card.setOrientation(LinearLayout.VERTICAL);
+            int p = (int) (12 * context.getResources().getDisplayMetrics().density);
+            card.setPadding(p, p, p, p);
+            android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
+            cardBg.setColor(Color.parseColor("#21252B"));
+            cardBg.setCornerRadius(10 * context.getResources().getDisplayMetrics().density);
+            cardBg.setStroke((int) context.getResources().getDisplayMetrics().density, Color.parseColor("#2A2E39"));
+            card.setBackground(cardBg);
+
+            TextView role = new TextView(context);
+            role.setText("CodeEditor AI");
+            role.setTextColor(Color.parseColor("#7AA2F7"));
+            role.setTextSize(12f);
+            role.setTypeface(null, Typeface.BOLD);
+            card.addView(role);
 
             TextView sub = new TextView(context);
-            sub.setText("Write, debug, and run code right inside your project.");
-            sub.setTextColor(Color.parseColor("#8B949E"));
-            sub.setTextSize(13f);
-            sub.setGravity(Gravity.CENTER);
-            sub.setPadding(24, 4, 24, 16);
-            binding.llAiMessages.addView(sub);
+            sub.setText("Ask me to refactor, explain code, attach files/screenshots, or generate code in your active project.");
+            sub.setTextColor(Color.parseColor("#ABB2BF"));
+            sub.setTextSize(12.5f);
+            sub.setPadding(0, (int) (4 * context.getResources().getDisplayMetrics().density), 0, 0);
+            card.addView(sub);
+
+            binding.llAiMessages.addView(card);
             return;
         }
         float d = context.getResources().getDisplayMetrics().density;
         for (AiChatStore.ChatMessage m : snapshot) {
-            TextView tv = new TextView(context);
-            tv.setText(m.text);
-            tv.setTextIsSelectable(true);
+            LinearLayout bubble = new LinearLayout(context);
+            bubble.setOrientation(LinearLayout.VERTICAL);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = (int) (8 * d);
             int pH = (int) (12 * d);
             int pV = (int) (9 * d);
-            tv.setPadding(pH, pV, pH, pV);
+            bubble.setPadding(pH, pV, pH, pV);
+
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setCornerRadius(10 * d);
+
+            TextView roleTv = new TextView(context);
+            roleTv.setTextSize(11f);
+            roleTv.setTypeface(null, Typeface.BOLD);
+
+            TextView tv = new TextView(context);
+            tv.setText(m.text);
+            tv.setTextIsSelectable(true);
+
             if ("user".equals(m.role)) {
-                tv.setBackgroundColor(Color.parseColor("#1F6FEB"));
-                tv.setTextColor(Color.WHITE);
-                tv.setTextSize(13.5f);
-                lp.leftMargin = (int) (36 * d);
+                bg.setColor(Color.parseColor("#232732"));
+                bg.setStroke((int) d, Color.parseColor("#3B82F6"));
+                roleTv.setText("You");
+                roleTv.setTextColor(Color.parseColor("#7AA2F7"));
+                tv.setTextColor(Color.parseColor("#E6EDF3"));
+                tv.setTextSize(13f);
+                lp.leftMargin = (int) (32 * d);
             } else if ("tool".equals(m.role)) {
-                tv.setBackgroundColor(Color.parseColor("#11161D"));
-                tv.setTextColor(Color.parseColor("#58A6FF"));
+                bg.setColor(Color.parseColor("#16181E"));
+                bg.setStroke((int) d, Color.parseColor("#2A2E39"));
+                roleTv.setText("Tool");
+                roleTv.setTextColor(Color.parseColor("#6EE7B7"));
+                tv.setTextColor(Color.parseColor("#ABB2BF"));
                 tv.setTypeface(Typeface.MONOSPACE);
                 tv.setTextSize(11f);
             } else {
-                tv.setBackgroundColor(Color.parseColor("#161B22"));
+                bg.setColor(Color.parseColor("#21252B"));
+                bg.setStroke((int) d, Color.parseColor("#2A2E39"));
+                roleTv.setText("CodeEditor AI");
+                roleTv.setTextColor(Color.parseColor("#6EE7B7"));
                 tv.setTextColor(Color.parseColor("#E6EDF3"));
-                tv.setTextSize(13f);
-                lp.rightMargin = (int) (20 * d);
+                tv.setTextSize(12.5f);
+                lp.rightMargin = (int) (16 * d);
             }
-            tv.setLayoutParams(lp);
-            binding.llAiMessages.addView(tv);
+            bubble.setBackground(bg);
+            bubble.addView(roleTv);
+            bubble.addView(tv);
+            bubble.setLayoutParams(lp);
+            binding.llAiMessages.addView(bubble);
         }
         binding.svAiChat.post(() -> binding.svAiChat.fullScroll(View.FOCUS_DOWN));
     }

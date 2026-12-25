@@ -4,8 +4,25 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 
 ---
 
-## CodeEditor v1.43.1 — 2026-12-22 (Published Live)
-**Status:** Published &amp; Live on Indus / PhonePe Appstore (`app.code.editor`) and GitHub Releases (`CodeEditor-v1.43.1.final.apk`, `versionCode = 41`, SHA-256: `782B00DA7EE97AA3FE77963FB9CF3EF1E4255BD3D3FC434D0C0E3068465C59E2`)
+## CodeEditor v1.43.2 — Upcoming (Full-Stack React + Express & Offline Web Sandbox)
+**Status:** In Active Testing (APK not yet publicly published · `versionCode = 42`)
+
+- **Full-Stack Runner (`npm install` + `npm run dev`):**
+  - Added full **React + Vite + Express** Full-Stack runner with automatic `nodejs.zip` check, `node_modules` completeness check, live `[Backend]` / `[Frontend]` Terminal logs, and 1-shot Vite port detection (`MainActivity.java`).
+  - Added **Dual-Folder (`frontend/` + `backend/`)** auto-detection for monorepo projects and **PRoot internal `node_modules` bind-mounting** (`$HOME/.bin_cache/nm_<hash>/node_modules`) so projects on `/storage/emulated/0` run cleanly without `EACCES: symlink` or `noexec` permission errors (`TermuxEnvironment.java`).
+  - Fixed `EADDRINUSE` (`:5000` / `:3000`) on restarts via synchronous process cleanup (`DevServerForegroundService.java`), and added `usr/etc/resolv.conf` (`8.8.8.8`, `1.1.1.1`) for reliable npm/MongoDB/Supabase DNS inside PRoot.
+  - Bundled `NovaStudio` (`React 18 + Vite + Express`) starter in `assets/fullstack-starter/` and added `React (JSX)` + `Full-Stack (React + Express)` with `ic_logo_react.xml` to `ProGuidesDialogHelper` & `LanguageBadgeHelper`.
+- **Offline Web Sandbox & Pro DevTools Console:**
+  - Replaced external browser dependency with built-in `:8080` `LocalWebServer` + `showWebPreviewDialog` (`Theme_Black_NoTitleBar` with `displayCutout` & `navigationBars` insets, Console `✕` close button, main-frame error fallback, scrollable Source viewer, and safe `WebView` cleanup).
+  - Upgraded Web Preview DevTools Console with color-coded `fetch`/`XHR` API inspector, `window.onerror`, and `unhandledrejection` tracking.
+- **UI, Syntax & Bug Fixes:**
+  - Added JSX/TSX tag & React hook highlighting in `SyntaxHighlighter.java`.
+  - Fixed `.scm` Guile starter template routing in `TemplateManager.java`, mapped all 43+ language logos in `LanguageBadgeHelper.java`, restored green AI Send button, synced theme accent across all open tabs, and updated About dialog (`v1.43.2`) + `FULL-STACK • 43+` badge.
+
+---
+
+## CodeEditor v1.43.1 — Hardening & 43-Language QA Pass
+**Status:** Upcoming Release (In Final Testing — `v1.43` development is closed; `v1.43.1` APK will be published after final verification)
 
 - **Security, Play Store & Architecture Fixes:**
   - Restricted native libraries to **64-bit ARM (`arm64-v8a`) only** in `app/build.gradle.kts` and removed 32-bit `armeabi-v7a` binaries (`D-19`).

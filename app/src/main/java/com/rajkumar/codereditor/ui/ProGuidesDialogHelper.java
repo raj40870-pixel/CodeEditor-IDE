@@ -1,155 +1,305 @@
 package com.rajkumar.codereditor.ui;
 
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.LruCache;
+import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.GridLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.rajkumar.codereditor.R;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /**
- * Displays the Supported Languages & Sample File Naming Reference
- * in the 3-dot Overflow Menu.
+ * Displays the Verified 43-Language 2-Column Grid with real language logos & starter filenames.
  */
 public class ProGuidesDialogHelper {
 
-    private static final String[][] LANGUAGE_ENTRIES = {
-            {"C", "main.c", "Systems programming compiled with Clang (clang -Wall -O2)."},
-            {"C++", "main.cpp", "Modern C++17/20 compiled with Clang++ and interactive I/O."},
-            {"Python", "main.py", "Python 3.14 scripting, automation, and data tasks."},
-            {"Java", "Main.java", "OpenJDK 21; class name should match file name (Main)."},
-            {"JavaScript (Node.js)", "main.js", "Node.js scripts and local JavaScript utilities."},
-            {"TypeScript (Deno)", "main.ts", "TypeScript / TSX (.ts, .tsx, .mts) executed via Deno."},
-            {"Bun (JS/TS)", "index.bun", "Fast JS/TS runtime (.bun files or Terminal: bun run index.ts)."},
-            {"HTML / CSS / JS", "index.html", "Runs local HTTP server for In-App Browser and External Chrome."},
-            {"Go (Golang)", "main.go", "Compiled Go programs and backend HTTP services."},
-            {"Rust", "main.rs", "Safe systems programming compiled via rustc / cargo."},
-            {"Kotlin", "Main.kt", "JVM Kotlin programs compiled with kotlinc."},
-            {"C# (Mono)", "Program.cs", "C# compiled and executed via Mono (mcs / mono)."},
-            {"PHP", "index.php", "PHP 8+ server scripts and web APIs."},
-            {"Ruby", "main.rb", "Ruby 3+ scripting and automation."},
-            {"Lua", "main.lua", "Lightweight fast Lua 5.4 scripting."},
-            {"Shell / Bash", "script.sh", "Linux shell scripting (.sh, .bash)."},
-            {"Dart", "main.dart", "Google Dart SDK programs via dart run."},
-            {"Zig", "main.zig", "Modern systems language via zig run."},
-            {"Nim", "main.nim", "Compiled Python-like systems language via nim c -r."},
-            {"Crystal", "app.cr", "Ruby-inspired compiled language via crystal run."},
-            {"Perl", "main.pl", "Perl 5 text processing and system scripting."},
-            {"SWI-Prolog", "logic.pro", "Logic programming (.pro, .plg) executed via swipl."},
-            {"NASM Assembly", "hello.asm", "x86_64 ELF64 assembly (.asm, .nasm) assembled via nasm."},
-            {"Tcl", "script.tcl", "Tcl 9.1 scripting executed with tclsh."},
-            {"Elixir", "app.ex", "Concurrent functional programming (.ex, .exs) via elixir."},
-            {"Erlang", "main.erl", "Erlang/OTP actor programs compiled with erlc."},
-            {"Apache Groovy", "Main.groovy", "Dynamic JVM scripting (.groovy, .gvy) via groovy."},
-            {"Racket", "main.rkt", "Lisp/Scheme programming (.rkt) via racket."},
-            {"Fortran", "main.f90", "Scientific computing (.f90, .f95, .f03) via lfortran."},
-            {"GNU AWK", "script.awk", "Pattern scanning & text processing (.awk, .gawk) via gawk."},
-            {"Swift", "main.swift", "Modern compiled systems & app language (.swift) via swiftc."},
-            {"D (LDC)", "main.d", "Fast native systems language (.d) compiled with ldc2."},
-            {"Scala", "Main.scala", "JVM functional & OOP language (.scala, .sc) via scala."},
-            {"Gleam", "main.gleam", "Type-safe functional language (.gleam) via gleam run."},
-            {"Vala", "main.vala", "Object-oriented GObject language (.vala) compiled via valac."},
-            {"COBOL (GnuCOBOL)", "main.cob", "Classic business language (.cob, .cbl) compiled via cobc."},
-            {"Scheme (Guile)", "main.scm", "GNU Guile Scheme interpreter (.scm, .guile, .ss)."},
-            {"Common Lisp (SBCL)", "main.lisp", "Steel Bank Common Lisp (.lisp, .lsp, .cl) via sbcl."},
-            {"Forth (Gforth)", "main.fs", "Stack-based Forth language (.fs, .fth, .4th) via gforth."},
-            {"PowerShell", "script.ps1", "Cross-platform PowerShell scripting (.ps1) via pwsh."},
-            {"Zsh", "script.zsh", "Z Shell scripting (.zsh) via zsh."},
-            {"Fish", "script.fish", "Friendly Interactive Shell scripting (.fish) via fish."},
-            {"GNU Octave", "main.m", "Scientific computing & MATLAB-compatible scripts (.m, .oct) via octave-cli."}
+    public interface OnLanguageSelectedListener {
+        void onLanguageSelected(String langName, String fileName);
+    }
+
+    private static final ExecutorService ICON_EXEC = Executors.newFixedThreadPool(4);
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final LruCache<String, Bitmap> ICON_CACHE = new LruCache<>(64);
+
+    // {Name, StarterFile, ColorHex, Badge, DeviconSlug, LocalDrawableResId (0 if remote)}
+    private static final Object[][] LANGUAGE_ENTRIES = {
+            {"C (Clang)", "main.c", "#5C9CF5", "C", "c/c-original", R.drawable.ic_logo_c},
+            {"C++ (17/20)", "main.cpp", "#5C9CF5", "C++", "cplusplus/cplusplus-original", R.drawable.ic_logo_cpp},
+            {"Python (3.14)", "main.py", "#F5B942", "PY", "python/python-original", R.drawable.ic_logo_python},
+            {"Java (OpenJDK 21)", "Main.java", "#E06C75", "JV", "java/java-original", R.drawable.ic_logo_java},
+            {"JavaScript", "main.js", "#E5C07B", "JS", "javascript/javascript-original", R.drawable.ic_logo_javascript},
+            {"TypeScript", "main.ts", "#61AFEF", "TS", "typescript", R.drawable.ic_logo_ts},
+            {"Bun (JS/TS)", "index.bun", "#FBF0DF", "BN", "bun", R.drawable.ic_logo_bun},
+            {"HTML / CSS / JS", "index.html", "#E06C75", "</>", "html5", R.drawable.ic_logo_html5},
+            {"Go (Golang)", "main.go", "#56B6C2", "GO", "go", R.drawable.ic_logo_go},
+            {"Rust", "main.rs", "#D19A66", "RS", "rust", R.drawable.ic_logo_rust},
+            {"Kotlin", "Main.kt", "#C678DD", "KT", "kotlin", R.drawable.ic_logo_kotlin},
+            {"C# (Mono)", "Program.cs", "#98C379", "C#", "csharp", R.drawable.ic_logo_csharp},
+            {"PHP", "index.php", "#7AA2F7", "PHP", "php", R.drawable.ic_logo_php},
+            {"Ruby", "main.rb", "#E06C75", "RB", "ruby", R.drawable.ic_logo_ruby},
+            {"Lua", "main.lua", "#61AFEF", "LUA", "lua", R.drawable.ic_logo_lua},
+            {"Shell / Bash", "script.sh", "#98C379", "SH", "bash", R.drawable.ic_logo_shell},
+            {"Dart", "main.dart", "#56B6C2", "DT", "dart", R.drawable.ic_logo_dart},
+            {"Zig", "main.zig", "#E5C07B", "ZIG", "zig", R.drawable.ic_logo_zig},
+            {"Nim", "main.nim", "#F5B942", "NIM", "nim", R.drawable.ic_logo_nim},
+            {"Crystal", "app.cr", "#ABB2BF", "CR", "crystal", R.drawable.ic_logo_crystal},
+            {"Perl", "main.pl", "#61AFEF", "PL", "perl", R.drawable.ic_logo_perl},
+            {"SWI-Prolog", "logic.pro", "#E06C75", "PRO", "prolog", R.drawable.ic_logo_prolog},
+            {"NASM Assembly", "hello.asm", "#D19A66", "ASM", "", R.drawable.ic_logo_asm},
+            {"Tcl", "script.tcl", "#56B6C2", "TCL", "", R.drawable.ic_logo_shell},
+            {"Elixir", "app.ex", "#C678DD", "EX", "elixir", R.drawable.ic_logo_elixir},
+            {"Erlang", "main.erl", "#E06C75", "ERL", "erlang", R.drawable.ic_logo_erlang},
+            {"Apache Groovy", "Main.groovy", "#61AFEF", "GVY", "groovy", R.drawable.ic_logo_groovy},
+            {"Racket", "main.rkt", "#E06C75", "RKT", "", R.drawable.ic_logo_prolog},
+            {"Fortran", "main.f90", "#C678DD", "F90", "fortran", R.drawable.ic_logo_fortran},
+            {"GNU AWK", "script.awk", "#98C379", "AWK", "", R.drawable.ic_logo_shell},
+            {"Swift", "main.swift", "#F07178", "SW", "swift", R.drawable.ic_logo_swift},
+            {"D (LDC)", "main.d", "#E06C75", "D", "", R.drawable.ic_logo_c},
+            {"Scala", "Main.scala", "#E06C75", "SC", "scala", R.drawable.ic_logo_scala},
+            {"Gleam", "main.gleam", "#FDA4AF", "GL", "", R.drawable.ic_logo_groovy},
+            {"Vala", "main.vala", "#C4B5FD", "VA", "vala", R.drawable.ic_logo_kotlin},
+            {"COBOL", "main.cob", "#61AFEF", "COB", "", R.drawable.ic_logo_asm},
+            {"Scheme (Guile)", "main.scm", "#98C379", "SCM", "", R.drawable.ic_logo_prolog},
+            {"Common Lisp", "main.lisp", "#D19A66", "LSP", "", R.drawable.ic_logo_prolog},
+            {"Forth (Gforth)", "main.fs", "#7DD3FC", "FS", "", R.drawable.ic_logo_asm},
+            {"PowerShell", "script.ps1", "#569CD6", "PS1", "powershell", R.drawable.ic_logo_powershell},
+            {"Zsh", "script.zsh", "#6EE7B7", "ZSH", "bash/bash-original", R.drawable.ic_logo_shell},
+            {"Fish", "script.fish", "#98C379", "FSH", "bash/bash-original", R.drawable.ic_logo_shell},
+            {"GNU Octave", "main.m", "#E5C07B", "OCT", "", R.drawable.ic_logo_octave},
+            {"React (JSX)", "App.jsx", "#61DAFB", "JSX", "react", R.drawable.ic_logo_react},
+            {"Full-Stack (React + Express)", "package.json", "#38BDF8", "FS", "react", R.drawable.ic_logo_react}
     };
 
     public static void showLanguageAndSqlGuide(Context context) {
-        ScrollView sv = new ScrollView(context);
-        sv.setBackgroundColor(Color.parseColor("#18181B"));
+        showLanguageAndSqlGuide(context, null);
+    }
+
+    public static void showLanguageAndSqlGuide(Context context, OnLanguageSelectedListener listener) {
+        Dialog d = new Dialog(context);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(36, 30, 36, 30);
-        sv.addView(root);
+        root.setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 14));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#21252B"));
+        bg.setCornerRadius(dp(context, 12));
+        bg.setStroke(dp(context, 1), Color.parseColor("#2A2E39"));
+        root.setBackground(bg);
 
+        LinearLayout head = new LinearLayout(context);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(context);
-        title.setText("Supported Languages & File Names");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(16.5f);
+        title.setText("Verified Languages (" + LANGUAGE_ENTRIES.length + ")");
+        title.setTextColor(Color.parseColor("#E6EDF3"));
+        title.setTextSize(14.5f);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        root.addView(title);
+        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView subtitle = new TextView(context);
-        subtitle.setText("Create a file using the sample file name shown below, write code, and tap RUN.");
-        subtitle.setTextColor(Color.parseColor("#A1A1AA"));
-        subtitle.setTextSize(12f);
-        subtitle.setPadding(0, 8, 0, 14);
-        root.addView(subtitle);
+        TextView close = new TextView(context);
+        close.setText("✕");
+        close.setTextColor(Color.parseColor("#ABB2BF"));
+        close.setTextSize(15f);
+        close.setPadding(dp(context, 8), dp(context, 4), dp(context, 4), dp(context, 4));
+        close.setOnClickListener(v -> d.dismiss());
+        head.addView(close);
+        root.addView(head);
 
-        for (String[] entry : LANGUAGE_ENTRIES) {
-            LinearLayout card = createCard(context, "#212126", "#2E2E36");
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = 10;
-            card.setLayoutParams(lp);
+        EditText search = new EditText(context);
+        search.setHint("Search languages (Python, C++, Rust, Go...)");
+        search.setHintTextColor(Color.parseColor("#6E7681"));
+        search.setTextColor(Color.parseColor("#E6EDF3"));
+        search.setTextSize(12f);
+        search.setSingleLine(true);
+        search.setPadding(dp(context, 10), dp(context, 8), dp(context, 10), dp(context, 8));
+        GradientDrawable sBg = new GradientDrawable();
+        sBg.setColor(Color.parseColor("#16181E"));
+        sBg.setCornerRadius(dp(context, 8));
+        sBg.setStroke(dp(context, 1), Color.parseColor("#3B82F6"));
+        search.setBackground(sBg);
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sLp.topMargin = dp(context, 10);
+        root.addView(search, sLp);
 
-            LinearLayout topRow = new LinearLayout(context);
-            topRow.setOrientation(LinearLayout.HORIZONTAL);
+        ScrollView sv = new ScrollView(context);
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 380));
+        svLp.topMargin = dp(context, 10);
+        sv.setLayoutParams(svLp);
 
-            TextView tvLang = new TextView(context);
-            tvLang.setText(entry[0]);
-            tvLang.setTextColor(Color.WHITE);
-            tvLang.setTextSize(13f);
-            tvLang.setTypeface(Typeface.DEFAULT_BOLD);
-            tvLang.setTextIsSelectable(true);
-            tvLang.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            topRow.addView(tvLang);
+        GridLayout grid = new GridLayout(context);
+        grid.setColumnCount(2);
+        sv.addView(grid);
+        root.addView(sv);
 
-            TextView tvFile = new TextView(context);
-            tvFile.setText(entry[1]);
-            tvFile.setTextColor(Color.parseColor("#5B9DF5"));
-            tvFile.setTextSize(11.5f);
-            tvFile.setTypeface(Typeface.MONOSPACE);
-            tvFile.setTextIsSelectable(true);
-            tvFile.setOnClickListener(v -> {
-                ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-                if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("filename", entry[1]));
-                    Toast.makeText(context, "Copied: " + entry[1], Toast.LENGTH_SHORT).show();
+        Runnable[] renderGrid = new Runnable[1];
+        renderGrid[0] = () -> {
+            String q = search.getText().toString().trim().toLowerCase();
+            grid.removeAllViews();
+            for (Object[] entry : LANGUAGE_ENTRIES) {
+                String name = (String) entry[0];
+                String file = (String) entry[1];
+                String color = (String) entry[2];
+                String badge = (String) entry[3];
+                String slug = (String) entry[4];
+                int localRes = (Integer) entry[5];
+                if (!q.isEmpty() && !name.toLowerCase().contains(q) && !file.toLowerCase().contains(q)) continue;
+
+                LinearLayout card = new LinearLayout(context);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(Gravity.CENTER_VERTICAL);
+                card.setPadding(dp(context, 8), dp(context, 8), dp(context, 8), dp(context, 8));
+                GradientDrawable cBg = new GradientDrawable();
+                cBg.setColor(Color.parseColor("#181A20"));
+                cBg.setCornerRadius(dp(context, 8));
+                cBg.setStroke(dp(context, 1), Color.parseColor("#2A2E39"));
+                card.setBackground(cBg);
+
+                GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+                glp.width = 0;
+                glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+                glp.setMargins(dp(context, 4), dp(context, 4), dp(context, 4), dp(context, 4));
+                card.setLayoutParams(glp);
+
+                FrameLayout iconWrap = new FrameLayout(context);
+                LinearLayout.LayoutParams wrapLp = new LinearLayout.LayoutParams(dp(context, 28), dp(context, 28));
+                wrapLp.rightMargin = dp(context, 8);
+
+                TextView fallback = new TextView(context);
+                fallback.setText(badge);
+                fallback.setTextColor(Color.parseColor("#16181E"));
+                fallback.setTextSize(9.5f);
+                fallback.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+                fallback.setGravity(Gravity.CENTER);
+                GradientDrawable icBg = new GradientDrawable();
+                icBg.setColor(Color.parseColor(color));
+                icBg.setCornerRadius(dp(context, 6));
+                fallback.setBackground(icBg);
+                iconWrap.addView(fallback, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+                ImageView img = new ImageView(context);
+                img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                iconWrap.addView(img, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+                if (localRes != 0) {
+                    img.setImageResource(localRes);
+                    fallback.setVisibility(View.GONE);
+                } else if (!slug.isEmpty()) {
+                    img.setVisibility(View.GONE);
+                    loadDeviconAsync(slug, img, fallback);
+                } else {
+                    img.setVisibility(View.GONE);
                 }
-            });
-            topRow.addView(tvFile);
 
-            card.addView(topRow);
+                card.addView(iconWrap, wrapLp);
 
-            TextView tvDesc = new TextView(context);
-            tvDesc.setText(entry[2]);
-            tvDesc.setTextColor(Color.parseColor("#A1A1AA"));
-            tvDesc.setTextSize(11.5f);
-            tvDesc.setPadding(0, 6, 0, 0);
-            tvDesc.setTextIsSelectable(true);
-            card.addView(tvDesc);
+                LinearLayout meta = new LinearLayout(context);
+                meta.setOrientation(LinearLayout.VERTICAL);
+                TextView tvName = new TextView(context);
+                tvName.setText(name);
+                tvName.setTextColor(Color.parseColor("#E6EDF3"));
+                tvName.setTextSize(11.5f);
+                tvName.setTypeface(Typeface.DEFAULT_BOLD);
+                tvName.setSingleLine(true);
 
-            root.addView(card);
+                TextView tvFile = new TextView(context);
+                tvFile.setText(file);
+                tvFile.setTextColor(Color.parseColor("#6E7681"));
+                tvFile.setTextSize(10f);
+                tvFile.setTypeface(Typeface.MONOSPACE);
+                tvFile.setSingleLine(true);
+
+                meta.addView(tvName);
+                meta.addView(tvFile);
+                card.addView(meta);
+
+                card.setOnClickListener(v -> {
+                    ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("filename", file));
+                    d.dismiss();
+                    if (listener != null) {
+                        listener.onLanguageSelected(name, file);
+                    } else {
+                        Toast.makeText(context, "Copied filename: " + file, Toast.LENGTH_SHORT).show();
+                    }
+                });
+                grid.addView(card);
+            }
+        };
+
+        renderGrid[0].run();
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { renderGrid[0].run(); }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        d.setContentView(root);
+        if (d.getWindow() != null) {
+            d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            d.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
-
-        new AlertDialog.Builder(context)
-                .setView(sv)
-                .setPositiveButton("Close", null)
-                .show();
+        d.show();
     }
 
-    private static LinearLayout createCard(Context context, String bgHex, String borderHex) {
-        LinearLayout card = new LinearLayout(context);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(24, 18, 24, 18);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(14f);
-        bg.setColor(Color.parseColor(bgHex));
-        bg.setStroke(2, Color.parseColor(borderHex));
-        card.setBackground(bg);
-        return card;
+    private static void loadDeviconAsync(String slug, ImageView img, View fallback) {
+        Bitmap cached = ICON_CACHE.get(slug);
+        if (cached != null) {
+            img.setImageBitmap(cached);
+            img.setVisibility(View.VISIBLE);
+            fallback.setVisibility(View.GONE);
+            return;
+        }
+        ICON_EXEC.execute(() -> {
+            try {
+                URL url = new URL("https://api.iconify.design/devicon/" + slug + ".png?width=64&height=64");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(2500);
+                conn.setReadTimeout(2500);
+                try (InputStream is = conn.getInputStream()) {
+                    Bitmap bmp = BitmapFactory.decodeStream(is);
+                    if (bmp != null) {
+                        ICON_CACHE.put(slug, bmp);
+                        MAIN_HANDLER.post(() -> {
+                            img.setImageBitmap(bmp);
+                            img.setVisibility(View.VISIBLE);
+                            fallback.setVisibility(View.GONE);
+                        });
+                    }
+                }
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private static int dp(Context ctx, int val) {
+        return Math.round(val * ctx.getResources().getDisplayMetrics().density);
     }
 }

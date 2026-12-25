@@ -121,6 +121,29 @@ public class DevServerForegroundService extends Service {
         return activeUrl;
     }
 
+    public static int getActivePort() {
+        return activePort;
+    }
+
+    public static boolean isBackendRunning() {
+        if (backendProcess == null) return false;
+        try {
+            backendProcess.exitValue();
+            return false;
+        } catch (IllegalThreadStateException e) {
+            return true;
+        }
+    }
+
+    public static void stopBackend(Context context) {
+        stopBackendProcess();
+        if (staticServer == null || !staticServer.isRunning()) {
+            Intent stopIntent = new Intent(context, DevServerForegroundService.class);
+            stopIntent.setAction(ACTION_STOP_SERVER);
+            context.stopService(stopIntent);
+        }
+    }
+
     private static synchronized void stopBackendProcess() {
         if (backendProcess != null) {
             try {
@@ -128,6 +151,11 @@ public class DevServerForegroundService extends Service {
             } catch (Exception ignored) {}
             backendProcess = null;
         }
+        try {
+            Process kill = Runtime.getRuntime().exec(new String[]{"/system/bin/sh", "-c",
+                    "pkill -f 'server\\.js' 2>/dev/null; pkill -f 'vite\\.js' 2>/dev/null; pkill -f 'concurrently' 2>/dev/null"});
+            kill.waitFor();
+        } catch (Exception ignored) {}
     }
 
     @Override

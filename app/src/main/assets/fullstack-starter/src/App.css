@@ -1,0 +1,240 @@
+:root {
+  --a1: #5eead4;
+  --a2: #38bdf8;
+  --a3: #818cf8;
+  --glow: rgba(34, 211, 238, 0.22);
+}
+
+body[data-theme="emerald"] {
+  --a1: #4ade80;
+  --a2: #22d3ee;
+  --a3: #10b981;
+  --glow: rgba(74, 222, 128, 0.22);
+}
+
+body[data-theme="sunset"] {
+  --a1: #fb7185;
+  --a2: #f59e0b;
+  --a3: #c084fc;
+  --glow: rgba(251, 113, 133, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #060a12;
+  color: #f8fafc;
+  min-height: 100vh;
+}
+
+.nova-page {
+  min-height: 100vh;
+  padding: 24px 20px 40px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.nova-glow {
+  position: fixed;
+  top: -110px;
+  left: -10%;
+  right: -10%;
+  height: 360px;
+  background: radial-gradient(ellipse at 58% 35%, var(--glow), rgba(59, 130, 246, 0.14) 45%, transparent 72%);
+  pointer-events: none;
+}
+
+.nova-shell {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.nova-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.nova-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.nova-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--a2);
+  box-shadow: 0 0 10px var(--a2);
+}
+
+.nova-theme-btn {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nova-kicker {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--a2);
+  margin-bottom: 8px;
+}
+
+h1 {
+  font-size: 35px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  margin-bottom: 12px;
+}
+
+.nova-grad {
+  background: linear-gradient(90deg, var(--a2), var(--a3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nova-lead {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #94a3b8;
+  margin-bottom: 24px;
+}
+
+.nova-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 16px;
+}
+
+.nova-tab {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.nova-tab.active {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+.nova-card {
+  background: rgba(14, 20, 31, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.nova-card h2 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.nova-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+.nova-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 16px 0;
+}
+
+.nova-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.nova-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--a2);
+  margin-bottom: 3px;
+}
+
+.nova-lbl {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.nova-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nova-chip.active {
+  border-color: var(--a2);
+  color: #fff;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.nova-json {
+  margin-top: 10px;
+  background: #070b12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px;
+  font-family: monospace;
+  font-size: 11.5px;
+  color: #4ade80;
+  overflow-x: auto;
+}
+
+.nova-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nova-launch {
+  background: linear-gradient(90deg, var(--a1), var(--a3));
+  color: #060a12;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nova-ready {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4ade80;
+}

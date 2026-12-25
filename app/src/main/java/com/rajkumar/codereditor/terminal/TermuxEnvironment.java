@@ -55,14 +55,32 @@ public class TermuxEnvironment {
         if (!projectsDir.exists()) projectsDir.mkdirs();
         File binCacheDir = new File(homeDir, ".bin_cache");
         if (!binCacheDir.exists()) binCacheDir.mkdirs();
+        new File(binCacheDir, "npm").mkdirs();
+        new File(binCacheDir, "tmp").mkdirs();
         binCacheDir.setExecutable(true, false);
         binCacheDir.setWritable(true, false);
         binCacheDir.setReadable(true, false);
+        ensureResolvConf();
         ensureEssentialLibraries(usrDir);
         fixBinaryPermissions(binDir);
         setupDefaultScripts();
         if (needsExecWorkaround()) {
             setupExecWrappers();
+        }
+    }
+
+    private void ensureResolvConf() {
+        try {
+            File etcDir = new File(usrDir, "etc");
+            if (!etcDir.exists()) etcDir.mkdirs();
+            File resolv = new File(etcDir, "resolv.conf");
+            if (!resolv.exists() || resolv.length() == 0) {
+                try (FileWriter fw = new FileWriter(resolv, false)) {
+                    fw.write("nameserver 8.8.8.8\nnameserver 1.1.1.1\n");
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to write resolv.conf: " + e.getMessage());
         }
     }
 
@@ -169,10 +187,65 @@ public class TermuxEnvironment {
             sb.append(" -b ").append(shellQuote(prootWorkingDir + ":" + prootWorkingDir));
         }
 
+        // Shared storage (/storage, /sdcard) blocks symlinks & +x (noexec), breaking npm install & vite.
+        // Bind-mount node_modules from internal app Linux storage for project root & frontend/backend siblings.
+        if (prootWorkingDir != null && isExternalStoragePath(prootWorkingDir)) {
+            File projDir = new File(prootWorkingDir);
+            File homeFile = new File(home);
+            appendExternalNodeModulesBind(sb, homeFile, projDir);
+            String name = projDir.getName().toLowerCase();
+            if ("frontend".equals(name) || "client".equals(name) || "backend".equals(name) || "server".equals(name)) {
+                File parent = projDir.getParentFile();
+                if (parent != null) {
+                    for (String sub : new String[]{"frontend", "client", "backend", "server"}) {
+                        File sibling = new File(parent, sub);
+                        if (!sibling.equals(projDir)) {
+                            appendExternalNodeModulesBind(sb, homeFile, sibling);
+                        }
+                    }
+                }
+            } else {
+                for (String sub : new String[]{"frontend", "client", "backend", "server"}) {
+                    appendExternalNodeModulesBind(sb, homeFile, new File(projDir, sub));
+                }
+            }
+        }
+
         sb.append(" -w ").append(shellQuote(prootWorkingDir))
           .append(" /system/bin/sh -c 'export TMPDIR=/tmp; export HOME=/home; export PREFIX=/usr; export PATH=/data/data/com.termux/files/usr/bin:/usr/bin:/usr/lib/dart-sdk/bin:/data/data/com.termux/files/usr/lib/dart-sdk/bin:$PATH; export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib:/usr/lib:/usr/opt/ndk-multilib/aarch64-linux-android/lib:/usr/lib/swift/android:/usr/lib/swift/host:/usr/lib/swift/host/compiler:").append(usr).append("/lib:$LD_LIBRARY_PATH; export MONO_PATH=/usr/lib/mono/4.5:/data/data/com.termux/files/usr/lib/mono/4.5; if [ -d /usr/lib/jvm/java-21-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-21-openjdk; elif [ -d /usr/lib/jvm/java-17-openjdk ]; then export JAVA_HOME=/usr/lib/jvm/java-17-openjdk; fi; if [ -n \"$JAVA_HOME\" ]; then export PATH=$PATH:$JAVA_HOME/bin; export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$JAVA_HOME/lib:$JAVA_HOME/lib/server; export JAVA_OPTS=\"-Djansi.graceful=true -Djansi.passthrough=true -Dkotlin.colors.enabled=false $JAVA_OPTS\"; fi; if [ -d /usr/opt/kotlin ]; then export KOTLIN_HOME=/usr/opt/kotlin; export PATH=/usr/opt/kotlin/bin:$PATH; elif [ -d \"$PREFIX/opt/kotlin\" ]; then export KOTLIN_HOME=\"$PREFIX/opt/kotlin\"; export PATH=\"$PREFIX/opt/kotlin/bin:$PATH\"; elif [ -d /data/data/com.termux/files/usr/opt/kotlin ]; then export KOTLIN_HOME=/data/data/com.termux/files/usr/opt/kotlin; export PATH=/data/data/com.termux/files/usr/opt/kotlin/bin:$PATH; fi; ")
           .append(command.replace("'", "'\\''")).append("'");
         return sb.toString();
+    }
+
+    private static void appendExternalNodeModulesBind(StringBuilder sb, File homeDir, File dir) {
+        if (dir == null || !dir.exists() || !new File(dir, "package.json").exists()) return;
+        File internalNm = getEffectiveNodeModulesDir(homeDir, dir);
+        internalNm.mkdirs();
+        File mountPoint = new File(dir, "node_modules");
+        if (!mountPoint.exists()) {
+            mountPoint.mkdirs();
+        }
+        if (mountPoint.exists()) {
+            sb.append(" -b ").append(shellQuote(internalNm.getAbsolutePath() + ":" + mountPoint.getAbsolutePath()));
+        }
+    }
+
+    public static boolean isExternalStoragePath(String path) {
+        if (path == null) return false;
+        String p = new File(path).getAbsolutePath();
+        return p.startsWith("/storage/") || p.startsWith("/sdcard/");
+    }
+
+    public File getEffectiveNodeModulesDir(File projectRoot) {
+        return getEffectiveNodeModulesDir(homeDir, projectRoot);
+    }
+
+    public static File getEffectiveNodeModulesDir(File homeDir, File projectRoot) {
+        if (projectRoot != null && isExternalStoragePath(projectRoot.getAbsolutePath())) {
+            String hash = Integer.toHexString(projectRoot.getAbsolutePath().hashCode());
+            return new File(homeDir, ".bin_cache/nm_" + hash + "/node_modules");
+        }
+        return new File(projectRoot, "node_modules");
     }
 
     private String getProotWorkingDirectory(String workingDir) {
