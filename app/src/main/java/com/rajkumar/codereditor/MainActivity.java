@@ -2096,12 +2096,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void saveCurrentFile() {
-        if (binding.codeEditor.isJavaFile() && binding.codeEditor.isJavaCaseFixEnabled()) {
-            Editable text = binding.codeEditor.getText();
-            if (text != null) {
-                com.rajkumar.codereditor.ui.JavaCaseHelper.fixAllJavaCases(text);
-            }
-        }
+        // Never mutate pasted/saved code on save or run; live typing fix is handled per-keystroke in LineNumberEditText.
         if (currentFSNode != null) {
             currentFSNode.writeContent(this, binding.codeEditor.getText().toString());
         } else if (currentFile != null) {

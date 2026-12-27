@@ -25,7 +25,7 @@ public class JavaCaseHelper {
                 "protected", "public", "record", "return", "short", "static",
                 "strictfp", "super", "switch", "synchronized", "this", "throw",
                 "throws", "transient", "try", "void", "volatile", "while",
-                "true", "false", "null", "main"
+                "true", "false", "null"
         };
 
         for (String kw : keywords) {
@@ -36,49 +36,25 @@ public class JavaCaseHelper {
             KEYWORD_MAP.put(kw.toUpperCase(), kw);
         }
 
-        // Standard Java classes commonly typed in lowercase on mobile
+        // Unambiguous Java classes commonly typed in lowercase on mobile
+        // (Avoids common variable/package names like list, map, set, file, date, error, stream, object, math)
         addClassMapping("system", "System");
         addClassMapping("string", "String");
         addClassMapping("scanner", "Scanner");
-        addClassMapping("math", "Math");
-        addClassMapping("integer", "Integer");
-        addClassMapping("character", "Character");
-        addClassMapping("object", "Object");
-        addClassMapping("objects", "Objects");
-        addClassMapping("arrays", "Arrays");
-        addClassMapping("collections", "Collections");
-        addClassMapping("collection", "Collection");
-        addClassMapping("list", "List");
         addClassMapping("arraylist", "ArrayList");
         addClassMapping("linkedlist", "LinkedList");
-        addClassMapping("map", "Map");
         addClassMapping("hashmap", "HashMap");
         addClassMapping("linkedhashmap", "LinkedHashMap");
         addClassMapping("treemap", "TreeMap");
-        addClassMapping("set", "Set");
         addClassMapping("hashset", "HashSet");
         addClassMapping("treeset", "TreeSet");
-        addClassMapping("queue", "Queue");
-        addClassMapping("deque", "Deque");
-        addClassMapping("stack", "Stack");
-        addClassMapping("vector", "Vector");
-        addClassMapping("iterator", "Iterator");
-        addClassMapping("iterable", "Iterable");
-        addClassMapping("comparator", "Comparator");
-        addClassMapping("comparable", "Comparable");
-        addClassMapping("exception", "Exception");
-        addClassMapping("throwable", "Throwable");
-        addClassMapping("error", "Error");
-        addClassMapping("runtimeexception", "RuntimeException");
         addClassMapping("ioexception", "IOException");
         addClassMapping("nullpointerexception", "NullPointerException");
         addClassMapping("indexoutofboundsexception", "IndexOutOfBoundsException");
         addClassMapping("illegalargumentexception", "IllegalArgumentException");
-        addClassMapping("thread", "Thread");
-        addClassMapping("runnable", "Runnable");
+        addClassMapping("runtimeexception", "RuntimeException");
         addClassMapping("stringbuilder", "StringBuilder");
         addClassMapping("stringbuffer", "StringBuffer");
-        addClassMapping("file", "File");
         addClassMapping("inputstream", "InputStream");
         addClassMapping("outputstream", "OutputStream");
         addClassMapping("printstream", "PrintStream");
@@ -87,16 +63,11 @@ public class JavaCaseHelper {
         addClassMapping("filereader", "FileReader");
         addClassMapping("filewriter", "FileWriter");
         addClassMapping("printwriter", "PrintWriter");
-        addClassMapping("optional", "Optional");
-        addClassMapping("stream", "Stream");
         addClassMapping("biginteger", "BigInteger");
         addClassMapping("bigdecimal", "BigDecimal");
-        addClassMapping("date", "Date");
-        addClassMapping("calendar", "Calendar");
         addClassMapping("localdate", "LocalDate");
         addClassMapping("localdatetime", "LocalDateTime");
         addClassMapping("localtime", "LocalTime");
-        addClassMapping("override", "Override");
         addClassMapping("@override", "@Override");
     }
 
@@ -155,6 +126,12 @@ public class JavaCaseHelper {
         int lineStart = position;
         while (lineStart > 0 && s.charAt(lineStart - 1) != '\n') {
             lineStart--;
+        }
+
+        // Never auto-fix inside import / package statements
+        String linePrefix = s.subSequence(lineStart, position).toString().trim();
+        if (linePrefix.startsWith("import ") || linePrefix.startsWith("package ")) {
+            return true;
         }
 
         boolean inString = false;
