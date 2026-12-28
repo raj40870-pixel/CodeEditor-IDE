@@ -18,11 +18,14 @@ public class FullStackCompatibilityHelperTest {
 
     @Test
     public void detectsDesktopNativePackagesInPackageJson() {
-        String pkg = "{\"dependencies\":{\"express\":\"^5.0.0\",\"canvas\":\"^3.2.3\",\"puppeteer\":\"^22.0.0\"}}";
+        String pkg = "{\n  \"dependencies\": {\n    \"express\": \"^5.0.0\",\n    \"canvas\": \"^3.2.3\",\n    \"puppeteer\": \"^22.0.0\"\n  }\n}";
         var issues = FullStackCompatibilityHelper.scanPackageJsonContent(pkg);
         assertEquals(2, issues.size());
         assertEquals("canvas", issues.get(0).item);
+        assertEquals(4, issues.get(0).lineNumber);
+        assertTrue(issues.get(0).matchedSnippet.contains("\"canvas\""));
         assertEquals("puppeteer", issues.get(1).item);
+        assertEquals(5, issues.get(1).lineNumber);
     }
 
     @Test
@@ -33,24 +36,29 @@ public class FullStackCompatibilityHelperTest {
     }
 
     @Test
-    public void resolvesViteDevScriptToDirectNodeInvocation() {
-        String pkg = "{\"scripts\":{\"dev\":\"vite\"}}";
-        String cmd = FullStackCompatibilityHelper.resolveSafeStartCommand(null, pkg);
-        assertEquals("node ./node_modules/vite/bin/vite.js --port 3000 --host 127.0.0.1", cmd);
+    public void resolvesViteAndNextScriptsToDirectNodeInvocation() {
+        assertEquals(
+                "node ./node_modules/vite/bin/vite.js --port 3000 --host 127.0.0.1",
+                FullStackCompatibilityHelper.resolveSafeStartCommand(null, "{\"scripts\":{\"dev\":\"vite\"}}")
+        );
+        assertEquals(
+                "node ./node_modules/next/dist/bin/next dev -p 3000 -H 127.0.0.1",
+                FullStackCompatibilityHelper.resolveSafeStartCommand(null, "{\"scripts\":{\"dev\":\"next dev\"}}")
+        );
     }
 
     @Test
-    public void deepScanDetectsSourceImportsAndWindowsScriptsRecursively() throws Exception {
+    public void deepScanDetectsSourceImportsLineNumbersAndWindowsScriptsRecursively() throws Exception {
         File root = tmp.newFolder("convertai");
         File backendUtils = new File(root, "backend/utils");
         assertTrue(backendUtils.mkdirs());
         Files.write(
                 new File(root, "package.json").toPath(),
-                "{\"scripts\":{\"dev\":\"vite\",\"dev:all\":\"start /B npm run backend\"},\"dependencies\":{\"react\":\"^19.0.0\",\"express\":\"^5.0.0\"}}".getBytes(StandardCharsets.UTF_8)
+                "{\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"dev:all\": \"start /B npm run backend\"\n  },\n  \"dependencies\": {\n    \"react\": \"^19.0.0\",\n    \"express\": \"^5.0.0\"\n  }\n}".getBytes(StandardCharsets.UTF_8)
         );
         Files.write(
                 new File(backendUtils, "NodeCanvasFactory.js").toPath(),
-                "import { createCanvas } from 'canvas';\nimport { execSync } from 'child_process';\nexecSync('libreoffice --headless');".getBytes(StandardCharsets.UTF_8)
+                "// PDF renderer\nimport { createCanvas } from 'canvas';\nimport { execSync } from 'child_process';\nexecSync('libreoffice --headless');".getBytes(StandardCharsets.UTF_8)
         );
 
         FullStackCompatibilityHelper.ScanReport report = FullStackCompatibilityHelper.deepScanProject(root);
@@ -58,8 +66,13 @@ public class FullStackCompatibilityHelperTest {
         assertEquals(2, report.filesScanned);
         assertTrue(report.detectedStack.contains("React"));
         assertTrue(report.detectedStack.contains("Express"));
-        assertTrue(report.issues.stream().anyMatch(i -> "canvas".equals(i.item) && i.filePath.contains("NodeCanvasFactory.js")));
-        assertTrue(report.issues.stream().anyMatch(i -> "libreoffice".equals(i.item)));
-        assertTrue(report.issues.stream().anyMatch(i -> "start /B".equals(i.item)));
+        assertTrue(report.issues.stream().anyMatch(i ->
+                "canvas".equals(i.item)
+                        && i.filePath.contains("NodeCanvasFactory.js")
+                        && i.lineNumber == 2
+                        && i.matchedSnippet.contains("createCanvas")
+        ));
+        assertTrue(report.issues.stream().anyMatch(i -> "libreoffice".equals(i.item) && i.lineNumber == 4));
+        assertTrue(report.issues.stream().anyMatch(i -> "start /B".equals(i.item) && i.lineNumber == 4));
     }
 }

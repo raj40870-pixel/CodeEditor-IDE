@@ -18,18 +18,23 @@ import java.util.regex.Pattern;
 /**
  * Deeply scans an entire Full-Stack Node.js project (manifests + source files)
  * before execution to detect desktop-only C++ native addons, browser binaries,
- * or OS-specific commands that cannot run on Android (aarch64).
+ * or OS-specific commands that cannot run on Android (aarch64), reporting the
+ * exact file, line number, matched code/keyword snippet, and technical reason.
  */
 public final class FullStackCompatibilityHelper {
 
     public static final class Issue {
         public final String filePath;
+        public final int lineNumber;
+        public final String matchedSnippet;
         public final String item;
         public final String category;
         public final String reason;
 
-        public Issue(String filePath, String item, String category, String reason) {
+        public Issue(String filePath, int lineNumber, String matchedSnippet, String item, String category, String reason) {
             this.filePath = filePath;
+            this.lineNumber = lineNumber;
+            this.matchedSnippet = matchedSnippet;
             this.item = item;
             this.category = category;
             this.reason = reason;
@@ -181,23 +186,32 @@ public final class FullStackCompatibilityHelper {
         if (content == null || content.isEmpty()) return;
         for (Map.Entry<String, String> e : NATIVE_ADDONS.entrySet()) {
             String pkg = e.getKey();
-            if (Pattern.compile("\"(?:node_modules/)?" + Pattern.quote(pkg) + "\"\\s*:").matcher(content).find()) {
-                addUniqueIssue(issues, seenKeys, new Issue(relPath, pkg, "Native C++ Addon", e.getValue()));
+            Matcher m = Pattern.compile("\"(?:node_modules/)?" + Pattern.quote(pkg) + "\"\\s*:").matcher(content);
+            if (m.find()) {
+                int line = lineNumberAt(content, m.start());
+                String snippet = extractLineSnippet(content, m.start());
+                addUniqueIssue(issues, seenKeys, new Issue(relPath, line, snippet, pkg, "Native C++ Addon", e.getValue()));
             }
         }
         for (Map.Entry<String, String> e : DESKTOP_RUNTIMES.entrySet()) {
             String pkg = e.getKey();
-            if (Pattern.compile("\"(?:node_modules/)?" + Pattern.quote(pkg) + "\"\\s*:").matcher(content).find()) {
-                addUniqueIssue(issues, seenKeys, new Issue(relPath, pkg, "Desktop Browser / GUI", e.getValue()));
+            Matcher m = Pattern.compile("\"(?:node_modules/)?" + Pattern.quote(pkg) + "\"\\s*:").matcher(content);
+            if (m.find()) {
+                int line = lineNumberAt(content, m.start());
+                String snippet = extractLineSnippet(content, m.start());
+                addUniqueIssue(issues, seenKeys, new Issue(relPath, line, snippet, pkg, "Desktop Browser / GUI", e.getValue()));
             }
         }
-        if (relPath.endsWith("package.json") && WIN_START_PATTERN.matcher(content).find()) {
-            addUniqueIssue(issues, seenKeys, new Issue(
-                    relPath,
-                    "start /B",
-                    "Windows-Only Script",
-                    "Uses Windows CMD 'start /B' syntax which is incompatible with Android Linux bash"
-            ));
+        if (relPath.endsWith("package.json")) {
+            Matcher m = WIN_START_PATTERN.matcher(content);
+            if (m.find()) {
+                int line = lineNumberAt(content, m.start());
+                String snippet = extractLineSnippet(content, m.start());
+                addUniqueIssue(issues, seenKeys, new Issue(
+                        relPath, line, snippet, "start /B", "Windows-Only Script",
+                        "Uses Windows CMD 'start /B' syntax which is incompatible with Android Linux bash"
+                ));
+            }
         }
     }
 
@@ -208,25 +222,29 @@ public final class FullStackCompatibilityHelper {
         if (content == null || content.isEmpty()) return;
         for (Map.Entry<String, String> e : NATIVE_ADDONS.entrySet()) {
             String pkg = e.getKey();
-            Pattern imp = Pattern.compile("(?:require\\s*\\(\\s*['\"]|from\\s+['\"])" + Pattern.quote(pkg) + "['\"/]");
-            if (imp.matcher(content).find()) {
-                addUniqueIssue(issues, seenKeys, new Issue(relPath, pkg, "Native C++ Import", e.getValue()));
+            Matcher m = Pattern.compile("(?:require\\s*\\(\\s*['\"]|from\\s+['\"])" + Pattern.quote(pkg) + "['\"/]").matcher(content);
+            if (m.find()) {
+                int line = lineNumberAt(content, m.start());
+                String snippet = extractLineSnippet(content, m.start());
+                addUniqueIssue(issues, seenKeys, new Issue(relPath, line, snippet, pkg, "Native C++ Import", e.getValue()));
             }
         }
         for (Map.Entry<String, String> e : DESKTOP_RUNTIMES.entrySet()) {
             String pkg = e.getKey();
-            Pattern imp = Pattern.compile("(?:require\\s*\\(\\s*['\"]|from\\s+['\"])" + Pattern.quote(pkg) + "['\"/]");
-            if (imp.matcher(content).find()) {
-                addUniqueIssue(issues, seenKeys, new Issue(relPath, pkg, "Desktop Runtime Import", e.getValue()));
+            Matcher m = Pattern.compile("(?:require\\s*\\(\\s*['\"]|from\\s+['\"])" + Pattern.quote(pkg) + "['\"/]").matcher(content);
+            if (m.find()) {
+                int line = lineNumberAt(content, m.start());
+                String snippet = extractLineSnippet(content, m.start());
+                addUniqueIssue(issues, seenKeys, new Issue(relPath, line, snippet, pkg, "Desktop Runtime Import", e.getValue()));
             }
         }
         Matcher binMatcher = DESKTOP_BIN_PATTERN.matcher(content);
         if (binMatcher.find()) {
             String bin = binMatcher.group(1);
+            int line = lineNumberAt(content, binMatcher.start());
+            String snippet = extractLineSnippet(content, binMatcher.start());
             addUniqueIssue(issues, seenKeys, new Issue(
-                    relPath,
-                    bin,
-                    "Desktop System Binary",
+                    relPath, line, snippet, bin, "Desktop System Binary",
                     "Invokes desktop binary '" + bin + "' via child_process (not available on Android)"
             ));
         }
@@ -265,6 +283,24 @@ public final class FullStackCompatibilityHelper {
         if (dir != null && new File(dir, "server.js").exists()) return "node server.js";
         if (dir != null && new File(dir, "index.js").exists()) return "node index.js";
         return "npm run dev";
+    }
+
+    private static int lineNumberAt(String text, int offset) {
+        int line = 1;
+        int limit = Math.min(offset, text.length());
+        for (int i = 0; i < limit; i++) {
+            if (text.charAt(i) == '\n') line++;
+        }
+        return line;
+    }
+
+    private static String extractLineSnippet(String text, int offset) {
+        int start = text.lastIndexOf('\n', Math.max(0, offset - 1));
+        start = (start < 0) ? 0 : start + 1;
+        int end = text.indexOf('\n', offset);
+        if (end < 0) end = text.length();
+        String line = text.substring(start, end).trim();
+        return line.length() > 80 ? line.substring(0, 77) + "..." : line;
     }
 
     private static void addUniqueIssue(List<Issue> issues, Set<String> seenKeys, Issue issue) {

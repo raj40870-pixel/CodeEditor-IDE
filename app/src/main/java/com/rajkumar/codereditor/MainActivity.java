@@ -2516,11 +2516,18 @@ public class MainActivity extends AppCompatActivity {
                     .append("This project is NOT officially supported on Android mobile and must be run on a Laptop/Desktop because of:\n\n");
             int shown = 0;
             for (com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.Issue issue : compatReport.issues) {
-                binding.terminalView.appendOutput("  \u001B[31m• [" + issue.category + "] " + issue.item + "\u001B[0m (" + issue.filePath + ")\n");
+                String loc = issue.filePath + " (Line " + issue.lineNumber + ")";
+                binding.terminalView.appendOutput("  \u001B[31m• [" + issue.category + "] " + issue.item + "\u001B[0m -> " + loc + "\n");
+                if (issue.matchedSnippet != null && !issue.matchedSnippet.isEmpty()) {
+                    binding.terminalView.appendOutput("    \u001B[37mDetected:\u001B[0m " + issue.matchedSnippet + "\n");
+                }
                 binding.terminalView.appendOutput("    \u001B[33mReason:\u001B[0m " + issue.reason + "\n");
                 if (shown < 6) {
-                    dialogMsg.append("• ").append(issue.item).append(" (").append(issue.filePath).append(")\n  ")
-                             .append(issue.reason).append("\n\n");
+                    dialogMsg.append("• ").append(issue.item).append(" — ").append(loc).append("\n");
+                    if (issue.matchedSnippet != null && !issue.matchedSnippet.isEmpty()) {
+                        dialogMsg.append("  Code: ").append(issue.matchedSnippet).append("\n");
+                    }
+                    dialogMsg.append("  Reason: ").append(issue.reason).append("\n\n");
                     shown++;
                 }
             }
