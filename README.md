@@ -30,7 +30,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
   - **Full-Stack Dev Runner (`npm install` + `npm run dev`):** Run React + Vite + Express Full-Stack projects directly on Android, including **Dual-Folder (`frontend/` + `backend/`)** auto-detection, PRoot internal `node_modules` bind-mounting for `/storage/emulated/0` projects (eliminating `EACCES: symlink` & `noexec` errors), and clean orphan process cleanup (`EADDRINUSE` fix).
   - **NovaStudio Full-Stack Starter (`React 18 + Vite + Express`):** Built-in starter project with `src/App.jsx`, `server.js`, `package.json`, JSX/TSX syntax highlighting, and official React Atom logo.
   - **Built-in Offline Web Sandbox (Zero Python Needed):** `LocalWebServer` (`127.0.0.1:8080`) + full-screen `Theme_Black_NoTitleBar` preview with `displayCutout` insets, Console `✕` close button, **Pro DevTools API/Network (`fetch` & `XHR`) + JS Error Inspector**, Mobile/Desktop toggle, and scrollable HTML Source viewer.
-  - **43+ Languages & UI Polish:** Fixed `.scm` Guile template routing, mapped all 43+ language vector logos in Explorer/Tabs (`LanguageBadgeHelper`), added `React (JSX)` & `Full-Stack (React + Express)` to `ProGuidesDialogHelper`, green AI Send button, and theme accent sync across all open tabs.
+  - **45 Languages/Stacks & UI Polish:** Fixed Java paste/import case-corruption (`JavaCaseHelper` & `saveCurrentFile`), fixed `.scm` Guile template routing, mapped all 43+ language vector logos in Explorer/Tabs (`LanguageBadgeHelper`), added `React (JSX)` & `Full-Stack (React + Express)` to `ProGuidesDialogHelper`, green AI Send button, and theme accent sync across all open tabs.
 
 ---
 
@@ -45,14 +45,15 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 
 ---
 
-## 🛠️ 43 Supported Languages (`v1.43.1`)
+## 🛠️ 45 Supported Languages & Stacks (`43 Live in v1.43.1 · +2 Full-Stack in Upcoming v1.43.2`)
 
-| Category | Languages |
+| Category | Languages / Stacks |
 | :--- | :--- |
 | **Core & Systems** | C, C++, Rust, Go, C# (Mono), Bash / Shell, NASM Assembly, Zig |
 | **JVM, Web & Scripting** | Java (OpenJDK 21), Kotlin, Scala 3, Groovy, Python 3, Node.js, TypeScript (Deno), Bun, PHP, Ruby, Lua, Perl, HTML / CSS / JS |
 | **Modern, Mobile & Functional** | Dart, Swift, D (LDC), Nim, Crystal, Vala, Gleam, Elixir, Erlang, Racket, Prolog, Scheme (Guile), Common Lisp (SBCL) |
 | **Classic, Scientific & Shells** | Fortran (LFortran), GNU Octave, GnuCOBOL, GNU Forth (Gforth), Tcl, GNU AWK, PowerShell (`pwsh`), Zsh, Fish |
+| **Frontend & Full-Stack *(Upcoming `v1.43.2`)*** | React (`JSX` / `TSX`), Full-Stack (`React 18 + Vite + Express.js`), Offline Web Sandbox (`:8080`) |
 
 ---
 
