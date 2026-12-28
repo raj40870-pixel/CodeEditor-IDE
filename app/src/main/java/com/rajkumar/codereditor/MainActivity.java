@@ -2492,6 +2492,52 @@ public class MainActivity extends AppCompatActivity {
         }
 
         boolean isDualFolder = (frontendDir != null && backendDir != null);
+        File hybridBackendEntry = null;
+        if (!isDualFolder && new File(projectRoot, "package.json").exists()) {
+            for (String rel : new String[]{"backend/server.js", "backend/index.js", "server/server.js", "server/index.js"}) {
+                File cand = new File(projectRoot, rel);
+                if (cand.exists()) {
+                    hybridBackendEntry = cand;
+                    break;
+                }
+            }
+        }
+
+        // Deep-scan the entire Full-Stack project for desktop-only binaries/addons incompatible with Android.
+        binding.terminalView.appendOutput("\n\u001B[36m🔍 Deep-scanning project files for mobile compatibility...\u001B[0m\n");
+        com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.ScanReport compatReport =
+                com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.deepScanProject(projectRoot, frontendDir, backendDir);
+        if (!compatReport.isCompatible()) {
+            binding.terminalView.appendOutput("\u001B[31m❌ Not Compatible for Mobile — Laptop / Desktop Required\u001B[0m\n");
+            binding.terminalView.appendOutput("\u001B[37m   Scanned: " + compatReport.filesScanned + " files · Stack: " + compatReport.detectedStack + "\u001B[0m\n");
+            StringBuilder dialogMsg = new StringBuilder();
+            dialogMsg.append("Scanned ").append(compatReport.filesScanned)
+                    .append(" project files (").append(compatReport.detectedStack).append(").\n\n")
+                    .append("This project is NOT officially supported on Android mobile and must be run on a Laptop/Desktop because of:\n\n");
+            int shown = 0;
+            for (com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.Issue issue : compatReport.issues) {
+                binding.terminalView.appendOutput("  \u001B[31m• [" + issue.category + "] " + issue.item + "\u001B[0m (" + issue.filePath + ")\n");
+                binding.terminalView.appendOutput("    \u001B[33mReason:\u001B[0m " + issue.reason + "\n");
+                if (shown < 6) {
+                    dialogMsg.append("• ").append(issue.item).append(" (").append(issue.filePath).append(")\n  ")
+                             .append(issue.reason).append("\n\n");
+                    shown++;
+                }
+            }
+            if (compatReport.issues.size() > 6) {
+                dialogMsg.append("...and ").append(compatReport.issues.size() - 6).append(" more (see Terminal for full report).\n\n");
+            }
+            dialogMsg.append("Supported on Mobile: Pure-JS React, Vite, Express.js, Mongoose, Supabase, and Tailwind CSS.");
+            binding.terminalView.appendOutput("\u001B[36mℹ️ Verdict: Officially supported on Laptop/Desktop only (unless desktop-only packages are replaced with pure-JS alternatives).\u001B[0m\n");
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Desktop-Only Project Detected")
+                    .setMessage(dialogMsg.toString())
+                    .setPositiveButton("OK", null)
+                    .show();
+            return;
+        }
+        binding.terminalView.appendOutput("\u001B[32m✅ Compatibility Scan Passed (" + compatReport.filesScanned + " files · " + compatReport.detectedStack + ")\u001B[0m\n");
+
         String npmEnv = "mkdir -p \"$HOME/.bin_cache/npm\" \"$HOME/.bin_cache/tmp\" && export npm_config_cache=\"$HOME/.bin_cache/npm\" npm_config_update_notifier=false; if [ -f \"$PREFIX/etc/tls/cert.pem\" ]; then export SSL_CERT_FILE=\"$PREFIX/etc/tls/cert.pem\" NODE_EXTRA_CA_CERTS=\"$PREFIX/etc/tls/cert.pem\"; fi; ";
         String fullCmd;
         boolean needsInstall = false;
@@ -2528,8 +2574,16 @@ public class MainActivity extends AppCompatActivity {
                             fixedPkg.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 } catch (Exception ignored) {}
             }
-            fullCmd = npmEnv + (needsInstall ? "npm install --no-audit --no-fund && " : "") + "chmod -R 755 node_modules/.bin 2>/dev/null; " + startCmd;
-            binding.terminalView.appendOutput("\n\u001B[36m🚀 Starting Full-Stack Project (" + projectRoot.getName() + ")...\u001B[0m\n");
+            String installPrefix = needsInstall ? "npm install --no-audit --no-fund && " : "";
+            if (hybridBackendEntry != null) {
+                String relBackend = projectRoot.toURI().relativize(hybridBackendEntry.toURI()).getPath();
+                String combinedStart = "(node \"" + relBackend + "\" 2>&1 | sed 's/^/[Backend] /') & (" + startCmd + " 2>&1 | sed 's/^/[Frontend] /') & wait";
+                fullCmd = npmEnv + installPrefix + "(chmod -R 755 node_modules/.bin 2>/dev/null || true) && " + combinedStart;
+                binding.terminalView.appendOutput("\n\u001B[36m🚀 Starting Hybrid Full-Stack (" + projectRoot.getName() + " + " + relBackend + ")...\u001B[0m\n");
+            } else {
+                fullCmd = npmEnv + installPrefix + "(chmod -R 755 node_modules/.bin 2>/dev/null || true) && " + startCmd;
+                binding.terminalView.appendOutput("\n\u001B[36m🚀 Starting Full-Stack Project (" + projectRoot.getName() + ")...\u001B[0m\n");
+            }
         }
 
         binding.terminalView.appendOutput("\u001B[32m$ " + fullCmd + "\u001B[0m\n");
@@ -2554,11 +2608,7 @@ public class MainActivity extends AppCompatActivity {
 
     private String resolveNodeStartCmd(File dir) {
         String pkgJson = readTextSafe(new File(dir, "package.json"));
-        if (pkgJson.contains("\"dev\"")) return "npm run dev";
-        if (pkgJson.contains("\"start\"")) return "npm start";
-        if (new File(dir, "server.js").exists()) return "node server.js";
-        if (new File(dir, "index.js").exists()) return "node index.js";
-        return "npm run dev";
+        return com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.resolveSafeStartCommand(dir, pkgJson);
     }
 
     private String readTextSafe(File file) {
