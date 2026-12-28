@@ -50,7 +50,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 | Category | Languages / Stacks |
 | :--- | :--- |
 | **Core & Systems** | C, C++, Rust, Go, C# (Mono), Bash / Shell, NASM Assembly, Zig |
-| **JVM, Web & Scripting** | Java (OpenJDK 21), Kotlin, Scala 3, Groovy, Python 3, Node.js, TypeScript (Deno), Bun, PHP, Ruby, Lua, Perl, HTML / CSS / JS |
+| **JVM, Web & Scripting** | Java (OpenJDK 21), Kotlin, Scala 3, Groovy, Python 3, Node.js, TypeScript (Deno), Bun, PHP, Ruby, Lua, Perl, HTML5 / CSS3 / JavaScript (ES2024) |
 | **Modern, Mobile & Functional** | Dart, Swift, D (LDC), Nim, Crystal, Vala, Gleam, Elixir, Erlang, Racket, Prolog, Scheme (Guile), Common Lisp (SBCL) |
 | **Classic, Scientific & Shells** | Fortran (LFortran), GNU Octave, GnuCOBOL, GNU Forth (Gforth), Tcl, GNU AWK, PowerShell (`pwsh`), Zsh, Fish |
 | **Frontend & Full-Stack *(Upcoming `v1.43.2`)*** | React (`JSX` / `TSX`), Full-Stack (`React 18 + Vite + Express.js`), Offline Web Sandbox (`:8080`) |

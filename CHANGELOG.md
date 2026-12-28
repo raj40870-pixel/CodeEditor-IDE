@@ -22,7 +22,7 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 ---
 
 ## CodeEditor v1.43.1 — Hardening & 43-Language QA Pass
-**Status:** Upcoming Release (In Final Testing — `v1.43` development is closed; `v1.43.1` APK will be published after final verification)
+**Status:** Live Release (Published on Indus Appstore & GitHub Releases · `versionCode = 41`)
 
 - **Security, Play Store & Architecture Fixes:**
   - Restricted native libraries to **64-bit ARM (`arm64-v8a`) only** in `app/build.gradle.kts` and removed 32-bit `armeabi-v7a` binaries (`D-19`).
