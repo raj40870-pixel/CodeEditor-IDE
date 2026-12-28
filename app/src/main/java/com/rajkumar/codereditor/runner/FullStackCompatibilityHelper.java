@@ -184,9 +184,10 @@ public final class FullStackCompatibilityHelper {
      */
     public static void scanManifestContent(String relPath, String content, List<Issue> issues, Set<String> seenKeys) {
         if (content == null || content.isEmpty()) return;
+        boolean isLockfile = relPath.endsWith("package-lock.json");
         for (Map.Entry<String, String> e : NATIVE_ADDONS.entrySet()) {
             String pkg = e.getKey();
-            Matcher m = Pattern.compile("\"(?:node_modules/)?" + Pattern.quote(pkg) + "\"\\s*:").matcher(content);
+            Matcher m = buildManifestMatcher(pkg, isLockfile, content);
             if (m.find()) {
                 int line = lineNumberAt(content, m.start());
                 String snippet = extractLineSnippet(content, m.start());
@@ -195,7 +196,7 @@ public final class FullStackCompatibilityHelper {
         }
         for (Map.Entry<String, String> e : DESKTOP_RUNTIMES.entrySet()) {
             String pkg = e.getKey();
-            Matcher m = Pattern.compile("\"(?:node_modules/)?" + Pattern.quote(pkg) + "\"\\s*:").matcher(content);
+            Matcher m = buildManifestMatcher(pkg, isLockfile, content);
             if (m.find()) {
                 int line = lineNumberAt(content, m.start());
                 String snippet = extractLineSnippet(content, m.start());
@@ -213,6 +214,13 @@ public final class FullStackCompatibilityHelper {
                 ));
             }
         }
+    }
+
+    private static Matcher buildManifestMatcher(String pkg, boolean isLockfile, String content) {
+        if (isLockfile) {
+            return Pattern.compile("\"node_modules/" + Pattern.quote(pkg) + "\"\\s*:\\s*\\{").matcher(content);
+        }
+        return Pattern.compile("\"" + Pattern.quote(pkg) + "\"\\s*:\\s*\"[\\^~>=<0-9*lv]").matcher(content);
     }
 
     /**

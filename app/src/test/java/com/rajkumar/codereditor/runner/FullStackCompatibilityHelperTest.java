@@ -36,6 +36,14 @@ public class FullStackCompatibilityHelperTest {
     }
 
     @Test
+    public void ignoresBcryptjsBinEntryInPackageLock() {
+        String lock = "{\"packages\":{\"node_modules/bcryptjs\":{\"version\":\"3.0.3\",\"bin\":{\"bcrypt\":\"bin/bcrypt\"}}}}";
+        var issues = new java.util.ArrayList<FullStackCompatibilityHelper.Issue>();
+        FullStackCompatibilityHelper.scanManifestContent("package-lock.json", lock, issues, new java.util.HashSet<>());
+        assertTrue(issues.isEmpty());
+    }
+
+    @Test
     public void resolvesViteAndNextScriptsToDirectNodeInvocation() {
         assertEquals(
                 "node ./node_modules/vite/bin/vite.js --port 3000 --host 127.0.0.1",
