@@ -17,70 +17,47 @@ public class FullStackCompatibilityHelperTest {
     public TemporaryFolder tmp = new TemporaryFolder();
 
     @Test
-    public void detectsDesktopNativePackagesInPackageJson() {
-        String pkg = "{\n  \"dependencies\": {\n    \"express\": \"^5.0.0\",\n    \"canvas\": \"^3.2.3\",\n    \"puppeteer\": \"^22.0.0\"\n  }\n}";
-        var issues = FullStackCompatibilityHelper.scanPackageJsonContent(pkg);
-        assertEquals(2, issues.size());
-        assertEquals("canvas", issues.get(0).item);
-        assertEquals(4, issues.get(0).lineNumber);
-        assertTrue(issues.get(0).matchedSnippet.contains("\"canvas\""));
-        assertEquals("puppeteer", issues.get(1).item);
-        assertEquals(5, issues.get(1).lineNumber);
+    public void flagsBackendPackagesAsUnsupportedOnMobile() throws Exception {
+        File dir = tmp.newFolder("backend-app");
+        Files.write(
+                new File(dir, "package.json").toPath(),
+                "{\"dependencies\":{\"express\":\"^5.0.0\",\"mongoose\":\"^8.0.0\"}}".getBytes(StandardCharsets.UTF_8)
+        );
+        FullStackCompatibilityHelper.ScanReport report = FullStackCompatibilityHelper.checkFrontendCompatibility(dir);
+        assertFalse(report.isCompatible());
+        assertEquals(2, report.issues.size());
+        assertEquals("express", report.issues.get(0).item);
+        assertEquals("mongoose", report.issues.get(1).item);
     }
 
     @Test
-    public void allowsPureJsFullStackPackages() {
-        String pkg = "{\"dependencies\":{\"react\":\"^18.3.1\",\"express\":\"^4.21.2\",\"bcryptjs\":\"^2.4.3\",\"pdf-lib\":\"^1.17.1\"}}";
-        var issues = FullStackCompatibilityHelper.scanPackageJsonContent(pkg);
-        assertTrue(issues.isEmpty());
+    public void flagsServerJsEntryAsBackend() throws Exception {
+        File dir = tmp.newFolder("server-entry");
+        Files.write(new File(dir, "package.json").toPath(), "{\"dependencies\":{\"react\":\"^18.3.1\"}}".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(dir, "server.ts").toPath(), "console.log('server');".getBytes(StandardCharsets.UTF_8));
+        FullStackCompatibilityHelper.ScanReport report = FullStackCompatibilityHelper.checkFrontendCompatibility(dir);
+        assertFalse(report.isCompatible());
+        assertTrue(report.issues.stream().anyMatch(i -> "server.ts".equals(i.item)));
     }
 
     @Test
-    public void ignoresBcryptjsBinEntryInPackageLock() {
-        String lock = "{\"packages\":{\"node_modules/bcryptjs\":{\"version\":\"3.0.3\",\"bin\":{\"bcrypt\":\"bin/bcrypt\"}}}}";
-        var issues = new java.util.ArrayList<FullStackCompatibilityHelper.Issue>();
-        FullStackCompatibilityHelper.scanManifestContent("package-lock.json", lock, issues, new java.util.HashSet<>());
-        assertTrue(issues.isEmpty());
+    public void allowsPureFrontendReactViteProject() throws Exception {
+        File dir = tmp.newFolder("frontend-app");
+        Files.write(
+                new File(dir, "package.json").toPath(),
+                "{\"dependencies\":{\"react\":\"^18.3.1\",\"react-dom\":\"^18.3.1\"},\"devDependencies\":{\"vite\":\"^6.0.0\",\"tailwindcss\":\"^4.0.0\"}}".getBytes(StandardCharsets.UTF_8)
+        );
+        FullStackCompatibilityHelper.ScanReport report = FullStackCompatibilityHelper.checkFrontendCompatibility(dir);
+        assertTrue(report.isCompatible());
+        assertTrue(report.detectedStack.contains("React"));
+        assertTrue(report.detectedStack.contains("Vite"));
     }
 
     @Test
-    public void resolvesViteAndNextScriptsToDirectNodeInvocation() {
+    public void resolvesViteDevScriptToDirectNodeInvocation() {
         assertEquals(
                 "node ./node_modules/vite/bin/vite.js --port 3000 --host 127.0.0.1",
                 FullStackCompatibilityHelper.resolveSafeStartCommand(null, "{\"scripts\":{\"dev\":\"vite\"}}")
         );
-        assertEquals(
-                "node ./node_modules/next/dist/bin/next dev -p 3000 -H 127.0.0.1",
-                FullStackCompatibilityHelper.resolveSafeStartCommand(null, "{\"scripts\":{\"dev\":\"next dev\"}}")
-        );
-    }
-
-    @Test
-    public void deepScanDetectsSourceImportsLineNumbersAndWindowsScriptsRecursively() throws Exception {
-        File root = tmp.newFolder("convertai");
-        File backendUtils = new File(root, "backend/utils");
-        assertTrue(backendUtils.mkdirs());
-        Files.write(
-                new File(root, "package.json").toPath(),
-                "{\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"dev:all\": \"start /B npm run backend\"\n  },\n  \"dependencies\": {\n    \"react\": \"^19.0.0\",\n    \"express\": \"^5.0.0\"\n  }\n}".getBytes(StandardCharsets.UTF_8)
-        );
-        Files.write(
-                new File(backendUtils, "NodeCanvasFactory.js").toPath(),
-                "// PDF renderer\nimport { createCanvas } from 'canvas';\nimport { execSync } from 'child_process';\nexecSync('libreoffice --headless');".getBytes(StandardCharsets.UTF_8)
-        );
-
-        FullStackCompatibilityHelper.ScanReport report = FullStackCompatibilityHelper.deepScanProject(root);
-        assertFalse(report.isCompatible());
-        assertEquals(2, report.filesScanned);
-        assertTrue(report.detectedStack.contains("React"));
-        assertTrue(report.detectedStack.contains("Express"));
-        assertTrue(report.issues.stream().anyMatch(i ->
-                "canvas".equals(i.item)
-                        && i.filePath.contains("NodeCanvasFactory.js")
-                        && i.lineNumber == 2
-                        && i.matchedSnippet.contains("createCanvas")
-        ));
-        assertTrue(report.issues.stream().anyMatch(i -> "libreoffice".equals(i.item) && i.lineNumber == 4));
-        assertTrue(report.issues.stream().anyMatch(i -> "start /B".equals(i.item) && i.lineNumber == 4));
     }
 }

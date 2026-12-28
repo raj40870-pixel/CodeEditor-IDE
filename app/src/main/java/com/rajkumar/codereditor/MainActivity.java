@@ -2492,115 +2492,63 @@ public class MainActivity extends AppCompatActivity {
         }
 
         boolean isDualFolder = (frontendDir != null && backendDir != null);
-        File hybridBackendEntry = null;
-        if (!isDualFolder && new File(projectRoot, "package.json").exists()) {
-            for (String rel : new String[]{"backend/server.js", "backend/index.js", "server/server.js", "server/index.js"}) {
-                File cand = new File(projectRoot, rel);
-                if (cand.exists()) {
-                    hybridBackendEntry = cand;
-                    break;
-                }
-            }
+        File targetFrontend = (frontendDir != null) ? frontendDir : projectRoot;
+
+        if (isDualFolder) {
+            binding.terminalView.appendOutput("\n\u001B[33mℹ️ Dual-folder project detected — Backend is not supported on mobile; running Frontend (" + targetFrontend.getName() + ") only.\u001B[0m\n");
+        } else if (backendDir != null && frontendDir == null) {
+            binding.terminalView.appendOutput("\n\u001B[31m❌ Backend Not Supported on Mobile\u001B[0m\n");
+            binding.terminalView.appendOutput("\u001B[33mBackend servers are officially supported on Laptop/Desktop only. CodeEditor Mobile IDE supports Frontend (React, Vite, HTML/CSS/JS) & 43+ offline languages.\u001B[0m\n");
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Backend Not Supported on Mobile")
+                    .setMessage("Backend / Server projects are officially supported on Laptop/Desktop only.\n\nCodeEditor Mobile IDE supports Frontend projects (React, Vite, HTML/CSS/JS) and 43+ offline languages.")
+                    .setPositiveButton("OK", null)
+                    .show();
+            return;
         }
 
-        // Deep-scan the entire Full-Stack project for desktop-only binaries/addons incompatible with Android.
-        binding.terminalView.appendOutput("\n\u001B[36m🔍 Deep-scanning project files for mobile compatibility...\u001B[0m\n");
+        // Verify the Frontend project does not depend on Backend servers or Desktop-only C++ addons.
+        binding.terminalView.appendOutput("\n\u001B[36m🔍 Checking Frontend compatibility...\u001B[0m\n");
         com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.ScanReport compatReport =
-                com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.deepScanProject(projectRoot, frontendDir, backendDir);
+                com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.checkFrontendCompatibility(targetFrontend);
         if (!compatReport.isCompatible()) {
-            binding.terminalView.appendOutput("\u001B[31m❌ Not Compatible for Mobile — Laptop / Desktop Required\u001B[0m\n");
-            binding.terminalView.appendOutput("\u001B[37m   Scanned: " + compatReport.filesScanned + " files · Stack: " + compatReport.detectedStack + "\u001B[0m\n");
+            binding.terminalView.appendOutput("\u001B[31m❌ Backend / Desktop-Only Project Detected\u001B[0m\n");
             StringBuilder dialogMsg = new StringBuilder();
-            dialogMsg.append("Scanned ").append(compatReport.filesScanned)
-                    .append(" project files (").append(compatReport.detectedStack).append(").\n\n")
-                    .append("This project is NOT officially supported on Android mobile and must be run on a Laptop/Desktop because of:\n\n");
+            dialogMsg.append("Backend servers and desktop-only packages are NOT supported on Android mobile (please run on Laptop/Desktop).\n\n")
+                    .append("CodeEditor Mobile IDE officially supports Frontend projects (React, Vite, HTML/CSS/JS) and 43+ offline languages.\n\nDetected:\n");
             int shown = 0;
             for (com.rajkumar.codereditor.runner.FullStackCompatibilityHelper.Issue issue : compatReport.issues) {
                 String loc = issue.filePath + " (Line " + issue.lineNumber + ")";
                 binding.terminalView.appendOutput("  \u001B[31m• [" + issue.category + "] " + issue.item + "\u001B[0m -> " + loc + "\n");
-                if (issue.matchedSnippet != null && !issue.matchedSnippet.isEmpty()) {
-                    binding.terminalView.appendOutput("    \u001B[37mDetected:\u001B[0m " + issue.matchedSnippet + "\n");
-                }
                 binding.terminalView.appendOutput("    \u001B[33mReason:\u001B[0m " + issue.reason + "\n");
-                if (shown < 6) {
-                    dialogMsg.append("• ").append(issue.item).append(" — ").append(loc).append("\n");
-                    if (issue.matchedSnippet != null && !issue.matchedSnippet.isEmpty()) {
-                        dialogMsg.append("  Code: ").append(issue.matchedSnippet).append("\n");
-                    }
-                    dialogMsg.append("  Reason: ").append(issue.reason).append("\n\n");
+                if (shown < 5) {
+                    dialogMsg.append("• ").append(issue.item).append(" (").append(loc).append(")\n");
                     shown++;
                 }
             }
-            if (compatReport.issues.size() > 6) {
-                dialogMsg.append("...and ").append(compatReport.issues.size() - 6).append(" more (see Terminal for full report).\n\n");
-            }
-            dialogMsg.append("Supported on Mobile: Pure-JS React, Vite, Express.js, Mongoose, Supabase, and Tailwind CSS.");
-            binding.terminalView.appendOutput("\u001B[36mℹ️ Verdict: Officially supported on Laptop/Desktop only (unless desktop-only packages are replaced with pure-JS alternatives).\u001B[0m\n");
             new androidx.appcompat.app.AlertDialog.Builder(this)
-                    .setTitle("Desktop-Only Project Detected")
+                    .setTitle("Backend / Desktop-Only Detected")
                     .setMessage(dialogMsg.toString())
                     .setPositiveButton("OK", null)
                     .show();
             return;
         }
-        binding.terminalView.appendOutput("\u001B[32m✅ Compatibility Scan Passed (" + compatReport.filesScanned + " files · " + compatReport.detectedStack + ")\u001B[0m\n");
+        binding.terminalView.appendOutput("\u001B[32m✅ Frontend Compatibility Passed (" + compatReport.detectedStack + ")\u001B[0m\n");
 
         String npmEnv = "mkdir -p \"$HOME/.bin_cache/npm\" \"$HOME/.bin_cache/tmp\" && export npm_config_cache=\"$HOME/.bin_cache/npm\" npm_config_update_notifier=false; if [ -f \"$PREFIX/etc/tls/cert.pem\" ]; then export SSL_CERT_FILE=\"$PREFIX/etc/tls/cert.pem\" NODE_EXTRA_CA_CERTS=\"$PREFIX/etc/tls/cert.pem\"; fi; ";
-        String fullCmd;
-        boolean needsInstall = false;
-
-        if (isDualFolder) {
-            boolean beInstall = new File(backendDir, "package.json").exists() && !hasValidNodeModules(backendDir);
-            boolean feInstall = !hasValidNodeModules(frontendDir);
-            needsInstall = beInstall || feInstall;
-
-            String beCmd = resolveNodeStartCmd(backendDir);
-            String feCmd = resolveNodeStartCmd(frontendDir);
-            StringBuilder dual = new StringBuilder(npmEnv);
-            if (beInstall) {
-                dual.append("(cd \"").append(backendDir.getAbsolutePath()).append("\" && echo '[Backend] Installing packages...' && npm install --no-audit --no-fund) && ");
-            }
-            if (feInstall) {
-                dual.append("(cd \"").append(frontendDir.getAbsolutePath()).append("\" && echo '[Frontend] Installing packages...' && npm install --no-audit --no-fund) && ");
-            }
-            dual.append("(cd \"").append(backendDir.getAbsolutePath()).append("\" && chmod -R 755 node_modules/.bin 2>/dev/null; ").append(beCmd).append(" 2>&1 | sed 's/^/[Backend] /') & ");
-            dual.append("(cd \"").append(frontendDir.getAbsolutePath()).append("\" && chmod -R 755 node_modules/.bin 2>/dev/null; ").append(feCmd).append(" 2>&1 | sed 's/^/[Frontend] /') & wait");
-            fullCmd = dual.toString();
-            binding.terminalView.appendOutput("\n\u001B[36m🚀 Starting Dual Full-Stack (Backend: " + backendDir.getName() + " + Frontend: " + frontendDir.getName() + ")...\u001B[0m\n");
-        } else {
-            String pkgJson = readTextSafe(new File(projectRoot, "package.json"));
-            needsInstall = !hasValidNodeModules(projectRoot);
-            String startCmd = resolveNodeStartCmd(projectRoot);
-            if (pkgJson.contains("\"concurrently \\\"node server.js\\\"")) {
-                try {
-                    String fixedPkg = pkgJson.replace(
-                            "\"dev\": \"concurrently \\\"node server.js\\\" \\\"vite --port 3000 --host 127.0.0.1\\\"\"",
-                            "\"dev\": \"node ./node_modules/concurrently/dist/bin/concurrently.js \\\"node server.js\\\" \\\"node ./node_modules/vite/bin/vite.js --port 3000 --host 127.0.0.1\\\"\""
-                    );
-                    java.nio.file.Files.write(new File(projectRoot, "package.json").toPath(),
-                            fixedPkg.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                } catch (Exception ignored) {}
-            }
-            String installPrefix = needsInstall ? "npm install --no-audit --no-fund && " : "";
-            if (hybridBackendEntry != null) {
-                String relBackend = projectRoot.toURI().relativize(hybridBackendEntry.toURI()).getPath();
-                String combinedStart = "(node \"" + relBackend + "\" 2>&1 | sed 's/^/[Backend] /') & (" + startCmd + " 2>&1 | sed 's/^/[Frontend] /') & wait";
-                fullCmd = npmEnv + installPrefix + "(chmod -R 755 node_modules/.bin 2>/dev/null || true) && " + combinedStart;
-                binding.terminalView.appendOutput("\n\u001B[36m🚀 Starting Hybrid Full-Stack (" + projectRoot.getName() + " + " + relBackend + ")...\u001B[0m\n");
-            } else {
-                fullCmd = npmEnv + installPrefix + "(chmod -R 755 node_modules/.bin 2>/dev/null || true) && " + startCmd;
-                binding.terminalView.appendOutput("\n\u001B[36m🚀 Starting Full-Stack Project (" + projectRoot.getName() + ")...\u001B[0m\n");
-            }
-        }
+        boolean needsInstall = !hasValidNodeModules(targetFrontend);
+        String startCmd = resolveNodeStartCmd(targetFrontend);
+        String installPrefix = needsInstall ? "npm install --no-audit --no-fund && " : "";
+        String fullCmd = npmEnv + installPrefix + "(chmod -R 755 node_modules/.bin 2>/dev/null || true) && " + startCmd;
+        binding.terminalView.appendOutput("\n\u001B[36m🚀 Starting Frontend Project (" + targetFrontend.getName() + ")...\u001B[0m\n");
 
         binding.terminalView.appendOutput("\u001B[32m$ " + fullCmd + "\u001B[0m\n");
         if (needsInstall) {
             binding.terminalView.appendOutput("\u001B[33m📦 Step 1/2: Installing npm packages from registry.npmjs.org...\u001B[0m\n");
         }
 
-        File launchDir = isDualFolder ? (projectRoot.getParentFile() != null && projectRoot.equals(frontendDir) ? projectRoot.getParentFile() : projectRoot) : projectRoot;
-        DevServerForegroundService.startBackendServer(this, fullCmd, launchDir.getAbsolutePath(), 3000);
-        waitForPortAndOpenPreview(frontendDir != null ? frontendDir : projectRoot, new int[]{3000, 3001, 5173}, needsInstall ? 150000L : 45000L, previewOpened);
+        DevServerForegroundService.startBackendServer(this, fullCmd, targetFrontend.getAbsolutePath(), 3000);
+        waitForPortAndOpenPreview(targetFrontend, new int[]{3000, 3001, 5173}, needsInstall ? 150000L : 45000L, previewOpened);
     }
 
     private boolean hasValidNodeModules(File dir) {
