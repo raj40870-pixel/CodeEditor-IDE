@@ -462,7 +462,7 @@
                     android:background="@drawable/bg_pro_card"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="3dp"
-                    android:text="FULL-STACK • 43+"
+                    android:text="43+ LANGUAGES"
                     android:textColor="#4CAF50"
                     android:textSize="10.5sp"
                     android:textStyle="bold"

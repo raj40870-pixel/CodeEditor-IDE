@@ -6,8 +6,8 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 [![Platform](https://img.shields.io/badge/Platform-Android%20(arm64--v8a)-green.svg)]()
 [![Latest Release](https://img.shields.io/badge/Release-v1.43.1_Live-brightgreen.svg)](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk)
 [![Indus Appstore](https://img.shields.io/badge/Indus_Appstore-Published-blue.svg)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
-[![Upcoming](https://img.shields.io/badge/Upcoming-v1.43.2_(Full--Stack_%26_Web_Sandbox)-yellow.svg)](CHANGELOG.md)
-[![Languages](https://img.shields.io/badge/Languages-43%2B_%2B_Full--Stack-brightgreen.svg)]()
+[![Upcoming](https://img.shields.io/badge/Upcoming-v1.43.2_(Offline_Web_Sandbox_%26_DevTools)-yellow.svg)](CHANGELOG.md)
+[![Languages](https://img.shields.io/badge/Languages-43%2B_Offline-brightgreen.svg)]()
 
 ---
 
@@ -27,10 +27,8 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
   - **Highlights:** 64-bit-only `arm64-v8a`, AI terminal confirmation guard, pre-flight storage checks, `stderr` visibility, and Scala/Vala/D/C#/Bun fixes.
 - **Previous APK (`v1.43`, `versionCode = 40`):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`) — Available on GitHub Releases.
 - **Upcoming Version (`v1.43.2`, `versionCode = 42` — In Active Testing, Not Yet Published):**
-  - **Frontend Runner (React + Vite) & Compatibility Guard:** Run pure React + Vite frontend apps directly on Android (`node ./node_modules/vite/bin/vite.js` on `:3000`, with PRoot internal `node_modules` bind-mounting for `/storage/emulated/0`). Automatically detects Backend servers (`express`, `mongoose`, `server.js`) and desktop-only C++ addons (`canvas`, `sharp`, `puppeteer`) with a clear Laptop/Desktop notice.
-  - **NovaStudio Full-Stack Starter (`React 18 + Vite + Express`):** Built-in starter project with `src/App.jsx`, `server.js`, `package.json`, JSX/TSX syntax highlighting, and official React Atom logo.
   - **Built-in Offline Web Sandbox (Zero Python Needed):** `LocalWebServer` (`127.0.0.1:8080`) + full-screen `Theme_Black_NoTitleBar` preview with `displayCutout` insets, Console `✕` close button, **Pro DevTools API/Network (`fetch` & `XHR`) + JS Error Inspector**, Mobile/Desktop toggle, and scrollable HTML Source viewer.
-  - **45 Languages/Stacks & UI Polish:** Fixed Java paste/import case-corruption (`JavaCaseHelper` & `saveCurrentFile`), fixed `.scm` Guile template routing, mapped all 43+ language vector logos in Explorer/Tabs (`LanguageBadgeHelper`), added `React (JSX)` & `Full-Stack (React + Express)` to `ProGuidesDialogHelper`, green AI Send button, and theme accent sync across all open tabs.
+  - **43+ Languages & UI Polish:** Fixed Java paste/import case-corruption (`JavaCaseHelper` & `saveCurrentFile`), fixed `.scm` Guile template routing, mapped all 43+ language vector logos in Explorer/Tabs (`LanguageBadgeHelper`), green AI Send button, and theme accent sync across all open tabs.
 
 ---
 
@@ -45,15 +43,15 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 
 ---
 
-## 🛠️ 45 Supported Languages & Stacks (`43 Live in v1.43.1 · +2 Full-Stack in Upcoming v1.43.2`)
+## 🛠️ 43 Supported Offline Languages (`v1.43.1` · Enhanced in `v1.43.2`)
 
-| Category | Languages / Stacks |
+| Category | Languages |
 | :--- | :--- |
 | **Core & Systems** | C, C++, Rust, Go, C# (Mono), Bash / Shell, NASM Assembly, Zig |
 | **JVM, Web & Scripting** | Java (OpenJDK 21), Kotlin, Scala 3, Groovy, Python 3, Node.js, TypeScript (Deno), Bun, PHP, Ruby, Lua, Perl, HTML5 / CSS3 / JavaScript (ES2024) |
 | **Modern, Mobile & Functional** | Dart, Swift, D (LDC), Nim, Crystal, Vala, Gleam, Elixir, Erlang, Racket, Prolog, Scheme (Guile), Common Lisp (SBCL) |
 | **Classic, Scientific & Shells** | Fortran (LFortran), GNU Octave, GnuCOBOL, GNU Forth (Gforth), Tcl, GNU AWK, PowerShell (`pwsh`), Zsh, Fish |
-| **Frontend & Web *(Upcoming `v1.43.2`)*** | React (`JSX` / `TSX`), Vite Dev Server (`:3000`), Offline Web Sandbox (`:8080`) |
+| **Web Preview *(Upcoming `v1.43.2`)*** | Built-in Offline Web Sandbox (`:8080` HTML5 / CSS3 / JS + Pro DevTools Console) |
 
 ---
 

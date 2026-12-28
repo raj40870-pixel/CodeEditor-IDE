@@ -93,9 +93,7 @@ public class ProGuidesDialogHelper {
             {"PowerShell", "script.ps1", "#569CD6", "PS1", "powershell", R.drawable.ic_logo_powershell},
             {"Zsh", "script.zsh", "#6EE7B7", "ZSH", "bash/bash-original", R.drawable.ic_logo_shell},
             {"Fish", "script.fish", "#98C379", "FSH", "bash/bash-original", R.drawable.ic_logo_shell},
-            {"GNU Octave", "main.m", "#E5C07B", "OCT", "", R.drawable.ic_logo_octave},
-            {"React (JSX)", "App.jsx", "#61DAFB", "JSX", "react", R.drawable.ic_logo_react},
-            {"Full-Stack (React + Express)", "package.json", "#38BDF8", "FS", "react", R.drawable.ic_logo_react}
+            {"GNU Octave", "main.m", "#E5C07B", "OCT", "", R.drawable.ic_logo_octave}
     };
 
     public static void showLanguageAndSqlGuide(Context context) {

@@ -818,7 +818,17 @@ public class MainActivity extends AppCompatActivity {
             }
 
             if (currentProject == null || currentProject.path.contains("Download") || !new File(currentProject.path).exists()) {
-                openNovaFullStackStarter(false);
+                File defaultDir = new File(termuxEnv.getProjectsPath(), "MyWorkspace");
+                if (!defaultDir.exists()) defaultDir.mkdirs();
+                File defaultFile = new File(defaultDir, "index.html");
+                if (!defaultFile.exists()) {
+                    try (FileWriter fw = new FileWriter(defaultFile)) {
+                        fw.write(TemplateManager.getTemplate("index.html"));
+                    } catch (Exception ignored) {}
+                }
+                currentProject = new Project("MyWorkspace", "Web", defaultDir.getAbsolutePath());
+                updateAppTitle(currentProject.language);
+                loadProject(currentProject);
             } else {
                 updateAppTitle(currentProject.language);
                 loadProject(currentProject);
@@ -1091,41 +1101,21 @@ public class MainActivity extends AppCompatActivity {
         PopupMenu popup = new PopupMenu(this, anchor);
         boolean isLinuxInstalled = com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.isInstalled(this);
         popup.getMenu().add(0, 1, 0, ">_ Open Terminal");
-        popup.getMenu().add(0, 13, 1, DevServerForegroundService.isBackendRunning()
-                ? "⏹️ Stop Full-Stack Server" : "🚀 Run Full-Stack (npm run dev)");
-        popup.getMenu().add(0, 2, 2, isLinuxInstalled ? "⚡ Reinstall Linux Environment" : "⚡ Install Linux Environment");
-        popup.getMenu().add(0, 3, 3, "🎨 Editor Settings & Themes");
-        popup.getMenu().add(0, 12, 4, "🔐 GitHub Token Vault");
-        popup.getMenu().add(0, 4, 5, "🛠️ Compiler Setup Guide");
-        popup.getMenu().add(0, 11, 6, "📋 Languages & File Names (43+)");
-        popup.getMenu().add(0, 5, 7, "📜 Open Source Licenses & Credits");
-        popup.getMenu().add(0, 6, 8, "ℹ️ About Code Editor");
-        popup.getMenu().add(0, 7, 9, "🔄 Restart");
-        popup.getMenu().add(0, 10, 10, "🌐 Official Website");
-        popup.getMenu().add(0, 9, 11, "🔎 Check Latest Version");
+        popup.getMenu().add(0, 2, 1, isLinuxInstalled ? "⚡ Reinstall Linux Environment" : "⚡ Install Linux Environment");
+        popup.getMenu().add(0, 3, 2, "🎨 Editor Settings & Themes");
+        popup.getMenu().add(0, 12, 3, "🔐 GitHub Token Vault");
+        popup.getMenu().add(0, 4, 4, "🛠️ Compiler Setup Guide");
+        popup.getMenu().add(0, 11, 5, "📋 Languages & File Names (43+)");
+        popup.getMenu().add(0, 5, 6, "📜 Open Source Licenses & Credits");
+        popup.getMenu().add(0, 6, 7, "ℹ️ About Code Editor");
+        popup.getMenu().add(0, 7, 8, "🔄 Restart");
+        popup.getMenu().add(0, 10, 9, "🌐 Official Website");
+        popup.getMenu().add(0, 9, 10, "🔎 Check Latest Version");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
                     drawerLayout.closeDrawer(GravityCompat.START);
                     switchMainTab(MainTab.TERMINAL);
-                    break;
-                case 13:
-                    drawerLayout.closeDrawer(GravityCompat.START);
-                    if (DevServerForegroundService.isBackendRunning()) {
-                        DevServerForegroundService.stopBackend(this);
-                        binding.terminalView.appendOutput("\n\u001B[33m⏹️ Full-Stack Server stopped.\u001B[0m\n");
-                        Toast.makeText(this, "Full-Stack Server stopped", Toast.LENGTH_SHORT).show();
-                    } else {
-                        File fsRoot = findPackageJsonRoot(currentProject != null ? new File(currentProject.path) : null);
-                        if (fsRoot == null && currentFile != null) {
-                            fsRoot = findPackageJsonRoot(currentFile.getParentFile());
-                        }
-                        if (fsRoot == null) {
-                            openNovaFullStackStarter(false);
-                            fsRoot = new File(termuxEnv.getProjectsPath(), "NovaFullStack");
-                        }
-                        runFullStackProject(fsRoot);
-                    }
                     break;
                 case 2:
                     showBootstrapInstallDialog();
@@ -1748,12 +1738,11 @@ public class MainActivity extends AppCompatActivity {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("CodeEditor IDE v" + BuildConfig.VERSION_NAME)
                 .setMessage("An open-source, Linux-powered Android IDE (aarch64) with zero root required.\n\n" +
-                        "• 43+ Supported Offline Languages, Compilers & Full-Stack:\n" +
+                        "• 43+ Supported Offline Languages & Compilers:\n" +
                         "  - Systems: C, C++, Rust, Go, Zig, Nim, Crystal, Fortran, NASM, D (LDC), COBOL\n" +
                         "  - JVM & Mobile: Java (OpenJDK 21), Kotlin, Groovy, Scala 3, Swift, Dart\n" +
-                        "  - Web & Full-Stack: React (JSX), Express (Node.js), TypeScript, Deno, Bun, Python 3, PHP, Ruby, Lua, Perl, Tcl, AWK, GNU Octave, HTML/CSS/JS\n" +
+                        "  - Web & Scripting: Node.js, TypeScript, Deno, Bun, Python 3, PHP, Ruby, Lua, Perl, Tcl, AWK, GNU Octave, HTML/CSS/JS\n" +
                         "  - Functional & Shells: Elixir, Erlang, Racket, Scheme (Guile), Common Lisp (SBCL), Forth, Gleam, Vala, Prolog, C# (Mono), Bash, Zsh, Fish, PowerShell\n\n" +
-                        "• Full-Stack Dev Runner (npm install + npm run dev for React + Express)\n" +
                         "• Built-in Offline Web Sandbox (:8080 Localhost HTML/CSS/JS Server, DevTools Console, Mobile/Desktop & Source)\n" +
                         "• Built-in BYOK AI Coding Assistant (Encrypted AndroidKeyStore)\n" +
                         "• Flat-Dark Git & GitHub Integration (Clone, Pull, Commit, Push)\n" +
@@ -1932,10 +1921,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void createStarterFileFromPicker(String fileName) {
-        if ("App.jsx".equalsIgnoreCase(fileName) || "package.json".equalsIgnoreCase(fileName)) {
-            openNovaFullStackStarter(true);
-            return;
-        }
         try {
             File baseDir = currentProject != null ? new File(currentProject.path) : new File(termuxEnv.getProjectsPath());
             if (!baseDir.exists()) baseDir.mkdirs();
@@ -2125,14 +2110,6 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        File fullStackRoot = findPackageJsonRoot(localFile != null ? localFile.getParentFile() : null);
-        if (fullStackRoot != null && (lowerName.endsWith(".jsx") || lowerName.endsWith(".tsx")
-                || lowerName.endsWith(".css") || lowerName.equals("package.json")
-                || lowerName.equals("vite.config.js") || lowerName.equals("server.js")
-                || lowerName.equals("index.html"))) {
-            runFullStackProject(fullStackRoot);
-            return;
-        }
         if (!lowerName.endsWith(".html") && !lowerName.endsWith(".htm")) {
             switchMainTab(MainTab.TERMINAL);
         }
