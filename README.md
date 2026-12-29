@@ -1,12 +1,12 @@
 # CodeEditor IDE - Mobile Coding 🚀
 
-An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 programming languages live in v1.43.1**, a built-in Termux Linux terminal, on-demand SHA-256-verified compiler/toolchain installation, flat-dark Git & GitHub integration, a Pro Multi-Tab Developer Browser, and a privacy-first BYOK AI Coding Assistant.
+An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43+ programming languages offline in v1.43.2**, a universal **SmartFixer** auto-healing engine, a built-in Termux Linux terminal, on-demand SHA-256-verified compiler/toolchain installation, flat-dark Git & GitHub integration, an Offline Web Sandbox (`:8080`) with Pro DevTools, and a privacy-first BYOK AI Coding Assistant.
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%20(arm64--v8a)-green.svg)]()
-[![Latest Release](https://img.shields.io/badge/Release-v1.43.1_Live-brightgreen.svg)](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk)
-[![Indus Appstore](https://img.shields.io/badge/Indus_Appstore-Published-blue.svg)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
-[![Upcoming](https://img.shields.io/badge/Upcoming-v1.43.2_(Offline_Web_Sandbox_%26_DevTools)-yellow.svg)](CHANGELOG.md)
+[![Latest Release](https://img.shields.io/badge/GitHub_Release-v1.43.2_Final-brightgreen.svg)](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.2.final.apk)
+[![Indus Appstore](https://img.shields.io/badge/Indus_Appstore-v1.43.1_Live_(v1.43.2_Upcoming)-blue.svg)](https://www.phonepeappstore.com/apps/education/code-editor/app.code.editor/?page=details&id=app.code.editor)
+[![SmartFixer](https://img.shields.io/badge/SmartFixer-43%2B_Auto--Healer-blueviolet.svg)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/Languages-43%2B_Offline-brightgreen.svg)]()
 
 ---
@@ -20,21 +20,22 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 
 ---
 
-## 📦 Releases & Upcoming Build (`v1.43.1` Live · `v1.43.2` Upcoming)
+## 📦 Releases (`v1.43.2 Final` on GitHub · `v1.43.1` on Indus Appstore)
 
-- **Latest Live APK (`v1.43.1`, `versionCode = 41` — Live):** [`CodeEditor-v1.43.1.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.final.apk) (`3,557,231 bytes` / `3.39 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Published & Live on Indus Appstore (Dec 22, 2026) and GitHub Releases.**
-  - **SHA-256:** `782B00DA7EE97AA3FE77963FB9CF3EF1E4255BD3D3FC434D0C0E3068465C59E2`
-  - **Highlights:** 64-bit-only `arm64-v8a`, AI terminal confirmation guard, pre-flight storage checks, `stderr` visibility, and Scala/Vala/D/C#/Bun fixes.
-- **Previous APK (`v1.43`, `versionCode = 40`):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`) — Available on GitHub Releases.
-- **Upcoming Version (`v1.43.2`, `versionCode = 42` — In Active Testing, Not Yet Published):**
+- **Latest Final APK (`v1.43.2`, `versionCode = 42`):** [`CodeEditor-v1.43.2.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.2.final.apk) (`3,655,068 bytes` / `3.49 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Available on GitHub Releases (Dec 29, 2026), Upcoming on Indus Appstore.**
+  - **SHA-256:** `9A1B88DD6D09AA1419A274F0003CB3D24FED9E961E9A4C718FA7CC79D4EB85C1`
+  - **SmartFixer 43-Language Auto-Healer:** Pre-run prevention, per-language self-learning (`SharedPreferences`), automatic linker (`-lm`/`-lpthread`/`-ldl`), permission (`chmod`), `TMPDIR`, `LD_LIBRARY_PATH`, and `PATH` healing with strict user syntax error guardrails.
   - **Built-in Offline Web Sandbox (Zero Python Needed):** `LocalWebServer` (`127.0.0.1:8080`) + full-screen `Theme_Black_NoTitleBar` preview with `displayCutout` insets, Console `✕` close button, **Pro DevTools API/Network (`fetch` & `XHR`) + JS Error Inspector**, Mobile/Desktop toggle, and scrollable HTML Source viewer.
   - **43+ Languages & UI Polish:** Fixed Java paste/import case-corruption (`JavaCaseHelper` & `saveCurrentFile`), fixed `.scm` Guile template routing, mapped all 43+ language vector logos in Explorer/Tabs (`LanguageBadgeHelper`), green AI Send button, and theme accent sync across all open tabs.
+- **Previous APK (`v1.43.1`, `versionCode = 41`):** [`CodeEditor-v1.43.1.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.apk) (`3,557,231 bytes` / `3.39 MB`, `arm64-v8a`) — **Live on Indus Appstore & GitHub Releases.**
+  - **SHA-256:** `782B00DA7EE97AA3FE77963FB9CF3EF1E4255BD3D3FC434D0C0E3068465C59E2`
+- **Previous APK (`v1.43`, `versionCode = 40`):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`) — Available on GitHub Releases.
 
 ---
 
-## ✨ Key Features (`v1.43.1`)
+## ✨ Key Features (`v1.43.2`)
 
-- **43 Live Programming Languages** — Write, compile, and run code natively on Android (`arm64-v8a` / `aarch64`) with zero root required and one-tap auto-toolchain setup.
+- **43+ Offline Programming Languages + SmartFixer** — Write, compile, and run code natively on Android (`arm64-v8a` / `aarch64`) with zero root required, one-tap auto-toolchain setup, and automatic environment/linker self-healing.
 - **Built-in BYOK AI Coding Assistant** — ChatGPT-style interface using your own API key (Gemini, OpenAI, Groq, OpenRouter, or Custom) encrypted locally via `AndroidKeyStore` (`AES-256-GCM`), with live working-model verification, persisted model selector, smart quota detection, voice-to-text mic, **Image (`JPG`/`PNG`/`WebP`), PDF, PPTX & text/code attachments**, saved chat history, and workspace-scoped coding/terminal tools with terminal confirmation guard.
 - **Pro Multi-Tab Developer Browser** — Chrome-style tab switcher, `:8080` Live Dev Server (**HTML, CSS & JavaScript — Python Server**), Mobile/Desktop viewport toggle, and built-in **Developer Console** (live JS execution + HTML Source viewer).
 - **Built-in Termux Linux Terminal** — Real `aarch64` Linux shell environment with `bash`, environment variables, interactive `stdin`/`stdout`, and clear `stderr` visibility.
@@ -43,7 +44,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 
 ---
 
-## 🛠️ 43 Supported Offline Languages (`v1.43.1` · Enhanced in `v1.43.2`)
+## 🛠️ 43+ Supported Offline Languages (`v1.43.2 Final`)
 
 | Category | Languages |
 | :--- | :--- |
@@ -51,7 +52,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 | **JVM, Web & Scripting** | Java (OpenJDK 21), Kotlin, Scala 3, Groovy, Python 3, Node.js, TypeScript (Deno), Bun, PHP, Ruby, Lua, Perl, HTML5 / CSS3 / JavaScript (ES2024) |
 | **Modern, Mobile & Functional** | Dart, Swift, D (LDC), Nim, Crystal, Vala, Gleam, Elixir, Erlang, Racket, Prolog, Scheme (Guile), Common Lisp (SBCL) |
 | **Classic, Scientific & Shells** | Fortran (LFortran), GNU Octave, GnuCOBOL, GNU Forth (Gforth), Tcl, GNU AWK, PowerShell (`pwsh`), Zsh, Fish |
-| **Web Preview *(Upcoming `v1.43.2`)*** | Built-in Offline Web Sandbox (`:8080` HTML5 / CSS3 / JS + Pro DevTools Console) |
+| **Web Sandbox (`:8080`)** | Built-in Offline Web Sandbox (`:8080` HTML5 / CSS3 / JS + Pro DevTools Console) |
 
 ---
 
