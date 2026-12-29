@@ -7,6 +7,9 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 ## CodeEditor v1.43.2 — Final Release (SmartFixer, Offline Web Sandbox & Pro DevTools)
 **Status:** Available on GitHub Releases (Dec 29, 2026) · Upcoming on Indus Appstore (`versionCode = 42`) · SHA-256: `9A1B88DD6D09AA1419A274F0003CB3D24FED9E961E9A4C718FA7CC79D4EB85C1`
 
+- **GitHub Token Vault Sync, Create Repo & Remote Picker (`GitHubController.java`):**
+  - Fixed Token Vault → GitHub tab auto-verification so saving a PAT in `GitHub Token Vault` immediately connects and loads `@username` + repositories.
+  - Added in-app **Create GitHub Repository** (`POST /user/repos` with Public/Private option) and a **Remote Repo Picker** on Push/Pull when a local project has no `origin` remote configured yet.
 - **SmartFixer 43-Language Auto-Healer & Linker Fixes:**
   - Added `SmartFixer.java` with pre-run prevention, per-language `SharedPreferences` self-learning, loop-proof fix tracking (`MAX_DISTINCT_FIXES = 2`), and strict user syntax error / `exitCode == 130` guardrails.
   - Added default `-lm` math linker flag in `CRunner.java` and `CppRunner.java` so `<math.h>`/`<cmath>` symbols (`pow`, `sqrt`, `sin`) compile cleanly on first run.
