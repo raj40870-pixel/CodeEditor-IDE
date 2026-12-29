@@ -617,10 +617,10 @@ public class GitHubController {
             promptGitInit(workDir);
             return;
         }
-        if (!hasOriginRemote(workDir)) {
-            showConnectRemoteDialog(workDir, "Push", this::performPush);
-            return;
-        }
+        showConnectRemoteDialog(workDir, "Push", () -> executePushNow(workDir));
+    }
+
+    private void executePushNow(String workDir) {
         setBusyStatus("Pushing to origin...", "Running git push -u origin HEAD...");
         runGitCommand("git push -u origin HEAD", workDir, true, (exitCode, output) -> {
             binding.tvGitChangesHeader.setText(exitCode == 0 ? "Push Succeeded" : "Push Failed (" + exitCode + ")");
@@ -637,10 +637,10 @@ public class GitHubController {
             return;
         }
 
-        if (!hasOriginRemote(workDir)) {
-            showConnectRemoteDialog(workDir, "Commit & Push", this::performCommitAndPush);
-            return;
-        }
+        showConnectRemoteDialog(workDir, "Commit & Push", () -> executeCommitAndPushNow(workDir));
+    }
+
+    private void executeCommitAndPushNow(String workDir) {
 
         String msg = binding.etGitCommitMsg.getText().toString().trim();
         if (msg.isEmpty()) {
