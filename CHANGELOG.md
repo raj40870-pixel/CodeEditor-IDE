@@ -5,7 +5,7 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 ---
 
 ## CodeEditor v1.43.2 — Final Release (SmartFixer, Offline Web Sandbox & Pro DevTools)
-**Status:** Available on GitHub Releases (Dec 29, 2026) · Upcoming on Indus Appstore (`versionCode = 42`) · SHA-256: `9A1B88DD6D09AA1419A274F0003CB3D24FED9E961E9A4C718FA7CC79D4EB85C1`
+**Status:** Available on GitHub Releases (Dec 29, 2026) · Upcoming on Indus Appstore (`versionCode = 42`) · SHA-256: `A0E256E7B47CB7D8B16C78466DF21347B7F5271BDBD35293B6CBD5D62E3EB9AD`
 
 - **GitHub Token Vault Sync, Create Repo & Remote Picker (`GitHubController.java`):**
   - Fixed Token Vault → GitHub tab auto-verification so saving a PAT in `GitHub Token Vault` immediately connects and loads `@username` + repositories.
