@@ -422,6 +422,29 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void runTerminalCommand(String command, String workingDir) {
+        runTerminalCommandInternal(command, workingDir, null);
+    }
+
+    private void runTerminalCommandWithSmartFix(String langName, String command, String workingDir, java.util.Set<String> appliedFixes) {
+        runTerminalCommandInternal(command, workingDir, () -> runOnUiThread(() -> {
+            if (terminalSession == null) return;
+            int exitCode = terminalSession.getLastExitCode();
+            if (exitCode == 0) {
+                com.rajkumar.codereditor.runner.SmartFixer.recordSuccess(this, langName, appliedFixes);
+                return;
+            }
+            String out = terminalSession.getLastOutput();
+            com.rajkumar.codereditor.runner.SmartFixer.FixResult fix =
+                    com.rajkumar.codereditor.runner.SmartFixer.analyzeAndFix(command, exitCode, out, appliedFixes);
+            if (fix != null) {
+                appliedFixes.add(fix.fixId);
+                binding.terminalView.appendOutput("\u001B[36m⚡ SmartFixer: " + fix.description + ", re-running...\u001B[0m\n");
+                runTerminalCommandWithSmartFix(langName, fix.patchedCommand, workingDir, appliedFixes);
+            }
+        }));
+    }
+
+    private void runTerminalCommandInternal(String command, String workingDir, Runnable onComplete) {
         if (command != null && (command.contains("pkg ") || command.contains("apt ") || command.contains("dpkg "))) {
             termuxEnv.clearAptLocks();
         }
@@ -430,7 +453,7 @@ public class MainActivity extends AppCompatActivity {
             if (termuxEnv != null && termuxEnv.isProotAvailable() && command != null && !command.startsWith("pkill")) {
                 finalCmd = termuxEnv.wrapWithProot(command, workingDir);
             }
-            terminalSession.execute(finalCmd, workingDir, null);
+            terminalSession.execute(finalCmd, workingDir, onComplete);
         }
     }
 
@@ -2310,9 +2333,10 @@ public class MainActivity extends AppCompatActivity {
             cmd.append(runner.getRunCommand(runFile));
         }
 
+        String preparedCmd = com.rajkumar.codereditor.runner.SmartFixer.prepareCommand(this, langName, cmd.toString());
         binding.terminalView.appendOutput("\u001B[36m⚙️ Compiling & Executing " + runFile + "...\u001B[0m\n");
-        binding.terminalView.appendOutput("\u001B[32m$ " + cmd.toString() + "\u001B[0m\n");
-        runTerminalCommand(cmd.toString(), workingDir);
+        binding.terminalView.appendOutput("\u001B[32m$ " + preparedCmd + "\u001B[0m\n");
+        runTerminalCommandWithSmartFix(langName, preparedCmd, workingDir, new java.util.HashSet<>());
 
         // Rebuild file tree after compilation (binary files like .out/.class are filtered out)
         binding.terminalView.postDelayed(() -> {

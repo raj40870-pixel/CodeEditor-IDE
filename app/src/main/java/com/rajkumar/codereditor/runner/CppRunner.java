@@ -18,7 +18,7 @@ public class CppRunner implements LanguageRunner {
 
     @Override
     public String getCompileCommand(String sourcePath, String outputPath) {
-        return "mkdir -p \"$HOME/.bin_cache\" && clang++ -std=c++17 \"" + sourcePath + "\" -o \"" + outputPath + "\" && chmod +x \"" + outputPath + "\"";
+        return "mkdir -p \"$HOME/.bin_cache\" && clang++ -std=c++17 \"" + sourcePath + "\" -lm -o \"" + outputPath + "\" && chmod +x \"" + outputPath + "\"";
     }
 
     @Override
