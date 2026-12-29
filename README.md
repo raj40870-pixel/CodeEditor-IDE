@@ -23,7 +23,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43+ p
 ## 📦 Releases (`v1.43.2 Final` on GitHub · `v1.43.1` on Indus Appstore)
 
 - **Latest Final APK (`v1.43.2`, `versionCode = 42`):** [`CodeEditor-v1.43.2.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.2.final.apk) (`3,659,164 bytes` / `3.49 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Available on GitHub Releases (Dec 29, 2026), Upcoming on Indus Appstore.**
-  - **SHA-256:** `A0E256E7B47CB7D8B16C78466DF21347B7F5271BDBD35293B6CBD5D62E3EB9AD`
+  - **SHA-256:** `9E925EE9749AC0B00678952A94AA7B87E1F24E2C9F6C964057FDCEEB1D6906FB`
   - **SmartFixer 43-Language Auto-Healer:** Pre-run prevention, per-language self-learning (`SharedPreferences`), automatic linker (`-lm`/`-lpthread`/`-ldl`), permission (`chmod`), `TMPDIR`, `LD_LIBRARY_PATH`, and `PATH` healing with strict user syntax error guardrails.
   - **Built-in Offline Web Sandbox (Zero Python Needed):** `LocalWebServer` (`127.0.0.1:8080`) + full-screen `Theme_Black_NoTitleBar` preview with `displayCutout` insets, Console `✕` close button, **Pro DevTools API/Network (`fetch` & `XHR`) + JS Error Inspector**, Mobile/Desktop toggle, and scrollable HTML Source viewer.
   - **43+ Languages & UI Polish:** Fixed Java paste/import case-corruption (`JavaCaseHelper` & `saveCurrentFile`), fixed `.scm` Guile template routing, mapped all 43+ language vector logos in Explorer/Tabs (`LanguageBadgeHelper`), green AI Send button, and theme accent sync across all open tabs.
