@@ -761,8 +761,11 @@ public class GitHubController {
         setBusyStatus("Connecting Remote...", "Linking " + extractRepoName(cloneUrl) + "...");
         runGitCommand(cmd, workDir, false, (code, out) -> {
             if (code == 0) {
-                refreshStatus();
-                if (onRemoteReady != null) onRemoteReady.run();
+                if (onRemoteReady != null) {
+                    onRemoteReady.run();
+                } else {
+                    refreshStatus();
+                }
             } else {
                 Toast.makeText(activity, "Failed to attach remote: " + out, Toast.LENGTH_SHORT).show();
             }
