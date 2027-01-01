@@ -21,18 +21,6 @@ public class LocalTerminalSession implements TerminalSession {
     private OutputListener outputListener;
     private volatile boolean isBusy = false;
     private String initError = null;
-    private volatile int lastExitCode = 0;
-    private final StringBuilder lastOutputBuffer = new StringBuilder();
-
-    public int getLastExitCode() {
-        return lastExitCode;
-    }
-
-    public String getLastOutput() {
-        synchronized (lastOutputBuffer) {
-            return lastOutputBuffer.toString();
-        }
-    }
 
     public LocalTerminalSession(String shell, String cwd, Map<String, String> environment) {
         this.defaultShell = shell;
@@ -82,10 +70,6 @@ public class LocalTerminalSession implements TerminalSession {
         }
 
         isBusy = true;
-        lastExitCode = 0;
-        synchronized (lastOutputBuffer) {
-            lastOutputBuffer.setLength(0);
-        }
 
         new Thread(() -> {
             try {
@@ -153,11 +137,6 @@ public class LocalTerminalSession implements TerminalSession {
                     int read;
                     while ((read = reader.read(buf)) != -1) {
                         String chunk = new String(buf, 0, read);
-                        synchronized (lastOutputBuffer) {
-                            if (lastOutputBuffer.length() < 16384) {
-                                lastOutputBuffer.append(chunk);
-                            }
-                        }
                         if (outputListener != null) {
                             outputListener.onOutput(chunk);
                         }
@@ -165,7 +144,6 @@ public class LocalTerminalSession implements TerminalSession {
                 }
 
                 int exitCode = activeProcess.waitFor();
-                lastExitCode = exitCode;
                 long elapsedMs = System.currentTimeMillis() - startMs;
                 double elapsedSec = elapsedMs / 1000.0;
                 String timeFormatted = String.format(java.util.Locale.US, "%.2fs", elapsedSec);
@@ -179,16 +157,10 @@ public class LocalTerminalSession implements TerminalSession {
                 }
 
             } catch (Exception e) {
-                lastExitCode = -1;
                 Log.e(TAG, "Command execution error", e);
                 initError = e.getMessage();
                 if (outputListener != null) {
                     String errMsg = e.getMessage() != null ? e.getMessage() : "Unknown error";
-                    synchronized (lastOutputBuffer) {
-                        if (lastOutputBuffer.length() < 16384) {
-                            lastOutputBuffer.append(errMsg);
-                        }
-                    }
                     // Provide helpful error message for SELinux-related failures
                     if (errMsg.contains("Permission denied") || errMsg.contains("EACCES")) {
                         outputListener.onOutput("\n\u001B[31m[SELinux Error: Binary execution blocked. The Linux environment may need reinstallation.]\u001B[0m\n");

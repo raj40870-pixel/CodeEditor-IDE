@@ -216,11 +216,48 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void openUrlInBrowser(String url) {
-                if (proBrowserController != null) {
-                    proBrowserController.loadUrl(url);
+            public void closeFileInEditor(File file) {
+                if (file == null || editorTabsAdapter == null) return;
+                boolean wasCurrent = currentFile != null && file.getAbsolutePath().equals(currentFile.getAbsolutePath());
+                FSNode next = editorTabsAdapter.closeTab(FSNode.fromFile(file));
+                if (wasCurrent) {
+                    if (next != null) {
+                        loadFile(next, false);
+                    } else {
+                        currentFile = null;
+                        currentFSNode = null;
+                        binding.codeEditor.setText("");
+                    }
                 }
-                switchMainTab(MainTab.BROWSER);
+            }
+
+            @Override
+            public void openWebPreview(File htmlFile) {
+                if (htmlFile != null && htmlFile.exists()) {
+                    File parent = htmlFile.getParentFile();
+                    String dir = parent != null ? parent.getAbsolutePath() : termuxEnv.getProjectsPath();
+                    if (parent == null && currentProject != null && currentProject.path != null) {
+                        dir = currentProject.path;
+                    }
+                    handleHtmlExecution(dir, htmlFile.getName(), htmlFile);
+                }
+            }
+
+            @Override
+            public void openUrlInBrowser(String url) {
+                if (url != null && (url.contains("localhost") || url.contains("127.0.0.1"))) {
+                    File ws = new File(currentProject != null && currentProject.path != null ? currentProject.path : termuxEnv.getProjectsPath());
+                    File idx = new File(ws, "index.html");
+                    if (idx.exists()) {
+                        handleHtmlExecution(ws.getAbsolutePath(), "index.html", idx);
+                        return;
+                    }
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Cannot open URL: " + url, Toast.LENGTH_SHORT).show();
+                }
             }
 
             @Override
@@ -279,10 +316,11 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void openUrlInBrowser(String url) {
-                if (proBrowserController != null) {
-                    proBrowserController.loadUrl(url);
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Cannot open URL: " + url, Toast.LENGTH_SHORT).show();
                 }
-                switchMainTab(MainTab.BROWSER);
             }
 
             @Override
@@ -323,8 +361,7 @@ public class MainActivity extends AppCompatActivity {
         com.rajkumar.codereditor.util.AppSecurity.checkTamperAndEnforce(this);
         checkStoragePermissions();
         com.rajkumar.codereditor.util.BinaryCacheManager.cleanupExpiredBinaries(this);
-        // Auto-update disabled for standalone store build
-        // com.rajkumar.codereditor.util.AppUpdateManager.checkForUpdates(this, false);
+        com.rajkumar.codereditor.util.AppUpdateManager.checkForUpdates(this, false);
     }
 
     private void checkStoragePermissions() {
@@ -409,6 +446,14 @@ public class MainActivity extends AppCompatActivity {
                     }
                 } else if (input.equalsIgnoreCase("clear")) {
                     binding.terminalView.clear();
+                } else if (input.equalsIgnoreCase("opencode") || input.equalsIgnoreCase("opencode setup") || input.equalsIgnoreCase("opencode install")) {
+                    launchOpenCodeAgent("");
+                } else if (input.toLowerCase(java.util.Locale.ROOT).startsWith("opencode ")) {
+                    String arg = input.substring(9).trim();
+                    if (arg.toLowerCase(java.util.Locale.ROOT).startsWith("run ")) {
+                        arg = arg.substring(4).trim();
+                    }
+                    launchOpenCodeAgent(arg);
                 } else {
                     if (input.startsWith("pkg ") || input.startsWith("apt ") || input.startsWith("apt-get ") || input.startsWith("dpkg ")) {
                         termuxEnv.clearAptLocks();
@@ -422,29 +467,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void runTerminalCommand(String command, String workingDir) {
-        runTerminalCommandInternal(command, workingDir, null);
+        runTerminalCommand(command, workingDir, null);
     }
 
-    private void runTerminalCommandWithSmartFix(String langName, String command, String workingDir, java.util.Set<String> appliedFixes) {
-        runTerminalCommandInternal(command, workingDir, () -> runOnUiThread(() -> {
-            if (terminalSession == null) return;
-            int exitCode = terminalSession.getLastExitCode();
-            if (exitCode == 0) {
-                com.rajkumar.codereditor.runner.SmartFixer.recordSuccess(this, langName, appliedFixes);
-                return;
-            }
-            String out = terminalSession.getLastOutput();
-            com.rajkumar.codereditor.runner.SmartFixer.FixResult fix =
-                    com.rajkumar.codereditor.runner.SmartFixer.analyzeAndFix(command, exitCode, out, appliedFixes);
-            if (fix != null) {
-                appliedFixes.add(fix.fixId);
-                binding.terminalView.appendOutput("\u001B[36m⚡ SmartFixer: " + fix.description + ", re-running...\u001B[0m\n");
-                runTerminalCommandWithSmartFix(langName, fix.patchedCommand, workingDir, appliedFixes);
-            }
-        }));
-    }
-
-    private void runTerminalCommandInternal(String command, String workingDir, Runnable onComplete) {
+    private void runTerminalCommand(String command, String workingDir, Runnable onComplete) {
         if (command != null && (command.contains("pkg ") || command.contains("apt ") || command.contains("dpkg "))) {
             termuxEnv.clearAptLocks();
         }
@@ -454,6 +480,50 @@ public class MainActivity extends AppCompatActivity {
                 finalCmd = termuxEnv.wrapWithProot(command, workingDir);
             }
             terminalSession.execute(finalCmd, workingDir, onComplete);
+        }
+    }
+
+    private void launchOpenCodeAgent(String directPrompt) {
+        String workDir = (currentProject != null && currentProject.path != null)
+                ? currentProject.path
+                : termuxEnv.getProjectsPath();
+        if (directPrompt == null || directPrompt.isEmpty()) {
+            com.rajkumar.codereditor.ai.OpenCodeCliHelper.ensureInstalledAndShow(this, termuxEnv, workDir, (cmd, prompt) -> {
+                if (!com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.isInstalled(this)) {
+                    Toast.makeText(this, "Linux environment required — installing...", Toast.LENGTH_SHORT).show();
+                    showBootstrapInstallDialog();
+                    return;
+                }
+                if (!com.rajkumar.codereditor.terminal.ToolchainInstaller.isToolchainInstalled(this, "python")) {
+                    Toast.makeText(this, "Installing Python 3 runtime for OpenCode CLI...", Toast.LENGTH_SHORT).show();
+                    showToolchainInstallDialog("python", () -> launchOpenCodeAgent(prompt));
+                    return;
+                }
+                switchMainTab(MainTab.TERMINAL);
+                binding.terminalView.appendOutput(prompt.isEmpty()
+                        ? "\u001B[36m$ opencode --version (auto-install if missing)\u001B[0m\n"
+                        : "\u001B[36m$ opencode run \"" + prompt + "\"\u001B[0m\n");
+                runTerminalCommand(cmd, workDir, () -> runOnUiThread(() -> {
+                    if (currentProject != null) {
+                        explorerAdapter.setRootDirectory(new File(currentProject.path));
+                    }
+                    if (currentFile != null && currentFile.exists()) {
+                        loadFile(FSNode.fromFile(currentFile), false);
+                    }
+                }));
+            });
+        } else {
+            String cmd = com.rajkumar.codereditor.ai.OpenCodeCliHelper.buildCommand(this, directPrompt);
+            switchMainTab(MainTab.TERMINAL);
+            binding.terminalView.appendOutput("\u001B[36m$ opencode run \"" + directPrompt + "\"\u001B[0m\n");
+            runTerminalCommand(cmd, workDir, () -> runOnUiThread(() -> {
+                if (currentProject != null) {
+                    explorerAdapter.setRootDirectory(new File(currentProject.path));
+                }
+                if (currentFile != null && currentFile.exists()) {
+                    loadFile(FSNode.fromFile(currentFile), false);
+                }
+            }));
         }
     }
 
@@ -841,17 +911,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
             if (currentProject == null || currentProject.path.contains("Download") || !new File(currentProject.path).exists()) {
-                File defaultDir = new File(termuxEnv.getProjectsPath(), "MyWorkspace");
-                if (!defaultDir.exists()) defaultDir.mkdirs();
-                File defaultFile = new File(defaultDir, "index.html");
-                if (!defaultFile.exists()) {
-                    try (FileWriter fw = new FileWriter(defaultFile)) {
-                        fw.write(TemplateManager.getTemplate("index.html"));
-                    } catch (Exception ignored) {}
-                }
-                currentProject = new Project("MyWorkspace", "Web", defaultDir.getAbsolutePath());
-                updateAppTitle(currentProject.language);
-                loadProject(currentProject);
+                resetToCppStarter();
             } else {
                 updateAppTitle(currentProject.language);
                 loadProject(currentProject);
@@ -1124,21 +1184,26 @@ public class MainActivity extends AppCompatActivity {
         PopupMenu popup = new PopupMenu(this, anchor);
         boolean isLinuxInstalled = com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.isInstalled(this);
         popup.getMenu().add(0, 1, 0, ">_ Open Terminal");
-        popup.getMenu().add(0, 2, 1, isLinuxInstalled ? "⚡ Reinstall Linux Environment" : "⚡ Install Linux Environment");
-        popup.getMenu().add(0, 3, 2, "🎨 Editor Settings & Themes");
-        popup.getMenu().add(0, 12, 3, "🔐 GitHub Token Vault");
-        popup.getMenu().add(0, 4, 4, "🛠️ Compiler Setup Guide");
-        popup.getMenu().add(0, 11, 5, "📋 Languages & File Names (43+)");
-        popup.getMenu().add(0, 5, 6, "📜 Open Source Licenses & Credits");
-        popup.getMenu().add(0, 6, 7, "ℹ️ About Code Editor");
-        popup.getMenu().add(0, 7, 8, "🔄 Restart");
-        popup.getMenu().add(0, 10, 9, "🌐 Official Website");
-        popup.getMenu().add(0, 9, 10, "🔎 Check Latest Version");
+        popup.getMenu().add(0, 14, 1, "🤖 OpenCode CLI Agent");
+        popup.getMenu().add(0, 2, 2, isLinuxInstalled ? "⚡ Reinstall Linux Environment" : "⚡ Install Linux Environment");
+        popup.getMenu().add(0, 3, 3, "🎨 Editor Settings & Themes");
+        popup.getMenu().add(0, 12, 4, "🔐 GitHub Token Vault");
+        popup.getMenu().add(0, 4, 5, "🛠️ Compiler Setup Guide");
+        popup.getMenu().add(0, 11, 6, "📋 Languages & File Names (43+)");
+        popup.getMenu().add(0, 5, 7, "📜 Open Source Licenses & Credits");
+        popup.getMenu().add(0, 6, 8, "ℹ️ About Code Editor");
+        popup.getMenu().add(0, 7, 9, "🔄 Restart");
+        popup.getMenu().add(0, 10, 10, "🌐 Official Website");
+        popup.getMenu().add(0, 9, 11, "🔎 Check Latest Version");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
                     drawerLayout.closeDrawer(GravityCompat.START);
                     switchMainTab(MainTab.TERMINAL);
+                    break;
+                case 14:
+                    drawerLayout.closeDrawer(GravityCompat.START);
+                    launchOpenCodeAgent("");
                     break;
                 case 2:
                     showBootstrapInstallDialog();
@@ -1764,7 +1829,7 @@ public class MainActivity extends AppCompatActivity {
                         "• 43+ Supported Offline Languages & Compilers:\n" +
                         "  - Systems: C, C++, Rust, Go, Zig, Nim, Crystal, Fortran, NASM, D (LDC), COBOL\n" +
                         "  - JVM & Mobile: Java (OpenJDK 21), Kotlin, Groovy, Scala 3, Swift, Dart\n" +
-                        "  - Web & Scripting: Node.js, TypeScript, Deno, Bun, Python 3, PHP, Ruby, Lua, Perl, Tcl, AWK, GNU Octave, HTML/CSS/JS\n" +
+                        "  - Web & Scripting: TypeScript, Deno, Bun, Node.js, Python 3, PHP, Ruby, Lua, Perl, Tcl, AWK, GNU Octave, HTML/CSS/JS\n" +
                         "  - Functional & Shells: Elixir, Erlang, Racket, Scheme (Guile), Common Lisp (SBCL), Forth, Gleam, Vala, Prolog, C# (Mono), Bash, Zsh, Fish, PowerShell\n\n" +
                         "• Built-in Offline Web Sandbox (:8080 Localhost HTML/CSS/JS Server, DevTools Console, Mobile/Desktop & Source)\n" +
                         "• Built-in BYOK AI Coding Assistant (Encrypted AndroidKeyStore)\n" +
@@ -1948,7 +2013,7 @@ public class MainActivity extends AppCompatActivity {
             File baseDir = currentProject != null ? new File(currentProject.path) : new File(termuxEnv.getProjectsPath());
             if (!baseDir.exists()) baseDir.mkdirs();
             File target = new File(baseDir, fileName);
-            if (!target.exists()) {
+            if (!target.exists() || target.length() == 0) {
                 try (FileWriter fw = new FileWriter(target)) {
                     fw.write(TemplateManager.getTemplate(fileName));
                 }
@@ -2104,7 +2169,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void saveCurrentFile() {
-        // Never mutate pasted/saved code on save or run; live typing fix is handled per-keystroke in LineNumberEditText.
+        if (binding.codeEditor.isJavaFile() && binding.codeEditor.isJavaCaseFixEnabled()) {
+            Editable text = binding.codeEditor.getText();
+            if (text != null) {
+                com.rajkumar.codereditor.ui.JavaCaseHelper.fixAllJavaCases(text);
+            }
+        }
         if (currentFSNode != null) {
             currentFSNode.writeContent(this, binding.codeEditor.getText().toString());
         } else if (currentFile != null) {
@@ -2333,10 +2403,9 @@ public class MainActivity extends AppCompatActivity {
             cmd.append(runner.getRunCommand(runFile));
         }
 
-        String preparedCmd = com.rajkumar.codereditor.runner.SmartFixer.prepareCommand(this, langName, cmd.toString());
         binding.terminalView.appendOutput("\u001B[36m⚙️ Compiling & Executing " + runFile + "...\u001B[0m\n");
-        binding.terminalView.appendOutput("\u001B[32m$ " + preparedCmd + "\u001B[0m\n");
-        runTerminalCommandWithSmartFix(langName, preparedCmd, workingDir, new java.util.HashSet<>());
+        binding.terminalView.appendOutput("\u001B[32m$ " + cmd.toString() + "\u001B[0m\n");
+        runTerminalCommand(cmd.toString(), workingDir);
 
         // Rebuild file tree after compilation (binary files like .out/.class are filtered out)
         binding.terminalView.postDelayed(() -> {
@@ -2344,6 +2413,43 @@ public class MainActivity extends AppCompatActivity {
                 explorerAdapter.rebuildTree();
             }
         }, 1500);
+    }
+
+    private String readTextSafe(File file) {
+        try {
+            if (file != null && file.exists()) {
+                return new String(java.nio.file.Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+            }
+        } catch (Exception ignored) {}
+        return "";
+    }
+
+    private void waitForPortAndOpenPreview(File projectRoot, int[] ports, long timeoutMs, boolean[] previewOpened) {
+        new Thread(() -> {
+            try { Thread.sleep(1100); } catch (InterruptedException ignored) { return; }
+            long deadline = System.currentTimeMillis() + timeoutMs;
+            while (System.currentTimeMillis() < deadline && !previewOpened[0] && !isFinishing() && !isDestroyed()) {
+                for (int p : ports) {
+                    try (java.net.Socket s = new java.net.Socket()) {
+                        s.connect(new java.net.InetSocketAddress("127.0.0.1", p), 250);
+                        if (!previewOpened[0]) {
+                            previewOpened[0] = true;
+                            runOnUiThread(() -> {
+                                if (!isFinishing() && !isDestroyed()) {
+                                    showWebPreviewDialog(projectRoot.getAbsolutePath(), "", null, p);
+                                }
+                            });
+                        }
+                        return;
+                    } catch (Exception ignored) {}
+                }
+                if (!DevServerForegroundService.isBackendRunning()) {
+                    try { Thread.sleep(800); } catch (InterruptedException ignored) { break; }
+                    if (!DevServerForegroundService.isBackendRunning()) break;
+                }
+                try { Thread.sleep(700); } catch (InterruptedException ignored) { break; }
+            }
+        }).start();
     }
 
     private void handleHtmlExecution(String workingDir, String fileName, File localFile) {
@@ -2474,6 +2580,12 @@ public class MainActivity extends AppCompatActivity {
                         + "XMLHttpRequest.prototype.send=function(){var x=this;x.addEventListener('loadend',function(){var msg='[XHR] '+(x.__ceM||'GET')+' '+(x.__ceU||'')+' -> '+x.status;if(x.status===0||x.status>=400)console.error(msg);else console.log(msg);});return origSend.apply(this,arguments);};"
                         + "})();";
                 view.evaluateJavascript(hookJs, null);
+                if (isDesktopMode[0]) {
+                    String desktopJs = "(function(){var m=document.querySelector('meta[name=\"viewport\"]');"
+                            + "if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}"
+                            + "m.content='width=1280';document.documentElement.style.minWidth='1280px';})();";
+                    view.evaluateJavascript(desktopJs, null);
+                }
             }
 
             @Override
@@ -2538,14 +2650,20 @@ public class MainActivity extends AppCompatActivity {
         btnViewport.setOnClickListener(v -> {
             isDesktopMode[0] = !isDesktopMode[0];
             if (isDesktopMode[0]) {
-                tvVpPill.setText("Desktop");
+                tvVpPill.setText("Desktop 1280px");
+                tvVpPill.setTextColor(Color.parseColor("#93C5FD"));
                 btnViewport.setText("📱 Mobile");
                 settings.setUserAgentString("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36");
-                webView.setInitialScale(65);
+                settings.setUseWideViewPort(true);
+                settings.setLoadWithOverviewMode(true);
+                webView.setInitialScale(0);
             } else {
                 tvVpPill.setText("Mobile");
+                tvVpPill.setTextColor(Color.parseColor("#6EE7B7"));
                 btnViewport.setText("🖥 Desktop");
                 settings.setUserAgentString(null);
+                settings.setUseWideViewPort(true);
+                settings.setLoadWithOverviewMode(true);
                 webView.setInitialScale(0);
             }
             webView.reload();

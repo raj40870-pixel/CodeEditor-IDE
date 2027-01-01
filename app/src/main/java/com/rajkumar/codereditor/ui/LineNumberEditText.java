@@ -21,8 +21,10 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatEditText;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,7 +34,11 @@ public class LineNumberEditText extends AppCompatEditText {
     private final Paint gutterBgPaint = new Paint();
     private final Paint dividerPaint = new Paint();
     private final Paint indentGuidePaint = new Paint();
+    private final Paint errorUnderlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint errorLineNumberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final android.graphics.Path errorSquigglePath = new android.graphics.Path();
     private final Rect rect = new Rect();
+    private final Set<Integer> errorLogicalLines = new HashSet<>();
 
     private int gutterWidth;
     private int digitCount = 2;
@@ -77,6 +83,7 @@ public class LineNumberEditText extends AppCompatEditText {
     private SyntaxHighlighter.Theme currentTheme = SyntaxHighlighter.THEME_VS_CODE;
     private String currentLanguage = "C++";
     private final Runnable highlightRunnable = this::highlightSyntax;
+    private final Runnable analyzeErrorsRunnable = this::analyzeSyntaxErrors;
 
     public LineNumberEditText(@NonNull Context context) {
         super(context);
@@ -109,6 +116,16 @@ public class LineNumberEditText extends AppCompatEditText {
         lineNumberPaint.setTextSize(getTextSize() * 0.85f);
         lineNumberPaint.setTypeface(Typeface.MONOSPACE);
         lineNumberPaint.setTextAlign(Paint.Align.RIGHT);
+
+        errorUnderlinePaint.setColor(Color.parseColor("#F85149"));
+        errorUnderlinePaint.setStyle(Paint.Style.STROKE);
+        errorUnderlinePaint.setStrokeCap(Paint.Cap.ROUND);
+        errorUnderlinePaint.setStrokeJoin(Paint.Join.ROUND);
+        errorUnderlinePaint.setStrokeWidth(1.4f * density);
+        errorLineNumberPaint.setColor(Color.parseColor("#F87171"));
+        errorLineNumberPaint.setTextSize(getTextSize() * 0.85f);
+        errorLineNumberPaint.setTypeface(Typeface.MONOSPACE);
+        errorLineNumberPaint.setTextAlign(Paint.Align.RIGHT);
 
         scaleGestureDetector = new ScaleGestureDetector(getContext(), new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             private float initialSpan;
@@ -236,6 +253,8 @@ public class LineNumberEditText extends AppCompatEditText {
                 if (!isSelfModifying) {
                     removeCallbacks(highlightRunnable);
                     postDelayed(highlightRunnable, 150);
+                    removeCallbacks(analyzeErrorsRunnable);
+                    postDelayed(analyzeErrorsRunnable, 450);
                 }
             }
         });
@@ -281,11 +300,51 @@ public class LineNumberEditText extends AppCompatEditText {
         super.onDraw(canvas);
         Layout textLayout = getLayout();
         if (textLayout != null) {
+            CharSequence txt = getText();
+            int firstL = Math.max(0, textLayout.getLineForVertical(scrollY));
+            int lastL = Math.min(getLineCount() - 1, textLayout.getLineForVertical(scrollY + viewHeight));
+
+            // Draw red-line error highlights and underlines
+            if (!errorLogicalLines.isEmpty() && txt != null) {
+                int logicalLine = 1;
+                int firstLs = textLayout.getLineStart(firstL);
+                for (int k = 0; k < firstLs && k < txt.length(); k++) {
+                    if (txt.charAt(k) == '\n') logicalLine++;
+                }
+                for (int i = firstL; i <= lastL; i++) {
+                    int ls = textLayout.getLineStart(i);
+                    boolean startsLogical = (i == 0 || (ls > 0 && txt.charAt(ls - 1) == '\n'));
+                    if (i > firstL && startsLogical) {
+                        logicalLine++;
+                    }
+                    if (errorLogicalLines.contains(logicalLine)) {
+                        int le = textLayout.getLineEnd(i);
+                        int firstNonWs = ls;
+                        while (firstNonWs < le && (txt.charAt(firstNonWs) == ' ' || txt.charAt(firstNonWs) == '\t')) {
+                            firstNonWs++;
+                        }
+                        float startX = (firstNonWs < le)
+                                ? getTotalPaddingLeft() + textLayout.getPrimaryHorizontal(firstNonWs)
+                                : getTotalPaddingLeft() + textLayout.getLineLeft(i);
+                        float endX = Math.max(startX + (12f * density), getTotalPaddingLeft() + textLayout.getLineRight(i));
+                        float yBase = textLayout.getLineBaseline(i) + getTotalPaddingTop() + (3.0f * density);
+                        float step = 3.0f * density;
+                        float amp = 1.3f * density;
+
+                        errorSquigglePath.reset();
+                        errorSquigglePath.moveTo(startX, yBase);
+                        boolean up = true;
+                        for (float x = startX + step; x <= endX; x += step) {
+                            errorSquigglePath.lineTo(x, up ? (yBase - amp) : (yBase + amp));
+                            up = !up;
+                        }
+                        canvas.drawPath(errorSquigglePath, errorUnderlinePaint);
+                    }
+                }
+            }
+
             float spaceW = getPaint().measureText("    ");
-            if (spaceW > 4f) {
-                CharSequence txt = getText();
-                int firstL = Math.max(0, textLayout.getLineForVertical(scrollY));
-                int lastL = Math.min(getLineCount() - 1, textLayout.getLineForVertical(scrollY + viewHeight));
+            if (spaceW > 4f && txt != null) {
                 for (int i = firstL; i <= lastL; i++) {
                     int ls = textLayout.getLineStart(i);
                     int le = textLayout.getLineEnd(i);
@@ -339,7 +398,8 @@ public class LineNumberEditText extends AppCompatEditText {
 
                 if (isLogicalLine) {
                     int baseline = getLineBounds(i, null);
-                    canvas.drawText(String.valueOf(logicalLineNumber), xPos, baseline, lineNumberPaint);
+                    Paint p = errorLogicalLines.contains(logicalLineNumber) ? errorLineNumberPaint : lineNumberPaint;
+                    canvas.drawText(String.valueOf(logicalLineNumber), xPos, baseline, p);
                     logicalLineNumber++;
                 }
             }
@@ -611,6 +671,7 @@ public class LineNumberEditText extends AppCompatEditText {
     public void setCurrentLanguage(String language) {
         this.currentLanguage = language;
         highlightSyntax();
+        analyzeSyntaxErrors();
     }
 
     public String getCurrentLanguage() {
@@ -799,5 +860,16 @@ public class LineNumberEditText extends AppCompatEditText {
         }
 
         return super.onTouchEvent(event);
+    }
+
+    public void analyzeSyntaxErrors() {
+        Editable ed = getText();
+        String code = ed != null ? ed.toString() : "";
+        Set<Integer> detected = SyntaxErrorAnalyzer.analyze(code, currentLanguage);
+        if (!detected.equals(errorLogicalLines)) {
+            errorLogicalLines.clear();
+            errorLogicalLines.addAll(detected);
+            invalidate();
+        }
     }
 }

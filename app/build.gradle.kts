@@ -17,8 +17,8 @@ android {
     applicationId = "app.code.editor"
     minSdk = 24
     targetSdk = 36
-    versionCode = 42
-    versionName = "1.43.2"
+    versionCode = 44
+    versionName = "1.43.4"
 
     ndk {
       abiFilters += listOf("arm64-v8a")

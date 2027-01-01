@@ -4,9 +4,9 @@
 
 | Version | Status | Security Support |
 | :--- | :--- | :--- |
-| **v1.43.2** | Available on GitHub Releases · Upcoming on Indus Appstore (`versionCode = 42`) | Supported (Current Final) |
-| **v1.43.1** | Live on Indus Appstore & GitHub Releases | Supported |
-| **v1.40 – v1.43** | Historical / Deprecated | Upgrade to v1.43.2 recommended |
+| **v1.43** | Latest Release | Supported |
+| **v1.42** | Previous Release | Critical fixes only |
+| **v1.40 – v1.41** | Historical | Upgrade recommended |
 
 ---
 

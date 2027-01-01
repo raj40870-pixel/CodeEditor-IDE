@@ -4,27 +4,45 @@ All notable changes to **CodeEditor IDE (`app.code.editor`)** are documented in 
 
 ---
 
-## CodeEditor v1.43.2 — Final Release (SmartFixer, Offline Web Sandbox & Pro DevTools)
-**Status:** Available on GitHub Releases (Dec 29, 2026) · Upcoming on Indus Appstore (`versionCode = 42`) · SHA-256: `92A5797A2251BFE24AB52962D270ACABBA74F8061C6BD91307BD6A3D22BCD877`
+## CodeEditor v1.43.4 — Upcoming (Coming Very Soon — Not Yet Released)
+**Status:** In Final Testing (`versionCode = 44`, APK not yet publicly released; awaiting upcoming Indus Appstore release)
 
-- **GitHub Token Vault Sync, Create Repo & Remote Picker (`GitHubController.java`):**
-  - Fixed Token Vault → GitHub tab auto-verification so saving a PAT in `GitHub Token Vault` immediately connects and loads `@username` + repositories.
-  - Added in-app **Create GitHub Repository** (`POST /user/repos` with Public/Private option) and a **Remote Repo Picker** on Push/Pull when a local project has no `origin` remote configured yet.
-- **SmartFixer 43-Language Auto-Healer & Linker Fixes:**
-  - Added `SmartFixer.java` with pre-run prevention, per-language `SharedPreferences` self-learning, loop-proof fix tracking (`MAX_DISTINCT_FIXES = 2`), and strict user syntax error / `exitCode == 130` guardrails.
-  - Added default `-lm` math linker flag in `CRunner.java` and `CppRunner.java` so `<math.h>`/`<cmath>` symbols (`pow`, `sqrt`, `sin`) compile cleanly on first run.
+- **Upgraded Real-Time Red-Line Error Detection (`SyntaxErrorAnalyzer.java`, `LineNumberEditText.java`):**
+  - Added fine-grained on-device error detection across **HTML (`index.html`), CSS (`style.css`), JavaScript/TypeScript, Python, JSON, and C/C++/Java/Rust/PHP/Dart** (missing `;`, `,`, `:`, unclosed/mismatched HTML tags, bracket/string mismatches), plus immediate analysis on `setCurrentLanguage()`.
+- **Natural AI Agent Write-First Workflow (`AiAgentController.java`, `MainActivity.java`):**
+  - Polished AI workflow to write files first (`write_file`) and run via `run_project_file`, which automatically detects and installs the Linux environment and any missing language toolchain before executing and verifying output.
+  - Wired `delete_file` -> `closeFileInEditor()` so AI-deleted files are automatically closed from the top Editor Tabs bar as well as File Explorer.
+- **Web Sandbox Desktop `1280px` Toggle (`MainActivity.java`):**
+  - Fixed `showWebPreviewDialog` Desktop mode to inject `<meta name="viewport" content="width=1280">` + `minWidth='1280px'` and display `Desktop 1280px` vs `Mobile`.
+- **Git Visual Diff Viewer (`GitHubController.java`):**
+  - Added interactive Git Visual Diff picker and color-coded `+`/`-` diff dialog for modified files in the Working Tree.
+- **Native Python OpenCode CLI & Smart Updater (`OpenCodeCliHelper.java`, `AppUpdateManager.java`):**
+  - Added native Python 3 OpenCode CLI (`v1.3.1`) with Android download progress dialog, Python-free version check, and single `🐞 Fix Bugs & Verify Run` action.
+  - Added dual-match App Updater syncing website version metadata with Indus Appstore availability.
+- **Lean Build & Fixes:**
+  - Removed unused Full-Stack starter bloat (`assets/fullstack-starter`, `openNovaFullStackStarter`, `runFullStackProject`) to keep the app lightweight, and fixed empty file creation from the 43-language picker (`createStarterFileFromPicker`).
 
+---
+
+## CodeEditor v1.43.2 — Upcoming (Full-Stack React + Express & Offline Web Sandbox)
+**Status:** In Active Testing (APK not yet publicly published · `versionCode = 42`)
+
+- **Full-Stack Runner (`npm install` + `npm run dev`):**
+  - Added full **React + Vite + Express** Full-Stack runner with automatic `nodejs.zip` check, `node_modules` completeness check, live `[Backend]` / `[Frontend]` Terminal logs, and 1-shot Vite port detection (`MainActivity.java`).
+  - Added **Dual-Folder (`frontend/` + `backend/`)** auto-detection for monorepo projects and **PRoot internal `node_modules` bind-mounting** (`$HOME/.bin_cache/nm_<hash>/node_modules`) so projects on `/storage/emulated/0` run cleanly without `EACCES: symlink` or `noexec` permission errors (`TermuxEnvironment.java`).
+  - Fixed `EADDRINUSE` (`:5000` / `:3000`) on restarts via synchronous process cleanup (`DevServerForegroundService.java`), and added `usr/etc/resolv.conf` (`8.8.8.8`, `1.1.1.1`) for reliable npm/MongoDB/Supabase DNS inside PRoot.
+  - Bundled `NovaStudio` (`React 18 + Vite + Express`) starter in `assets/fullstack-starter/` and added `React (JSX)` + `Full-Stack (React + Express)` with `ic_logo_react.xml` to `ProGuidesDialogHelper` & `LanguageBadgeHelper`.
 - **Offline Web Sandbox & Pro DevTools Console:**
   - Replaced external browser dependency with built-in `:8080` `LocalWebServer` + `showWebPreviewDialog` (`Theme_Black_NoTitleBar` with `displayCutout` & `navigationBars` insets, Console `✕` close button, main-frame error fallback, scrollable Source viewer, and safe `WebView` cleanup).
   - Upgraded Web Preview DevTools Console with color-coded `fetch`/`XHR` API inspector, `window.onerror`, and `unhandledrejection` tracking.
 - **UI, Syntax & Bug Fixes:**
-  - Fixed Java paste/import case-corruption (`JavaCaseHelper` & `saveCurrentFile`) so pasted `import`, `package`, and `Main` class code compiles untouched.
-  - Fixed `.scm` Guile starter template routing in `TemplateManager.java`, mapped all 43+ language vector logos in `LanguageBadgeHelper.java`, restored green AI Send button, synced theme accent across all open tabs, and updated About dialog (`v1.43.2`) + `43+ LANGUAGES` badge.
+  - Added JSX/TSX tag & React hook highlighting in `SyntaxHighlighter.java`.
+  - Fixed `.scm` Guile starter template routing in `TemplateManager.java`, mapped all 43+ language logos in `LanguageBadgeHelper.java`, restored green AI Send button, synced theme accent across all open tabs, and updated About dialog (`v1.43.2`) + `FULL-STACK • 43+` badge.
 
 ---
 
 ## CodeEditor v1.43.1 — Hardening & 43-Language QA Pass
-**Status:** Live Release (Published on Indus Appstore & GitHub Releases · `versionCode = 41`)
+**Status:** Upcoming Release (In Final Testing — `v1.43` development is closed; `v1.43.1` APK will be published after final verification)
 
 - **Security, Play Store & Architecture Fixes:**
   - Restricted native libraries to **64-bit ARM (`arm64-v8a`) only** in `app/build.gradle.kts` and removed 32-bit `armeabi-v7a` binaries (`D-19`).

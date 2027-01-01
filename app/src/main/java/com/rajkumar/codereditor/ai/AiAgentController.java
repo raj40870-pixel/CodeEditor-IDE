@@ -53,6 +53,8 @@ public class AiAgentController {
         String getWorkspaceDir();
         void refreshExplorer();
         void openFileInEditor(File file);
+        void closeFileInEditor(File file);
+        void openWebPreview(File htmlFile);
         void openUrlInBrowser(String url);
         void openNavigationDrawer();
         void startVoiceInput();
@@ -800,7 +802,69 @@ public class AiAgentController {
                     }
                     return sb.toString();
                 }
+                case "delete_file": {
+                    String path = args.optString("path", "");
+                    File f = resolveSafe(ws, path);
+                    if (f == null || !f.exists()) return "Error: File not found: " + path;
+                    if (f.equals(ws)) return "Error: Cannot delete workspace root.";
+                    boolean deleted = deleteRecursively(f);
+                    mainHandler.post(() -> {
+                        callbacks.refreshExplorer();
+                        if (deleted) callbacks.closeFileInEditor(f);
+                    });
+                    appendToolBubble("🗑 delete_file: " + path + (deleted ? " ✓" : " ✗"));
+                    return deleted ? "Deleted: " + path : "Failed to delete: " + path;
+                }
+                case "run_project_file": {
+                    String path = args.optString("path", "");
+                    File f = resolveSafe(ws, path);
+                    if (f == null || !f.exists() || f.isDirectory()) return "Error: File not found: " + path;
+                    String fName = f.getName();
+                    String lower = fName.toLowerCase(java.util.Locale.ROOT);
+                    if (lower.endsWith(".html") || lower.endsWith(".htm")) {
+                        mainHandler.post(() -> callbacks.openWebPreview(f));
+                        String audit = auditHtmlResponsiveness(f);
+                        appendToolBubble(">_ AI Terminal\n$ preview :8080/" + fName + "\n" + audit + "\n[Exit code 0]");
+                        return "Opened Live Web Preview (:8080) for " + fName + ".\n" + audit;
+                    }
+                    String linuxErr = ensureLinuxReady();
+                    if (linuxErr != null) return linuxErr;
+
+                    com.rajkumar.codereditor.runner.RunManager rm = new com.rajkumar.codereditor.runner.RunManager();
+                    if (!rm.isSupportedFile(fName)) {
+                        return "Unsupported file extension: " + fName + " — use run_terminal.";
+                    }
+                    com.rajkumar.codereditor.runner.LanguageRunner runner = rm.getRunnerForFile(fName);
+                    if (runner == null) return "No built-in runner for " + fName + " — use run_terminal.";
+
+                    String langName = runner.getLanguageName();
+                    String missingPkg = resolveToolchainKey(langName);
+                    if (missingPkg != null && !ToolchainInstaller.isToolchainInstalled(context, missingPkg)) {
+                        String installRes = installToolchainSync(missingPkg);
+                        if (installRes.startsWith("Install failed:")) return installRes;
+                    }
+
+                    String baseName = fName.contains(".") ? fName.substring(0, fName.lastIndexOf('.')) : fName;
+                    String outBin = "$HOME/.bin_cache/" + baseName + ".out";
+                    if ("Java".equalsIgnoreCase(langName)) {
+                        String javaSrc = readFileText(f);
+                        java.util.regex.Matcher jm = java.util.regex.Pattern.compile("public\\s+class\\s+([A-Za-z0-9_]+)").matcher(javaSrc);
+                        if (!jm.find()) {
+                            jm = java.util.regex.Pattern.compile("class\\s+([A-Za-z0-9_]+)").matcher(javaSrc);
+                            if (jm.find()) outBin = "$HOME/.bin_cache/" + jm.group(1) + ".out";
+                        } else {
+                            outBin = "$HOME/.bin_cache/" + jm.group(1) + ".out";
+                        }
+                    }
+                    String compileCmd = runner.getCompileCommand(fName, outBin);
+                    String runCmd = runner.getRunCommand(compileCmd != null ? outBin : fName);
+                    String fullRun = (compileCmd != null ? compileCmd + " && " + runCmd : runCmd);
+                    String workDir = f.getParentFile() != null ? f.getParentFile().getAbsolutePath() : ws.getAbsolutePath();
+                    return executeInAiTerminal(fullRun, workDir, fName + " (" + langName + ")");
+                }
                 case "install_toolchain": {
+                    String linuxErr = ensureLinuxReady();
+                    if (linuxErr != null) return linuxErr;
                     String target = args.optString("target", "");
                     if (ToolchainInstaller.isToolchainInstalled(context, target)) {
                         return "Already installed: " + target;
@@ -827,71 +891,78 @@ public class AiAgentController {
                 }
                 case "run_terminal": {
                     String cmd = args.optString("command", "");
+                    if (isLocalWebServerCommand(cmd)) {
+                        File idx = new File(ws, "index.html");
+                        if (idx.exists()) {
+                            mainHandler.post(() -> callbacks.openWebPreview(idx));
+                            String audit = auditHtmlResponsiveness(idx);
+                            appendToolBubble(">_ AI Terminal\n$ " + cmd + " -> [Auto-routed to :8080 Web Sandbox]\n" + audit + "\n[Exit code 0]");
+                            return "Opened Live Web Preview (:8080 Offline Web Sandbox) for index.html.\n" + audit;
+                        }
+                    }
                     String blockReason = validateTerminalCommand(cmd);
                     if (blockReason != null) {
-                        appendToolBubble("🛡️ Blocked unsafe command: " + blockReason);
+                        appendToolBubble("🛡 Blocked unsafe command: " + blockReason);
                         return "SECURITY BLOCKED: " + blockReason + " You can only compile, run, and manage files inside the project workspace (/home/projects) and $HOME/.bin_cache. Use install_toolchain for packages.";
                     }
-                    final boolean[] allowed = new boolean[]{false};
-                    java.util.concurrent.CountDownLatch confirmLatch = new java.util.concurrent.CountDownLatch(1);
-                    mainHandler.post(() -> new AlertDialog.Builder(context)
-                            .setTitle("🛡 Allow AI Terminal Command?")
-                            .setMessage("The AI Assistant wants to execute:\n\n$ " + cmd)
-                            .setCancelable(false)
-                            .setPositiveButton("Allow once", (d, w) -> {
-                                allowed[0] = true;
-                                confirmLatch.countDown();
-                            })
-                            .setNegativeButton("Deny", (d, w) -> {
-                                allowed[0] = false;
-                                confirmLatch.countDown();
-                            })
-                            .show());
-                    confirmLatch.await();
+                    final boolean[] allowed = new boolean[]{isSafeAutoRunCommand(cmd)};
+                    if (!allowed[0]) {
+                        java.util.concurrent.CountDownLatch confirmLatch = new java.util.concurrent.CountDownLatch(1);
+                        mainHandler.post(() -> new AlertDialog.Builder(context)
+                                .setTitle("🛡 Allow AI Terminal Command?")
+                                .setMessage("The AI Assistant wants to execute:\n\n$ " + cmd)
+                                .setCancelable(false)
+                                .setPositiveButton("Allow once", (d, w) -> {
+                                    allowed[0] = true;
+                                    confirmLatch.countDown();
+                                })
+                                .setNegativeButton("Deny", (d, w) -> {
+                                    allowed[0] = false;
+                                    confirmLatch.countDown();
+                                })
+                                .show());
+                        confirmLatch.await();
+                    }
                     if (!allowed[0]) {
                         appendToolBubble("⛔ Denied command: " + cmd);
                         return "DENIED BY USER: The user declined to run this terminal command.";
                     }
-                    updateStatus("▶ " + (cmd.length() > 40 ? cmd.substring(0, 40) + "..." : cmd));
-                    appendToolBubble("$ " + cmd);
-                    String wrapped = termuxEnv.wrapWithProot(cmd, ws.getAbsolutePath());
-                    ProcessBuilder pb = new ProcessBuilder("/system/bin/sh", "-c", wrapped);
-                    pb.redirectErrorStream(true);
-                    Map<String, String> env = pb.environment();
-                    env.putAll(termuxEnv.getEnvironment());
-                    Process p = pb.start();
-                    StringBuilder out = new StringBuilder();
-                    final int MAX_READ_CHARS = 200 * 1024;
-                    boolean capped = false;
-                    try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
-                        String l;
-                        while ((l = br.readLine()) != null) {
-                            if (out.length() + l.length() < MAX_READ_CHARS) {
-                                out.append(l).append("\n");
-                            } else {
-                                capped = true;
-                                break;
-                            }
+                    String linuxErr = ensureLinuxReady();
+                    if (linuxErr != null) return linuxErr;
+                    return executeInAiTerminal(cmd, ws.getAbsolutePath(), cmd);
+                }
+                case "open_web_preview": {
+                    String path = args.optString("path", "index.html").trim();
+                    if (path.isEmpty()) path = "index.html";
+                    File target = resolveSafe(ws, path);
+                    if (target == null) return "Error: Path must be inside workspace.";
+                    if (target.isDirectory()) {
+                        File idx = new File(target, "index.html");
+                        if (idx.exists()) target = idx;
+                    }
+                    if (!target.exists()) {
+                        File fallback = new File(ws, "index.html");
+                        if (fallback.exists()) {
+                            target = fallback;
+                        } else {
+                            return "Error: HTML file not found: " + path;
                         }
                     }
-                    boolean finished = p.waitFor(45, TimeUnit.SECONDS);
-                    if (!finished) {
-                        p.destroyForcibly();
-                        appendToolBubble("⏱ Command timed out (45s) — stopped to protect app.");
-                        return "✗ Command timed out after 45s (killed to protect app stability).\nPartial Output:\n" + out.toString().trim();
-                    }
-                    int exit = p.exitValue();
-                    String outputStr = out.toString().trim();
-                    if (capped) outputStr += "\n...[output capped at 200KB for app stability]";
-                    if (outputStr.length() > 4000) outputStr = outputStr.substring(0, 4000) + "\n...[truncated]";
-                    final String termLog = "\n$ " + cmd + "\n" + outputStr + "\n[Exit code " + exit + "]\n";
-                    mainHandler.post(() -> {
-                        if (callbacks.getTerminalView() != null) callbacks.getTerminalView().appendOutput(termLog);
-                    });
-                    return "Exit code: " + exit + "\nOutput:\n" + outputStr;
+                    final File finalTarget = target;
+                    mainHandler.post(() -> callbacks.openWebPreview(finalTarget));
+                    appendToolBubble("🌐 Opened Live Web Preview: " + finalTarget.getName());
+                    return "Opened Live Web Preview (:8080 Offline Web Sandbox) for " + finalTarget.getName();
                 }
                 case "open_in_browser": {
                     String url = args.optString("url", "http://localhost:8080");
+                    if (url.contains("localhost") || url.contains("127.0.0.1")) {
+                        File idx = new File(ws, "index.html");
+                        if (idx.exists()) {
+                            mainHandler.post(() -> callbacks.openWebPreview(idx));
+                            appendToolBubble("🌐 Opened Live Web Preview: index.html");
+                            return "Opened Live Web Preview (:8080) for index.html";
+                        }
+                    }
                     mainHandler.post(() -> callbacks.openUrlInBrowser(url));
                     appendToolBubble("🌐 Opened in Browser: " + url);
                     return "Opened in Browser: " + url;
@@ -902,6 +973,208 @@ public class AiAgentController {
         } catch (Exception e) {
             return "Tool Error: " + e.getMessage();
         }
+    }
+
+    private String installToolchainSync(String target) throws Exception {
+        if (ToolchainInstaller.isToolchainInstalled(context, target)) {
+            return "Already installed: " + target;
+        }
+        updateStatus("⬇ Installing " + target + "...");
+        appendToolBubble("⬇ Installing toolchain: " + target + "...");
+        final String[] resultMsg = {""};
+        final Object lock = new Object();
+        ToolchainInstaller.install(context, target, new ToolchainInstaller.InstallCallback() {
+            @Override public void onProgress(String status, int pct) {
+                updateStatus("⬇ " + target + " (" + pct + "%)");
+            }
+            @Override public void onSuccess(String t, String disp) {
+                synchronized (lock) { resultMsg[0] = "Installed " + disp; lock.notifyAll(); }
+            }
+            @Override public void onError(String t, String err) {
+                synchronized (lock) { resultMsg[0] = "Install failed: " + err; lock.notifyAll(); }
+            }
+        });
+        synchronized (lock) {
+            if (resultMsg[0].isEmpty()) lock.wait(180_000);
+        }
+        return resultMsg[0];
+    }
+
+    private String resolveToolchainKey(String langName) {
+        if (langName == null) return null;
+        String l = langName.toLowerCase(java.util.Locale.ROOT);
+        if (l.equals("c") || l.equals("c++")) return "c_cpp";
+        if (l.contains("python")) return "python";
+        if (l.equals("java")) return "java";
+        if (l.equals("rust")) return "rust";
+        if (l.equals("go") || l.equals("golang")) return "go";
+        if (l.equals("javascript") || l.contains("node")) return "nodejs";
+        if (l.equals("kotlin")) return "kotlin";
+        if (l.equals("dart")) return "dart";
+        if (l.equals("swift")) return "swift";
+        if (l.equals("php")) return "php";
+        if (l.equals("ruby")) return "ruby";
+        if (l.equals("lua")) return "lua";
+        if (l.equals("c#")) return "mono";
+        if (l.equals("perl")) return "perl";
+        if (l.equals("zig")) return "zig";
+        if (l.equals("deno")) return "deno";
+        if (l.equals("bun")) return "bun";
+        if (l.equals("octave")) return "octave";
+        return null;
+    }
+
+    private String readFileText(File f) {
+        try {
+            return new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private String ensureLinuxReady() {
+        if (com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.isInstalled(context)) {
+            return null;
+        }
+        updateStatus("⬇ Installing Linux Environment...");
+        appendToolBubble("⚡ Linux environment missing — auto-installing...");
+        final String[] errHolder = {null};
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.install(context,
+                new com.rajkumar.codereditor.terminal.TermuxBootstrapInstaller.InstallCallback() {
+                    @Override
+                    public void onProgress(String status, int percentage) {
+                        updateStatus("⬇ Linux (" + percentage + "%): " + status);
+                    }
+
+                    @Override
+                    public void onSuccess() {
+                        if (termuxEnv != null) termuxEnv.clearAptLocks();
+                        appendToolBubble("✅ Linux Environment installed!");
+                        latch.countDown();
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        errHolder[0] = "Error: Failed to auto-install Linux environment: " + error;
+                        appendToolBubble("✗ Linux install failed: " + error);
+                        latch.countDown();
+                    }
+                });
+        try {
+            boolean done = latch.await(5, TimeUnit.MINUTES);
+            if (!done) {
+                return "Error: Linux environment installation timed out.";
+            }
+        } catch (InterruptedException e) {
+            return "Error: Linux installation interrupted.";
+        }
+        return errHolder[0];
+    }
+
+    private String executeInAiTerminal(String cmd, String workDir, String label) throws Exception {
+        updateStatus("▶ " + (label.length() > 38 ? label.substring(0, 38) + "..." : label));
+        String wrapped = termuxEnv.wrapWithProot(cmd, workDir);
+        ProcessBuilder pb = new ProcessBuilder("/system/bin/sh", "-c", wrapped);
+        pb.redirectErrorStream(true);
+        Map<String, String> env = pb.environment();
+        env.putAll(termuxEnv.getEnvironment());
+        Process p = pb.start();
+        StringBuilder out = new StringBuilder();
+        final int MAX_READ_CHARS = 200 * 1024;
+        boolean capped = false;
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+            String l;
+            while ((l = br.readLine()) != null) {
+                if (out.length() + l.length() < MAX_READ_CHARS) {
+                    out.append(l).append("\n");
+                } else {
+                    capped = true;
+                    break;
+                }
+            }
+        }
+        boolean finished = p.waitFor(45, TimeUnit.SECONDS);
+        if (!finished) {
+            p.destroyForcibly();
+            appendToolBubble(">_ AI Terminal\n$ " + label + "\n⏱ Timed out after 45s.");
+            return "✗ Command timed out after 45s.\nPartial Output:\n" + out.toString().trim();
+        }
+        int exit = p.exitValue();
+        String outputStr = out.toString().trim();
+        if (capped) outputStr += "\n...[output capped at 200KB]";
+        if (outputStr.length() > 4000) outputStr = outputStr.substring(0, 4000) + "\n...[truncated]";
+        String cleanBox = outputStr.replaceAll("\\u001B\\[[0-9;]*[A-Za-z]", "");
+        String boxPreview = cleanBox.length() > 1200 ? cleanBox.substring(0, 1200) + "\n...[truncated]" : cleanBox;
+        appendToolBubble(">_ AI Terminal\n$ " + label + "\n" + (boxPreview.isEmpty() ? "(no output)" : boxPreview) + "\n[Exit code " + exit + "]");
+        final String termLog = "\n$ " + label + "\n" + outputStr + "\n[Exit code " + exit + "]\n";
+        mainHandler.post(() -> {
+            if (callbacks.getTerminalView() != null) callbacks.getTerminalView().appendOutput(termLog);
+        });
+        return "Exit code: " + exit + "\nOutput:\n" + outputStr;
+    }
+
+    private boolean isLocalWebServerCommand(String cmd) {
+        if (cmd == null) return false;
+        String norm = cmd.toLowerCase(java.util.Locale.ROOT);
+        return norm.contains("http.server") || norm.contains("simplehttpserver")
+                || norm.contains("php -s") || norm.contains("live-server") || norm.contains("npx serve");
+    }
+
+    private boolean deleteRecursively(File f) {
+        if (f.isDirectory()) {
+            File[] children = f.listFiles();
+            if (children != null) {
+                for (File c : children) deleteRecursively(c);
+            }
+        }
+        return f.delete();
+    }
+
+    private String auditHtmlResponsiveness(File htmlFile) {
+        try {
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(htmlFile), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line).append("\n");
+            }
+            String html = sb.toString().toLowerCase(java.util.Locale.ROOT);
+            boolean hasViewport = html.contains("name=\"viewport\"") || html.contains("name='viewport'");
+            boolean hasMediaOrFlex = html.contains("@media") || html.contains("flex") || html.contains("grid");
+            File dir = htmlFile.getParentFile();
+            if (dir != null) {
+                File css = new File(dir, "style.css");
+                if (css.exists()) {
+                    StringBuilder csb = new StringBuilder();
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(css), StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = br.readLine()) != null) csb.append(line).append("\n");
+                    }
+                    String cssTxt = csb.toString().toLowerCase(java.util.Locale.ROOT);
+                    if (cssTxt.contains("@media") || cssTxt.contains("flex") || cssTxt.contains("grid")) {
+                        hasMediaOrFlex = true;
+                    }
+                }
+            }
+            return "Web Audit: viewport_meta=" + (hasViewport ? "OK" : "MISSING (add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">)")
+                    + ", responsive_layout=" + (hasMediaOrFlex ? "OK" : "CHECK (consider flex/grid/@media)");
+        } catch (Exception e) {
+            return "Web Audit: OK";
+        }
+    }
+
+    private boolean isSafeAutoRunCommand(String cmd) {
+        if (cmd == null) return false;
+        String norm = cmd.toLowerCase(java.util.Locale.ROOT).trim();
+        String[] risky = {"rm ", "mv ", "cp ", "chmod ", "chown ", "curl ", "wget ", "pkg ", "apt ", "pip ", "npm ", "dd ", "kill ", "pkill "};
+        for (String r : risky) {
+            if (norm.contains(r)) return false;
+        }
+        String[] safePrefixes = {"javac ", "java ", "clang ", "clang++ ", "gcc ", "g++ ", "python", "node ", "go ", "rustc ", "ls", "cat ", "pwd", "echo ", "git status", "git diff", "git log", "mkdir "};
+        for (String p : safePrefixes) {
+            if (norm.startsWith(p) || norm.contains("&& " + p)) return true;
+        }
+        return false;
     }
 
     private String validateTerminalCommand(String cmd) {
@@ -1044,11 +1317,14 @@ public class AiAgentController {
                 tv.setTextSize(13f);
                 lp.leftMargin = (int) (32 * d);
             } else if ("tool".equals(m.role)) {
-                bg.setColor(Color.parseColor("#16181E"));
-                bg.setStroke((int) d, Color.parseColor("#2A2E39"));
-                roleTv.setText("Tool");
-                roleTv.setTextColor(Color.parseColor("#6EE7B7"));
-                tv.setTextColor(Color.parseColor("#ABB2BF"));
+                boolean isTermBox = m.text != null && m.text.startsWith(">_ AI Terminal");
+                boolean termFailed = isTermBox && !m.text.contains("[Exit code 0]");
+                bg.setColor(Color.parseColor(isTermBox ? "#0D1117" : "#16181E"));
+                bg.setStroke((int) d, Color.parseColor(isTermBox ? (termFailed ? "#7F1D1D" : "#1F4D2E") : "#2A2E39"));
+                roleTv.setText(isTermBox ? (termFailed ? ">_ AI Terminal • Error" : ">_ AI Terminal • Exit 0") : "Tool");
+                roleTv.setTextColor(Color.parseColor(isTermBox ? (termFailed ? "#F87171" : "#4ADE80") : "#6EE7B7"));
+                tv.setText(isTermBox ? m.text.substring(">_ AI Terminal".length()).trim() : m.text);
+                tv.setTextColor(Color.parseColor(isTermBox ? "#E6EDF3" : "#ABB2BF"));
                 tv.setTypeface(Typeface.MONOSPACE);
                 tv.setTextSize(11f);
             } else {
@@ -1078,15 +1354,17 @@ public class AiAgentController {
                 + "Workspace directory: " + callbacks.getWorkspaceDir() + " (mapped to /home/projects/... in PRoot).\n"
                 + "Supported 43 offline languages & targets for install_toolchain/pkg install:\n"
                 + "c_cpp (C/C++ clang/clang++), python, java, nodejs (JS), deno (TS), bun, go, rust, kotlin, csharp (mono), php, ruby, lua, perl, dart, zig, prolog (swipl), nasm, tcl, elixir (elixir/erl), groovy, racket, nim, crystal, fortran (lfortran), gawk, swift, ldc (ldc2), scala (dotty), gleam, valac, gnucobol, guile, sbcl, gforth, powershell, zsh, fish, octave.\n"
-                + "CRITICAL RUN RULES:\n"
-                + "- Always call install_toolchain(target) FIRST if a compiler/runtime is missing.\n"
+                + "CRITICAL WORKFLOW & RUN RULES:\n"
+                + "1. NATURAL WRITE-FIRST FLOW: For any coding task (C, C++, Java, Python, Go, Rust, etc.), FIRST write the code file using `write_file`. Do NOT call `install_toolchain` before writing the file.\n"
+                + "2. AUTO-DETECT & RUN: After writing the file, ALWAYS call `run_project_file(path)`. It automatically checks whether the Linux environment and required language toolchain are installed, auto-installs any missing package if needed, compiles & runs your file in the AI Terminal, and returns the live output.\n"
+                + "3. VERIFY & FIX: Verify the output and exit code from `run_project_file`. Only edit and re-run if there is a compile/runtime error. Use `install_toolchain(target)` manually ONLY if `run_terminal` needs an extra tool.\n"
+                + "4. WEBSITES: To build and preview an HTML/CSS/JS website, write the files with `write_file` and ALWAYS call `open_web_preview(path)` (never start python/node HTTP servers in `run_terminal`).\n"
                 + "- Go: `chmod -R 755 \"$PREFIX/lib/go\" 2>/dev/null; mkdir -p \"$HOME/.bin_cache/go-build\" \"$HOME/.bin_cache/go-tmp\" && GOCACHE=\"$HOME/.bin_cache/go-build\" GOTMPDIR=\"$HOME/.bin_cache/go-tmp\" go build -o \"$HOME/.bin_cache/go_out\" main.go && chmod +x \"$HOME/.bin_cache/go_out\" && \"$HOME/.bin_cache/go_out\"`\n"
                 + "- PHP: `export LD_LIBRARY_PATH=\"$PREFIX/lib:$LD_LIBRARY_PATH\" && php main.php`\n"
                 + "- Kotlin: `chmod -R 755 \"$PREFIX/opt/kotlin\" \"$PREFIX/lib/jvm\" 2>/dev/null; mkdir -p \"$HOME/.bin_cache\" && java -Djansi.graceful=true -Dkotlin.colors.enabled=false -jar \"$PREFIX/opt/kotlin/lib/kotlin-compiler.jar\" main.kt -include-runtime -d \"$HOME/.bin_cache/app.jar\" && java -jar \"$HOME/.bin_cache/app.jar\"`\n"
                 + "- Dart: `export PATH=\"$PREFIX/lib/dart-sdk/bin:$PATH\" && dart run main.dart`\n"
                 + "- Swift: `export LD_LIBRARY_PATH=\"$PREFIX/lib:$PREFIX/opt/ndk-multilib/aarch64-linux-android/lib:$PREFIX/lib/swift/android:$PREFIX/lib/swift/host:$PREFIX/lib/swift/host/compiler:$LD_LIBRARY_PATH\" && mkdir -p \"$HOME/.bin_cache\" && swiftc -L \"$PREFIX/opt/ndk-multilib/aarch64-linux-android/lib\" -L \"$PREFIX/lib/swift/android\" main.swift -o \"$HOME/.bin_cache/swift_out\" && chmod +x \"$HOME/.bin_cache/swift_out\" && \"$HOME/.bin_cache/swift_out\"`\n"
-                + "Capabilities: create_folder, write_file, read_file, list_files, install_toolchain, run_terminal, open_in_browser.\n"
-                + "You CANNOT open external Android device folders. Always verify programs by running them in run_terminal and checking exit code & output.";
+                + "Capabilities: create_folder, write_file, read_file, delete_file, list_files, install_toolchain, run_project_file, run_terminal, open_web_preview, open_in_browser.\n";
     }
 
     private JSONArray buildGeminiHistory() throws Exception {
@@ -1123,9 +1401,12 @@ public class AiAgentController {
         decls.put(toolDecl("write_file", "Create or overwrite a file in workspace", prop2("path", "Relative file path", "content", "File contents")));
         decls.put(toolDecl("read_file", "Read a file in workspace", prop1("path", "Relative file path")));
         decls.put(toolDecl("list_files", "List files and folders in workspace", prop1("path", "Relative path (empty for root)")));
+        decls.put(toolDecl("delete_file", "Delete a file or folder inside workspace", prop1("path", "Relative file/folder path")));
+        decls.put(toolDecl("run_project_file", "Compile and run a workspace file (C, C++, Java, Python, HTML, etc.) using the IDE runner", prop1("path", "Relative file path e.g. main.cpp or index.html")));
         decls.put(toolDecl("install_toolchain", "Install a compiler/language toolchain from CDN", prop1("target", "Toolchain key e.g. python, c_cpp, swift, octave")));
         decls.put(toolDecl("run_terminal", "Run a shell/compiler command in Termux PRoot and return stdout/stderr/exit code", prop1("command", "Shell command to execute")));
-        decls.put(toolDecl("open_in_browser", "Open a URL in the In-App Browser", prop1("url", "URL e.g. http://localhost:8080")));
+        decls.put(toolDecl("open_web_preview", "Open an HTML/CSS/JS website in the built-in :8080 Offline Web Sandbox Preview", prop1("path", "Relative path to HTML file (e.g. index.html or site/index.html)")));
+        decls.put(toolDecl("open_in_browser", "Open an external https URL in browser", prop1("url", "External URL")));
         return new JSONArray().put(new JSONObject().put("functionDeclarations", decls));
     }
 

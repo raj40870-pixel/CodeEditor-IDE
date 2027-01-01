@@ -18,7 +18,7 @@ public class CRunner implements LanguageRunner {
 
     @Override
     public String getCompileCommand(String sourcePath, String outputPath) {
-        return "mkdir -p \"$HOME/.bin_cache\" && clang \"" + sourcePath + "\" -lm -o \"" + outputPath + "\" && chmod +x \"" + outputPath + "\"";
+        return "mkdir -p \"$HOME/.bin_cache\" && clang \"" + sourcePath + "\" -o \"" + outputPath + "\" && chmod +x \"" + outputPath + "\"";
     }
 
     @Override
