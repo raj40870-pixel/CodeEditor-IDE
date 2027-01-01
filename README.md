@@ -9,7 +9,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 [![Upcoming](https://img.shields.io/badge/Next_Release-v1.43.4_(Coming_Soon)-yellow.svg)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/Languages-43_Offline_Languages-brightgreen.svg)]()
 
-> **📢 Next Version Notice:** **`v1.43.4` (`versionCode = 44`) is currently in final testing and has NOT been released yet.** It will be published very soon once the upcoming Indian App Store (Indus Appstore) release is ready. Until then, `v1.43.1` remains the latest live APK release.
+> **📢 Next Version Notice:** **`v1.43.4` (`versionCode = 44`) is ready and coming very soon (not yet released).** It will be published once the upcoming Indian App Store (Indus Appstore) release goes live. Until then, `v1.43.1` remains the latest live APK release.
 
 ---
 
