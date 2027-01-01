@@ -9,7 +9,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 [![Upcoming](https://img.shields.io/badge/Next_Release-v1.43.4_(Coming_Soon)-yellow.svg)](CHANGELOG.md)
 [![Languages](https://img.shields.io/badge/Languages-43_Offline_Languages-brightgreen.svg)]()
 
-> **📢 Next Version Notice:** **`v1.43.4` (`versionCode = 44`) is ready and coming very soon (not yet released).** It will be published once the upcoming Indian App Store (Indus Appstore) release goes live. Until then, `v1.43.1` remains the latest live APK release.
+> **📢 Release Status:** **`v1.43.1`** is currently live on the official website (QR download) and Indus Appstore. **`v1.43.2`** is available for early download on GitHub Releases (pending Indus Appstore review, not yet listed on the website). **`v1.43.4` (`versionCode = 44`)** is our next upcoming version — ready and coming very soon (not yet released).
 
 ---
 
@@ -22,11 +22,12 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
 
 ---
 
-## 📦 Releases & Upcoming Build (`v1.43.1` Live · `v1.43.4` Coming Soon)
+## 📦 Releases & Upcoming Build (`v1.43.1` Live · `v1.43.2` Early on GitHub · `v1.43.4` Coming Soon)
 
-- **Latest Live APK (`v1.43.1`, `versionCode = 41` — Live):** [`CodeEditor-v1.43.1.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.final.apk) (`3,557,231 bytes` / `3.39 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Published & Live on Indus Appstore (Dec 22, 2026) and GitHub Releases.**
+- **Latest Live on Website & Indus Appstore (`v1.43.1`, `versionCode = 41` — Live):** [`CodeEditor-v1.43.1.final.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/download/apk/CodeEditor-v1.43.1.final.apk) (`3,557,231 bytes` / `3.39 MB`, 64-bit-only `arm64-v8a`, Target SDK 36) — **Published & Live on Indus Appstore, Official Website (QR), and GitHub Releases.**
   - **SHA-256:** `782B00DA7EE97AA3FE77963FB9CF3EF1E4255BD3D3FC434D0C0E3068465C59E2`
   - **Highlights:** 64-bit-only `arm64-v8a`, AI terminal confirmation guard, pre-flight storage checks, `stderr` visibility, and Scala/Vala/D/C#/Bun fixes.
+- **Early Release on GitHub Releases (`v1.43.2`, `versionCode = 42` — Pending Indus Appstore Review):** Available for early download on [GitHub Releases](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (not yet listed on the main website download until Indus Appstore publishes it).
 - **Previous APK (`v1.43`, `versionCode = 40`):** [`CodeEditor-v1.43.apk`](https://github.com/raj40870-pixel/CodeEditor-IDE/releases/tag/apk) (`3,676,246 bytes`, `aarch64`) — Available on GitHub Releases.
 - **Upcoming Version (`v1.43.4`, `versionCode = 44` — Coming Very Soon, Not Yet Released):**
   - **Upgraded Real-Time Red-Line Error Detection (`SyntaxErrorAnalyzer`):** Instant VS Code-style red wavy underlines & red gutter line numbers across **HTML (`index.html`), CSS (`style.css`), JavaScript/TypeScript, Python, JSON, and C/C++/Java/Rust/PHP/Dart** (detects missing `;`, `,`, `:`, unclosed/mismatched HTML tags, and bracket/string mismatches), plus immediate analysis when switching files/tabs.
