@@ -173,10 +173,11 @@ public class GitHubController {
     }
 
     public void connectWithToken(String token) {
-        if (token == null || token.trim().isEmpty()) return;
-        tokenVault.putSecret(KEY_PAT, token.trim());
+        String clean = SecureTokenVault.sanitizeToken(token);
+        if (clean.isEmpty()) return;
+        tokenVault.putSecret(KEY_PAT, clean);
         updateGitStateVisibility();
-        verifyToken(token.trim(), false);
+        verifyToken(clean, false);
     }
 
     public void clearSavedAccount() {
@@ -334,7 +335,14 @@ public class GitHubController {
         dialog.show();
     }
 
-    private void verifyToken(String token, boolean silent) {
+    private void verifyToken(String rawToken, boolean silent) {
+        final String token = SecureTokenVault.sanitizeToken(rawToken);
+        if (token.isEmpty()) {
+            if (!silent) {
+                Toast.makeText(activity, "Invalid GitHub token format", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
         if (!silent) {
             binding.tvGitStatusBadge.setText("Verifying...");
             binding.tvGitStatusBadge.setTextColor(Color.parseColor("#F59E0B"));
@@ -1174,7 +1182,7 @@ public class GitHubController {
     }
 
     private String getSavedPat() {
-        return tokenVault.getSecret(KEY_PAT);
+        return SecureTokenVault.sanitizeToken(tokenVault.getSecret(KEY_PAT));
     }
 
     private String extractRepoName(String url) {

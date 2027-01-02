@@ -33,6 +33,22 @@ public class SecureTokenVault {
         this.prefs = context.getApplicationContext().getSharedPreferences(prefsName, Context.MODE_PRIVATE);
     }
 
+    /**
+     * Strips whitespace, zero-width chars, and non-ASCII characters (e.g. U+202F)
+     * so pasted tokens/API keys never crash OkHttp header validation.
+     */
+    public static String sanitizeToken(String raw) {
+        if (raw == null) return "";
+        StringBuilder sb = new StringBuilder(raw.length());
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c >= 0x21 && c <= 0x7E) {
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
     public boolean putSecret(String key, String plainValue) {
         if (plainValue == null || plainValue.isEmpty()) {
             prefs.edit().remove(key).apply();

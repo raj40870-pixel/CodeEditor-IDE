@@ -292,7 +292,7 @@ public class AiAgentController {
                 } else {
                     String base = baseUrlFor(provider, customUrl);
                     url = base + "/models";
-                    rb.addHeader("Authorization", "Bearer " + apiKey);
+                    rb.addHeader("Authorization", "Bearer " + com.rajkumar.codereditor.util.SecureTokenVault.sanitizeToken(apiKey));
                 }
                 rb.url(url).get();
                 try (Response resp = httpClient.newCall(rb.build()).execute()) {
@@ -706,7 +706,7 @@ public class AiAgentController {
 
             Request req = new Request.Builder()
                     .url(endpoint)
-                    .addHeader("Authorization", "Bearer " + apiKey)
+                    .addHeader("Authorization", "Bearer " + com.rajkumar.codereditor.util.SecureTokenVault.sanitizeToken(apiKey))
                     .post(RequestBody.create(payload.toString(), JSON_MT))
                     .build();
             try (Response resp = httpClient.newCall(req).execute()) {
@@ -1529,7 +1529,7 @@ public class AiAgentController {
                         .put("messages", new JSONArray().put(new JSONObject().put("role", "user").put("content", "hi")))
                         .put("max_tokens", 1);
                 req = new Request.Builder().url(url)
-                        .addHeader("Authorization", "Bearer " + apiKey)
+                        .addHeader("Authorization", "Bearer " + com.rajkumar.codereditor.util.SecureTokenVault.sanitizeToken(apiKey))
                         .post(RequestBody.create(payload.toString(), JSON_MT)).build();
             }
             try (Response resp = probeClient.newCall(req).execute()) {
