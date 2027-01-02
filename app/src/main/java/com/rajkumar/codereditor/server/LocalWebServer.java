@@ -148,6 +148,14 @@ public class LocalWebServer {
                 decodedPath = decodedPath.substring(1);
             }
 
+            // Block dotfiles and dot-directories (.env, .git, .ssh, etc.)
+            for (String seg : decodedPath.split("/")) {
+                if (seg.startsWith(".")) {
+                    sendText(out, 403, "text/plain; charset=utf-8", "403 Forbidden");
+                    return;
+                }
+            }
+
             File root = this.documentRoot;
             if (root == null || !root.exists()) {
                 sendText(out, 404, "text/html; charset=utf-8",
@@ -160,8 +168,10 @@ public class LocalWebServer {
                     ? rootCanon
                     : new File(rootCanon, decodedPath).getCanonicalFile();
 
-            // Path traversal security guard
-            if (!requested.getPath().startsWith(rootCanon.getPath())) {
+            // Path traversal security guard (require File.separator boundary)
+            String rootPath = rootCanon.getPath();
+            String reqPath = requested.getPath();
+            if (!reqPath.equals(rootPath) && !reqPath.startsWith(rootPath + File.separator)) {
                 sendText(out, 403, "text/plain; charset=utf-8", "403 Forbidden");
                 return;
             }
@@ -204,7 +214,6 @@ public class LocalWebServer {
         String headers = "HTTP/1.1 " + code + " " + statusText + "\r\n"
                 + "Content-Type: " + contentType + "\r\n"
                 + "Content-Length: " + len + "\r\n"
-                + "Access-Control-Allow-Origin: *\r\n"
                 + "Access-Control-Allow-Methods: GET, POST, OPTIONS, HEAD\r\n"
                 + "Cache-Control: no-store, no-cache, must-revalidate\r\n"
                 + "Connection: close\r\n\r\n";

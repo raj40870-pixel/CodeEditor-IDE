@@ -92,37 +92,9 @@ public class BinaryCacheManager {
                     }
                 }
 
-                // 2. Scan and clean any leftover legacy .out or .class files in projects directory
-                File homeDir = new File(appContext.getFilesDir(), "home");
-                File projectsDir = new File(homeDir, "projects");
-                if (projectsDir.exists() && projectsDir.isDirectory()) {
-                    cleanOldArtifactsRecursively(projectsDir, now);
-                }
-
             } catch (Exception e) {
                 Log.w(TAG, "Error cleaning expired binaries: " + e.getMessage());
             }
         }).start();
-    }
-
-    private static void cleanOldArtifactsRecursively(File dir, long now) {
-        if (dir == null || !dir.exists() || !dir.isDirectory()) return;
-        File[] files = dir.listFiles();
-        if (files == null) return;
-
-        for (File f : files) {
-            if (f.isDirectory()) {
-                if (!f.getName().equals(".git") && !f.getName().equals("node_modules")) {
-                    cleanOldArtifactsRecursively(f, now);
-                }
-            } else if (f.isFile()) {
-                if (isBinaryOrArtifact(f.getName())) {
-                    // If it's an artifact older than 24 hours, delete it
-                    if (now - f.lastModified() > EXPIRY_MS) {
-                        f.delete();
-                    }
-                }
-            }
-        }
     }
 }

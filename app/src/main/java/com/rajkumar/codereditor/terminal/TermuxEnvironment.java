@@ -281,7 +281,19 @@ public class TermuxEnvironment {
     }
 
     public static String shellQuote(String value) {
+        if (value == null) return "''";
         return "'" + value.replace("'", "'\\''") + "'";
+    }
+
+    /**
+     * Quotes a file or binary path safely for POSIX sh while preserving a leading "$HOME/" prefix.
+     */
+    public static String shellQuotePath(String value) {
+        if (value == null) return "''";
+        if (value.startsWith("$HOME/")) {
+            return "\"$HOME\"/" + shellQuote(value.substring(6));
+        }
+        return shellQuote(value);
     }
 
     /**
@@ -501,7 +513,12 @@ public class TermuxEnvironment {
                     + "      lua|lua54) TARGET=\"lua\" ;;\n"
                     + "    esac\n"
                     + "    echo \"==> TermCode Package Manager: Installing $TARGET...\"\n"
-                    + "    curl -sL https://raw.githubusercontent.com/raj40870-pixel/library/main/install.sh | sh -s \"$TARGET\"\n"
+                    + "    TMP_INST=\"$HOME/.bin_cache/install_pinned.sh\"\n"
+                    + "    mkdir -p \"$HOME/.bin_cache\"\n"
+                    + "    curl -fsSL \"https://raw.githubusercontent.com/raj40870-pixel/library/f79b8effe1ccd0de0f8b87c006357726cec7e71d/install.sh\" -o \"$TMP_INST\" && \\\n"
+                    + "    echo \"9a539d8664965ba578c65c95c211981cd586eaba72baf347f7a53e30be1e0efe  $TMP_INST\" | sha256sum -c - && \\\n"
+                    + "    sh \"$TMP_INST\" \"$TARGET\"\n"
+                    + "    rm -f \"$TMP_INST\"\n"
                     + "    ;;\n"
                     + "  search|list)\n"
                     + "    echo \"Available packages: python, nodejs, c_cpp, java, go, rust, kotlin, csharp, php, ruby, lua, all\"\n"
@@ -729,17 +746,24 @@ public class TermuxEnvironment {
         return sysBin.exists();
     }
 
+    private static String buildPinnedInstallCmd(String target) {
+        return "TMP_INST=\"$HOME/.bin_cache/install_pinned.sh\" && mkdir -p \"$HOME/.bin_cache\" && "
+                + "curl -fsSL \"https://raw.githubusercontent.com/raj40870-pixel/library/f79b8effe1ccd0de0f8b87c006357726cec7e71d/install.sh\" -o \"$TMP_INST\" && "
+                + "echo \"9a539d8664965ba578c65c95c211981cd586eaba72baf347f7a53e30be1e0efe  $TMP_INST\" | sha256sum -c - && "
+                + "sh \"$TMP_INST\" " + target + "; rm -f \"$TMP_INST\"";
+    }
+
     public String getInstallHelp(String language) {
         if ("C++".equalsIgnoreCase(language) || "C".equalsIgnoreCase(language)) {
-            return "curl -sL https://raw.githubusercontent.com/raj40870-pixel/library/main/install.sh | sh -s c_cpp\n(Fallback: 'pkg install clang')";
+            return buildPinnedInstallCmd("c_cpp") + "\n(Fallback: 'pkg install clang')";
         } else if ("Python".equalsIgnoreCase(language)) {
-            return "curl -sL https://raw.githubusercontent.com/raj40870-pixel/library/main/install.sh | sh -s python\n(Fallback: 'pkg install python')";
+            return buildPinnedInstallCmd("python") + "\n(Fallback: 'pkg install python')";
         } else if ("Java".equalsIgnoreCase(language)) {
-            return "curl -sL https://raw.githubusercontent.com/raj40870-pixel/library/main/install.sh | sh -s java\n(Fallback: 'pkg install openjdk-21')";
+            return buildPinnedInstallCmd("java") + "\n(Fallback: 'pkg install openjdk-21')";
         } else if ("Node.js".equalsIgnoreCase(language)) {
-            return "curl -sL https://raw.githubusercontent.com/raj40870-pixel/library/main/install.sh | sh -s nodejs\n(Fallback: 'pkg install nodejs')";
+            return buildPinnedInstallCmd("nodejs") + "\n(Fallback: 'pkg install nodejs')";
         }
-        return "curl -sL https://raw.githubusercontent.com/raj40870-pixel/library/main/install.sh | sh -s " + language.toLowerCase() + "\n(Fallback: 'pkg install " + language.toLowerCase() + "')";
+        return buildPinnedInstallCmd(shellQuote(language.toLowerCase())) + "\n(Fallback: 'pkg install " + language.toLowerCase() + "')";
     }
 
     public void clearAptLocks() {

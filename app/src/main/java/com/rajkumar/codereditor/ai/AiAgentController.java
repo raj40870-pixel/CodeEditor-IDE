@@ -860,6 +860,11 @@ public class AiAgentController {
                     String runCmd = runner.getRunCommand(compileCmd != null ? outBin : fName);
                     String fullRun = (compileCmd != null ? compileCmd + " && " + runCmd : runCmd);
                     String workDir = f.getParentFile() != null ? f.getParentFile().getAbsolutePath() : ws.getAbsolutePath();
+                    if (!confirmAiExecution("🛡 Allow AI to Run Project File?",
+                            "The AI Assistant wants to run " + fName + " (" + langName + "):\n\n$ " + fullRun)) {
+                        appendToolBubble("⛔ Denied run_project_file: " + fName);
+                        return "DENIED BY USER: The user declined to run " + fName + ".";
+                    }
                     return executeInAiTerminal(fullRun, workDir, fName + " (" + langName + ")");
                 }
                 case "install_toolchain": {
@@ -905,25 +910,9 @@ public class AiAgentController {
                         appendToolBubble("🛡 Blocked unsafe command: " + blockReason);
                         return "SECURITY BLOCKED: " + blockReason + " You can only compile, run, and manage files inside the project workspace (/home/projects) and $HOME/.bin_cache. Use install_toolchain for packages.";
                     }
-                    final boolean[] allowed = new boolean[]{isSafeAutoRunCommand(cmd)};
-                    if (!allowed[0]) {
-                        java.util.concurrent.CountDownLatch confirmLatch = new java.util.concurrent.CountDownLatch(1);
-                        mainHandler.post(() -> new AlertDialog.Builder(context)
-                                .setTitle("🛡 Allow AI Terminal Command?")
-                                .setMessage("The AI Assistant wants to execute:\n\n$ " + cmd)
-                                .setCancelable(false)
-                                .setPositiveButton("Allow once", (d, w) -> {
-                                    allowed[0] = true;
-                                    confirmLatch.countDown();
-                                })
-                                .setNegativeButton("Deny", (d, w) -> {
-                                    allowed[0] = false;
-                                    confirmLatch.countDown();
-                                })
-                                .show());
-                        confirmLatch.await();
-                    }
-                    if (!allowed[0]) {
+                    boolean allowed = isSafeAutoRunCommand(cmd)
+                            || confirmAiExecution("🛡 Allow AI Terminal Command?", "The AI Assistant wants to execute:\n\n$ " + cmd);
+                    if (!allowed) {
                         appendToolBubble("⛔ Denied command: " + cmd);
                         return "DENIED BY USER: The user declined to run this terminal command.";
                     }
@@ -1080,29 +1069,43 @@ public class AiAgentController {
         Map<String, String> env = pb.environment();
         env.putAll(termuxEnv.getEnvironment());
         Process p = pb.start();
-        StringBuilder out = new StringBuilder();
+        final StringBuilder out = new StringBuilder();
         final int MAX_READ_CHARS = 200 * 1024;
-        boolean capped = false;
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
-            String l;
-            while ((l = br.readLine()) != null) {
-                if (out.length() + l.length() < MAX_READ_CHARS) {
-                    out.append(l).append("\n");
-                } else {
-                    capped = true;
-                    break;
+        final boolean[] capped = new boolean[]{false};
+        Thread reader = new Thread(() -> {
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                String l;
+                while ((l = br.readLine()) != null) {
+                    synchronized (out) {
+                        if (out.length() + l.length() < MAX_READ_CHARS) {
+                            out.append(l).append("\n");
+                        } else {
+                            capped[0] = true;
+                            break;
+                        }
+                    }
                 }
-            }
-        }
+            } catch (Exception ignored) {}
+        }, "AiTerminalReader");
+        reader.setDaemon(true);
+        reader.start();
+
         boolean finished = p.waitFor(45, TimeUnit.SECONDS);
         if (!finished) {
             p.destroyForcibly();
+            try { p.getInputStream().close(); } catch (Exception ignored) {}
+            try { p.getOutputStream().close(); } catch (Exception ignored) {}
+            reader.join(1500);
+            String partial;
+            synchronized (out) { partial = out.toString().trim(); }
             appendToolBubble(">_ AI Terminal\n$ " + label + "\n⏱ Timed out after 45s.");
-            return "✗ Command timed out after 45s.\nPartial Output:\n" + out.toString().trim();
+            return "✗ Command timed out after 45s.\nPartial Output:\n" + partial;
         }
+        reader.join(2000);
         int exit = p.exitValue();
-        String outputStr = out.toString().trim();
-        if (capped) outputStr += "\n...[output capped at 200KB]";
+        String outputStr;
+        synchronized (out) { outputStr = out.toString().trim(); }
+        if (capped[0]) outputStr += "\n...[output capped at 200KB]";
         if (outputStr.length() > 4000) outputStr = outputStr.substring(0, 4000) + "\n...[truncated]";
         String cleanBox = outputStr.replaceAll("\\u001B\\[[0-9;]*[A-Za-z]", "");
         String boxPreview = cleanBox.length() > 1200 ? cleanBox.substring(0, 1200) + "\n...[truncated]" : cleanBox;
@@ -1163,16 +1166,39 @@ public class AiAgentController {
         }
     }
 
+    private boolean confirmAiExecution(String title, String message) throws InterruptedException {
+        final boolean[] allowed = new boolean[]{false};
+        java.util.concurrent.CountDownLatch confirmLatch = new java.util.concurrent.CountDownLatch(1);
+        mainHandler.post(() -> new AlertDialog.Builder(context)
+                .setTitle(title)
+                .setMessage(message)
+                .setCancelable(false)
+                .setPositiveButton("Allow once", (d, w) -> {
+                    allowed[0] = true;
+                    confirmLatch.countDown();
+                })
+                .setNegativeButton("Deny", (d, w) -> {
+                    allowed[0] = false;
+                    confirmLatch.countDown();
+                })
+                .show());
+        confirmLatch.await();
+        return allowed[0];
+    }
+
     private boolean isSafeAutoRunCommand(String cmd) {
         if (cmd == null) return false;
         String norm = cmd.toLowerCase(java.util.Locale.ROOT).trim();
-        String[] risky = {"rm ", "mv ", "cp ", "chmod ", "chown ", "curl ", "wget ", "pkg ", "apt ", "pip ", "npm ", "dd ", "kill ", "pkill "};
-        for (String r : risky) {
-            if (norm.contains(r)) return false;
+        // Reject any shell chaining, redirection, or command substitution
+        if (norm.contains(";") || norm.contains("|") || norm.contains("&")
+                || norm.contains(">") || norm.contains("<") || norm.contains("`")
+                || norm.contains("$(") || norm.contains("\n") || norm.contains("\r")) {
+            return false;
         }
-        String[] safePrefixes = {"javac ", "java ", "clang ", "clang++ ", "gcc ", "g++ ", "python", "node ", "go ", "rustc ", "ls", "cat ", "pwd", "echo ", "git status", "git diff", "git log", "mkdir "};
-        for (String p : safePrefixes) {
-            if (norm.startsWith(p) || norm.contains("&& " + p)) return true;
+        // Only strictly read-only workspace inspection commands auto-run without prompt
+        String[] readOnlyPrefixes = {"ls", "pwd", "git status", "git log"};
+        for (String p : readOnlyPrefixes) {
+            if (norm.equals(p) || norm.startsWith(p + " ")) return true;
         }
         return false;
     }

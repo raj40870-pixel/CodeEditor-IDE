@@ -1,5 +1,7 @@
 package com.rajkumar.codereditor.runner;
 
+import com.rajkumar.codereditor.terminal.TermuxEnvironment;
+
 /**
  * Reusable command-based LanguageRunner for Termux CLI compilers and interpreters.
  */
@@ -36,12 +38,13 @@ public class GenericCommandRunner implements LanguageRunner {
     public String getCompileCommand(String sourcePath, String outputPath) {
         if (compileTemplate == null) return null;
         return compileTemplate
-                .replace("{src}", sourcePath)
-                .replace("{out}", outputPath);
+                .replace("{src}", TermuxEnvironment.shellQuotePath(sourcePath))
+                .replace("{out}", TermuxEnvironment.shellQuotePath(outputPath));
     }
 
     @Override
     public String getRunCommand(String targetPath) {
-        return runTemplate.replace("{src}", targetPath).replace("{out}", targetPath);
+        String quoted = TermuxEnvironment.shellQuotePath(targetPath);
+        return runTemplate.replace("{src}", quoted).replace("{out}", quoted);
     }
 }

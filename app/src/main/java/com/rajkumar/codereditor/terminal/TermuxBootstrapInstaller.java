@@ -22,6 +22,8 @@ import java.util.zip.ZipInputStream;
 public class TermuxBootstrapInstaller {
 
     private static final String TAG = "TermuxInstaller";
+    private static final String MARKER_FILE = ".termcode_bootstrap_ok";
+    private static final String BOOTSTRAP_AARCH64_SHA256 = "65ba578133ea2f4e5cc07234568815397cf9e1236b5da8c06ce6753cf036cc69";
 
     public interface InstallCallback {
         void onProgress(String status, int percentage);
@@ -32,10 +34,13 @@ public class TermuxBootstrapInstaller {
     public static boolean isInstalled(Context context) {
         checkAndMigrateIfExtractedInRoot(context);
         File filesDir = context.getFilesDir();
+        File marker = new File(filesDir, MARKER_FILE);
         File usrBin = new File(filesDir, "usr/bin");
         File bash = new File(usrBin, "bash");
+        File profile = new File(filesDir, "usr/etc/profile");
         // Real bash binary extracted from Termux bootstrap is ~800KB+
-        return bash.exists() && bash.canExecute() && bash.length() > 50000;
+        boolean binariesReady = bash.exists() && bash.canExecute() && bash.length() > 50000;
+        return binariesReady && (marker.exists() || profile.exists());
     }
 
     public static void checkAndMigrateIfExtractedInRoot(Context context) {
@@ -74,6 +79,23 @@ public class TermuxBootstrapInstaller {
         }
     }
 
+    private static boolean verifySha256(File file, String expectedHex) {
+        try (InputStream is = new FileInputStream(file)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0) {
+                md.update(buf, 0, n);
+            }
+            byte[] digest = md.digest();
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) sb.append(String.format(java.util.Locale.US, "%02x", b));
+            return sb.toString().equalsIgnoreCase(expectedHex);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public static String getArch() {
         for (String abi : Build.SUPPORTED_ABIS) {
             if (abi.contains("arm64")) return "aarch64";
@@ -99,6 +121,8 @@ public class TermuxBootstrapInstaller {
     public static void install(Context context, InstallCallback callback) {
         new Thread(() -> {
             File tempZip = new File(context.getCacheDir(), "bootstrap.zip");
+            File marker = new File(context.getFilesDir(), MARKER_FILE);
+            if (marker.exists()) marker.delete();
             try {
                 String arch = getArch();
                 String[] candidateUrls = getBootstrapUrls(arch);
@@ -172,6 +196,10 @@ public class TermuxBootstrapInstaller {
                         }
 
                         if (tempZip.exists() && tempZip.length() > 1024 * 1024) {
+                            if (downloadUrl.contains("/v1.3.1/bootstrap-aarch64.zip")
+                                    && !verifySha256(tempZip, BOOTSTRAP_AARCH64_SHA256)) {
+                                throw new IOException("Bootstrap SHA-256 verification failed.");
+                            }
                             try (java.util.zip.ZipFile zf = new java.util.zip.ZipFile(tempZip)) {
                                 if (zf.size() > 0) {
                                     downloaded = true;
@@ -203,6 +231,9 @@ public class TermuxBootstrapInstaller {
                 makeExecutables(new File(usrDir, "lib/apt/methods"));
 
                 setupEnvironmentFiles(filesDir);
+                try (FileWriter mw = new FileWriter(marker)) {
+                    mw.write("ok\n");
+                }
 
                 if (tempZip.exists()) {
                     tempZip.delete();
@@ -234,7 +265,13 @@ public class TermuxBootstrapInstaller {
                     name = name.substring(1);
                 }
 
-                File destination = new File(targetDir, name);
+                File targetCanon = targetDir.getCanonicalFile();
+                File destination = new File(targetCanon, name);
+                String destCanonPath = destination.getCanonicalPath();
+                String targetCanonPath = targetCanon.getPath();
+                if (!destCanonPath.equals(targetCanonPath) && !destCanonPath.startsWith(targetCanonPath + File.separator)) {
+                    throw new IOException("Blocked zip path traversal entry: " + name);
+                }
                 if (entry.isDirectory()) {
                     if (destination.exists() && !destination.isDirectory()) {
                         try { Os.remove(destination.getAbsolutePath()); } catch (Exception ignored) {}

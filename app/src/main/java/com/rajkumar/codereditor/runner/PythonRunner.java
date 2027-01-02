@@ -1,5 +1,7 @@
 package com.rajkumar.codereditor.runner;
 
+import com.rajkumar.codereditor.terminal.TermuxEnvironment;
+
 public class PythonRunner implements LanguageRunner {
     @Override
     public String getLanguageName() {
@@ -23,6 +25,6 @@ public class PythonRunner implements LanguageRunner {
 
     @Override
     public String getRunCommand(String sourcePath) {
-        return "python \"" + sourcePath + "\"";
+        return "python " + TermuxEnvironment.shellQuotePath(sourcePath);
     }
 }

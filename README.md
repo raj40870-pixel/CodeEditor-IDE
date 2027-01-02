@@ -37,6 +37,7 @@ An open-source, Linux-powered Android IDE (`arm64-v8a` / `aarch64`) with **43 pr
   - **Native Python OpenCode CLI (`v1.3.1`):** Lightweight Python 3 OpenCode CLI with Android download progress dialog, Python-free version check, and streamlined `🐞 Fix Bugs & Verify Run` agent action.
   - **Dual-Match Smart App Updater:** Syncs website version checks with Indus Appstore availability before prompting users to update.
   - **Lean Build & Fixes:** Removed unused Full-Stack starter bloat to keep the app lightweight (~3.44 MB), fixed empty file creation from the 43-language picker, and synced theme accents across all open tabs.
+  - **Security Hardening & Language Runner Fixes:** Scoped `BinaryCacheManager` cleanup strictly to `$HOME/.bin_cache`; restricted GitHub `askpass` PAT strictly to `github.com` with `core.hooksPath=/dev/null`; added user confirmation for AI `run_project_file` and code-execution commands; pinned & SHA-256-verified `install.sh` and `bootstrap-aarch64.zip` (with Zip-Slip protection and completion marker); fixed AI terminal 45s timeout reader thread; hardened `LocalWebServer` (removed wildcard CORS, blocked dotfiles, enforced `File.separator` boundary) and `SecureTokenVault` (removed plain-text fallback); locked down `ProBrowserController` WebView settings; and fixed `RunManager` POSIX `shellQuotePath` quoting, Erlang `-module(...)` resolution, NASM `arm64` handling, and unknown-extension errors.
 
 ---
 

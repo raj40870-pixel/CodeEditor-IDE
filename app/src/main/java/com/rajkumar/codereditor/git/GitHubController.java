@@ -1086,8 +1086,15 @@ public class GitHubController {
                     askPassFile = new File(tmpDir, ".git_askpass_" + System.currentTimeMillis() + ".sh");
                     String script = "#!/system/bin/sh\n"
                             + "case \"$1\" in\n"
-                            + "  *Username*|*username*) printf '%s\\n' 'x-access-token' ;;\n"
-                            + "  *) printf '%s\\n' \"$TERMCODE_GIT_PAT\" ;;\n"
+                            + "  *https://github.com*|*github.com*)\n"
+                            + "    case \"$1\" in\n"
+                            + "      *Username*|*username*) printf '%s\\n' 'x-access-token' ;;\n"
+                            + "      *) printf '%s\\n' \"$TERMCODE_GIT_PAT\" ;;\n"
+                            + "    esac\n"
+                            + "    ;;\n"
+                            + "  *)\n"
+                            + "    exit 1\n"
+                            + "    ;;\n"
                             + "esac\n";
                     try (FileWriter fw = new FileWriter(askPassFile)) {
                         fw.write(script);
@@ -1095,6 +1102,9 @@ public class GitHubController {
                     askPassFile.setExecutable(true, true);
                     env.put("TERMCODE_GIT_PAT", pat);
                     env.put("GIT_ASKPASS", askPassFile.getAbsolutePath());
+                    env.put("GIT_CONFIG_COUNT", "1");
+                    env.put("GIT_CONFIG_KEY_0", "core.hooksPath");
+                    env.put("GIT_CONFIG_VALUE_0", "/dev/null");
                 }
 
                 String wrappedCmd = termuxEnv.wrapWithProot(rawGitCmd, workingDir);

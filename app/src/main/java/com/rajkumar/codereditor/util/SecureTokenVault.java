@@ -33,10 +33,10 @@ public class SecureTokenVault {
         this.prefs = context.getApplicationContext().getSharedPreferences(prefsName, Context.MODE_PRIVATE);
     }
 
-    public void putSecret(String key, String plainValue) {
+    public boolean putSecret(String key, String plainValue) {
         if (plainValue == null || plainValue.isEmpty()) {
             prefs.edit().remove(key).apply();
-            return;
+            return true;
         }
         try {
             SecretKey secretKey = getOrCreateKey();
@@ -49,9 +49,10 @@ public class SecureTokenVault {
                     + ":"
                     + Base64.encodeToString(encrypted, Base64.NO_WRAP);
             prefs.edit().putString(key, packed).apply();
+            return true;
         } catch (Exception e) {
-            Log.w(TAG, "Keystore encryption fallback: " + e.getMessage());
-            prefs.edit().putString(key, plainValue).apply();
+            Log.e(TAG, "Keystore encryption failed; refusing plain-text storage: " + e.getMessage());
+            return false;
         }
     }
 

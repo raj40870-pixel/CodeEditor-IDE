@@ -2335,6 +2335,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         LanguageRunner runner = runManager.getRunnerForFile(fileName);
+        if (runner == null) {
+            binding.terminalView.appendOutput("\n\u001B[33m⚠️ Unsupported file type: '" + fileName + "'\u001B[0m\n");
+            return;
+        }
         String baseName = fileName.contains(".") ? fileName.substring(0, fileName.lastIndexOf('.')) : fileName;
         String pathHash = Integer.toHexString((workingDir + "/" + fileName).hashCode());
         String binDir = "$HOME/.bin_cache";
