@@ -4,9 +4,11 @@
 
 | Version | Status | Security Support |
 | :--- | :--- | :--- |
-| **v1.43** | Latest Release | Supported |
-| **v1.42** | Previous Release | Critical fixes only |
-| **v1.40 – v1.41** | Historical | Upgrade recommended |
+| **v1.43.4** | Upcoming (Not Yet Released) | Security-hardened build in preparation |
+| **v1.43.2** | Early Download (GitHub Releases) | Supported (pending Indus Appstore review) |
+| **v1.43.1** | Live Release (Website & Indus Appstore) | Supported |
+| **v1.43** | Previous Release | Critical fixes only |
+| **v1.40 – v1.42** | Historical | Upgrade recommended |
 
 ---
 
@@ -29,6 +31,6 @@ We aim to acknowledge reports within **3–5 days** and coordinate a fix before 
 
 ## Security Architecture Notes
 
-- **API Keys (BYOK):** User-supplied AI API keys are encrypted locally on-device using hardware-backed `AndroidKeyStore` (`AES-256-GCM`) and are never transmitted to any CodeEditor server.
-- **Package Downloads:** On-demand toolchains are downloaded over HTTPS and verified using **SHA-256** checksums before extraction.
-- **Workspace & Terminal Sandboxing:** Built-in AI file/folder tools are restricted to the active project workspace (`resolveSafe`) and cannot browse external device directories. AI `run_terminal` commands are filtered by `validateTerminalCommand` (blocking `$PREFIX`, `/usr`, `/data/data`, `shared_prefs`, `keystore`, `curl|sh`, and package removal) with a 45s timeout and 200 KB output cap.
+- **API Keys & GitHub Tokens (BYOK):** User-supplied AI API keys and GitHub PATs are encrypted locally on-device using hardware-backed `AndroidKeyStore` (`AES-256-GCM`) via `SecureTokenVault` (no plain-text fallback on encryption failure) and are never transmitted to any CodeEditor server. GitHub `askpass` credentials are scoped strictly to `github.com` with `core.hooksPath=/dev/null` during authenticated Git operations.
+- **Package & Bootstrap Downloads:** On-demand toolchains, the Termux bootstrap archive (`bootstrap-aarch64.zip`), and the pinned `install.sh` script are downloaded over HTTPS and verified using **SHA-256** checksums (with Zip-Slip canonical path checks) before extraction or execution.
+- **Workspace, Local Server & Terminal Sandboxing:** Built-in AI file/folder tools are restricted to the active project workspace (`resolveSafe`), and AI `run_project_file` / code-execution commands require explicit user confirmation. `LocalWebServer` enforces `File.separator` canonical path boundaries, blocks dotfiles (`.env`, `.git`), and omits wildcard CORS (`*`). Binary cache cleanup (`BinaryCacheManager`) is restricted strictly to `$HOME/.bin_cache`.
