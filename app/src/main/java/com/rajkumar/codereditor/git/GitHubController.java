@@ -163,9 +163,27 @@ public class GitHubController {
         restoreSavedAccountUi();
         updateGitBinaryUi();
         updateGitStateVisibility();
+        String savedPat = tokenVault.getSecret(KEY_PAT);
+        if (savedPat != null && !savedPat.trim().isEmpty() && prefs.getString(KEY_LOGIN, "").isEmpty()) {
+            verifyToken(savedPat.trim(), false);
+        }
         if (isGitInstalled() && isActiveDirGitRepo()) {
             refreshStatus();
         }
+    }
+
+    public void connectWithToken(String token) {
+        if (token == null || token.trim().isEmpty()) return;
+        tokenVault.putSecret(KEY_PAT, token.trim());
+        updateGitStateVisibility();
+        verifyToken(token.trim(), false);
+    }
+
+    public void clearSavedAccount() {
+        tokenVault.putSecret(KEY_PAT, "");
+        prefs.edit().remove(KEY_LOGIN).remove(KEY_DISPLAY_NAME).remove(KEY_REPOS_COUNT).apply();
+        restoreSavedAccountUi();
+        updateGitStateVisibility();
     }
 
     private void updateGitStateVisibility() {
@@ -697,26 +715,36 @@ public class GitHubController {
 
     private void performPush() {
         String workDir = callbacks.getActiveWorkingDir();
-        if (workDir == null || !new File(workDir, ".git").exists()) {
-            promptGitInit(workDir);
+        if (workDir == null || !new File(workDir).exists()) {
+            Toast.makeText(activity, "No active project folder", Toast.LENGTH_SHORT).show();
             return;
         }
-        setBusyStatus("Pushing to origin...", "Running git push -u origin HEAD...");
-        runGitCommand("git push -u origin HEAD", workDir, true, (exitCode, output) -> {
-            binding.tvGitChangesHeader.setText(exitCode == 0 ? "Push Succeeded" : "Push Failed (" + exitCode + ")");
-            binding.tvGitChangesList.setText(output.isEmpty() ? "Pushed to remote." : output);
-        });
+        showPushRepoPickerDialog(workDir, false);
     }
 
     private void performCommitAndPush() {
         String workDir = callbacks.getActiveWorkingDir();
-        if (workDir == null || !new File(workDir).exists()) return;
-
-        if (!new File(workDir, ".git").exists()) {
-            promptGitInit(workDir);
+        if (workDir == null || !new File(workDir).exists()) {
+            Toast.makeText(activity, "No active project folder", Toast.LENGTH_SHORT).show();
             return;
         }
+        showPushRepoPickerDialog(workDir, true);
+    }
 
+    private void executePushOnlyToOrigin(String workDir) {
+        setBusyStatus("Pushing to origin...", "Running git push -u origin HEAD...");
+        String checkAndPush = "if git rev-parse --verify HEAD >/dev/null 2>&1; then git push -u origin HEAD; else echo 'NO_COMMITS'; fi";
+        runGitCommand(checkAndPush, workDir, true, (exitCode, output) -> {
+            if (output.contains("NO_COMMITS")) {
+                executeCommitAndPushToOrigin(workDir);
+            } else {
+                binding.tvGitChangesHeader.setText(exitCode == 0 ? "Push Succeeded" : "Push Failed (" + exitCode + ")");
+                binding.tvGitChangesList.setText(output.isEmpty() ? "Pushed to remote." : output);
+            }
+        });
+    }
+
+    private void executeCommitAndPushToOrigin(String workDir) {
         String msg = binding.etGitCommitMsg.getText().toString().trim();
         if (msg.isEmpty()) {
             msg = "Update from CodeEditor IDE";
@@ -727,12 +755,12 @@ public class GitHubController {
         String email = login + "@users.noreply.github.com";
 
         String cmd = "git add -A && "
-                + "git -c user.name=" + TermuxEnvironment.shellQuote(displayName)
+                + "(git diff --cached --quiet || git -c user.name=" + TermuxEnvironment.shellQuote(displayName)
                 + " -c user.email=" + TermuxEnvironment.shellQuote(email)
-                + " commit -m " + TermuxEnvironment.shellQuote(msg) + " && "
-                + "if git remote get-url origin >/dev/null 2>&1; then git push -u origin HEAD; else echo '[Committed locally — no origin remote configured]'; fi";
+                + " commit -m " + TermuxEnvironment.shellQuote(msg) + ") && "
+                + "git push -u origin HEAD";
 
-        setBusyStatus("Committing & Pushing...", "Staging files and committing changes...");
+        setBusyStatus("Committing & Pushing...", "Staging files and syncing with GitHub...");
         runGitCommand(cmd, workDir, true, (exitCode, output) -> {
             if (exitCode == 0) {
                 binding.etGitCommitMsg.setText("");
@@ -740,8 +768,225 @@ public class GitHubController {
             } else {
                 binding.tvGitChangesHeader.setText("Git Action Info (Exit " + exitCode + ")");
             }
-            binding.tvGitChangesList.setText(output);
+            binding.tvGitChangesList.setText(output.isEmpty() ? "Committed and pushed to origin." : output);
             callbacks.onProjectFilesChanged();
+        });
+    }
+
+    private String getOriginRemoteUrl(String workDir) {
+        File cfg = new File(workDir, ".git/config");
+        if (!cfg.exists()) return "";
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(new java.io.FileInputStream(cfg), StandardCharsets.UTF_8))) {
+            String line;
+            boolean inOrigin = false;
+            while ((line = br.readLine()) != null) {
+                String t = line.trim();
+                if (t.startsWith("[")) {
+                    inOrigin = t.equalsIgnoreCase("[remote \"origin\"]");
+                } else if (inOrigin && t.startsWith("url")) {
+                    int eq = t.indexOf('=');
+                    if (eq != -1) return t.substring(eq + 1).trim();
+                }
+            }
+        } catch (Exception ignored) {}
+        return "";
+    }
+
+    private void showPushRepoPickerDialog(String workDir, boolean commitFirst) {
+        String pat = getSavedPat();
+        if (pat.isEmpty()) {
+            Toast.makeText(activity, "Connect GitHub PAT first to push", Toast.LENGTH_SHORT).show();
+            showPatTokenDialog();
+            return;
+        }
+
+        String currentOrigin = getOriginRemoteUrl(workDir);
+
+        List<String> repoLabels = new ArrayList<>();
+        List<GitHubRepoItem> repoItems = new ArrayList<>();
+        if (!currentOrigin.isEmpty()) {
+            String shortOrigin = currentOrigin.replace("https://github.com/", "").replace(".git", "");
+            repoLabels.add("✓ Current: " + shortOrigin);
+            repoItems.add(new GitHubRepoItem(shortOrigin, currentOrigin, false));
+        }
+
+        synchronized (cachedRepos) {
+            for (GitHubRepoItem repo : cachedRepos) {
+                if (!repo.cloneUrl.equalsIgnoreCase(currentOrigin)) {
+                    repoLabels.add((repo.isPrivate ? "🔒 " : "🌐 ") + repo.fullName);
+                    repoItems.add(repo);
+                }
+            }
+        }
+
+        if (repoItems.isEmpty()) {
+            new Thread(() -> {
+                fetchUserRepositories(pat);
+                mainHandler.post(() -> {
+                    synchronized (cachedRepos) {
+                        if (!cachedRepos.isEmpty()) {
+                            showPushRepoPickerDialog(workDir, commitFirst);
+                        } else {
+                            showCreateRepoDialog(workDir, commitFirst);
+                        }
+                    }
+                });
+            }).start();
+            return;
+        }
+
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(44, 24, 44, 8);
+        box.setBackgroundColor(Color.parseColor("#1E1E22"));
+
+        TextView lbl = new TextView(activity);
+        lbl.setText(commitFirst ? "Select GitHub repository to Commit & Push:" : "Select GitHub repository to Push:");
+        lbl.setTextColor(Color.parseColor("#D4D4D8"));
+        lbl.setTextSize(12.5f);
+        lbl.setPadding(0, 0, 0, 12);
+        box.addView(lbl);
+
+        android.widget.Spinner spinner = new android.widget.Spinner(activity);
+        android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
+                activity, android.R.layout.simple_spinner_dropdown_item, repoLabels);
+        spinner.setAdapter(adapter);
+        box.addView(spinner);
+
+        new AlertDialog.Builder(activity)
+                .setTitle(commitFirst ? "Commit & Push to GitHub" : "Push to GitHub")
+                .setView(box)
+                .setPositiveButton("Push", (d, w) -> {
+                    int idx = spinner.getSelectedItemPosition();
+                    if (idx >= 0 && idx < repoItems.size()) {
+                        GitHubRepoItem chosen = repoItems.get(idx);
+                        if (chosen.cloneUrl.equalsIgnoreCase(currentOrigin) && new File(workDir, ".git").exists()) {
+                            if (commitFirst) {
+                                executeCommitAndPushToOrigin(workDir);
+                            } else {
+                                executePushOnlyToOrigin(workDir);
+                            }
+                        } else {
+                            linkOriginAndPush(workDir, chosen.cloneUrl, commitFirst);
+                        }
+                    }
+                })
+                .setNeutralButton("➕ Create Repo", (d, w) -> showCreateRepoDialog(workDir, commitFirst))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void showCreateRepoDialog(String workDir, boolean commitFirst) {
+        LinearLayout container = new LinearLayout(activity);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(44, 28, 44, 12);
+        container.setBackgroundColor(Color.parseColor("#1E1E22"));
+
+        TextView lbl = new TextView(activity);
+        lbl.setText("New GitHub Repository Name:");
+        lbl.setTextColor(Color.parseColor("#D4D4D8"));
+        lbl.setTextSize(12.5f);
+        container.addView(lbl);
+
+        EditText etName = new EditText(activity);
+        String defaultName = new File(workDir).getName().replaceAll("[^A-Za-z0-9._-]", "-");
+        etName.setText(defaultName);
+        etName.setHint("my-project");
+        etName.setTextColor(Color.WHITE);
+        etName.setHintTextColor(Color.parseColor("#71717A"));
+        container.addView(etName);
+
+        android.widget.CheckBox cbPrivate = new android.widget.CheckBox(activity);
+        cbPrivate.setText("Private repository");
+        cbPrivate.setTextColor(Color.parseColor("#E4E4E7"));
+        cbPrivate.setChecked(false);
+        container.addView(cbPrivate);
+
+        new AlertDialog.Builder(activity)
+                .setTitle("Create GitHub Repository")
+                .setView(container)
+                .setPositiveButton("Create & Push", (d, w) -> {
+                    String repoName = etName.getText().toString().trim();
+                    if (repoName.isEmpty()) {
+                        Toast.makeText(activity, "Enter repository name", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    createGitHubRepoAndPush(workDir, repoName, cbPrivate.isChecked(), commitFirst);
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void createGitHubRepoAndPush(String workDir, String repoName, boolean isPrivate, boolean commitFirst) {
+        String pat = getSavedPat();
+        if (pat.isEmpty()) {
+            Toast.makeText(activity, "Connect GitHub PAT first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        setBusyStatus("Creating GitHub Repo...", "Creating " + repoName + " on GitHub...");
+        new Thread(() -> {
+            try {
+                JSONObject payload = new JSONObject()
+                        .put("name", repoName)
+                        .put("private", isPrivate)
+                        .put("auto_init", false);
+                Request req = new Request.Builder()
+                        .url("https://api.github.com/user/repos")
+                        .header("Authorization", "Bearer " + pat)
+                        .header("Accept", "application/vnd.github+json")
+                        .header("User-Agent", "CodeEditor-IDE")
+                        .post(okhttp3.RequestBody.create(payload.toString(), okhttp3.MediaType.parse("application/json")))
+                        .build();
+                try (Response resp = httpClient.newCall(req).execute()) {
+                    String body = resp.body() != null ? resp.body().string() : "";
+                    if (!resp.isSuccessful()) {
+                        JSONObject errJson = new JSONObject(body.isEmpty() ? "{}" : body);
+                        String msg = errJson.optString("message", "HTTP " + resp.code());
+                        mainHandler.post(() -> {
+                            binding.tvGitChangesHeader.setText("Create Repo Failed");
+                            binding.tvGitChangesList.setText(msg);
+                            Toast.makeText(activity, "GitHub error: " + msg, Toast.LENGTH_LONG).show();
+                        });
+                        return;
+                    }
+                    JSONObject created = new JSONObject(body);
+                    String cloneUrl = created.optString("clone_url", "");
+                    fetchUserRepositories(pat);
+                    mainHandler.post(() -> linkOriginAndPush(workDir, cloneUrl, true));
+                }
+            } catch (Exception e) {
+                mainHandler.post(() -> {
+                    binding.tvGitChangesHeader.setText("Create Repo Error");
+                    binding.tvGitChangesList.setText(String.valueOf(e.getMessage()));
+                });
+            }
+        }).start();
+    }
+
+    private void linkOriginAndPush(String workDir, String cloneUrl, boolean commitFirst) {
+        String setupCmd = "(test -d .git || git init -b main 2>/dev/null || git init) && "
+                + "(git remote remove origin 2>/dev/null || true) && "
+                + "git remote add origin " + TermuxEnvironment.shellQuote(cloneUrl);
+        setBusyStatus("Linking Origin...", "Connecting project to " + cloneUrl);
+        runGitCommand(setupCmd, workDir, false, (exitCode, output) -> {
+            if (exitCode != 0) {
+                binding.tvGitChangesHeader.setText("Remote Setup Failed");
+                binding.tvGitChangesList.setText(output);
+                return;
+            }
+            if (commitFirst) {
+                executeCommitAndPushToOrigin(workDir);
+            } else {
+                String checkAndPush = "if git rev-parse --verify HEAD >/dev/null 2>&1; then git push -u origin HEAD; else echo 'NO_COMMITS'; fi";
+                runGitCommand(checkAndPush, workDir, true, (pCode, pOut) -> {
+                    if (pOut.contains("NO_COMMITS")) {
+                        executeCommitAndPushToOrigin(workDir);
+                    } else {
+                        binding.tvGitChangesHeader.setText(pCode == 0 ? "Push Succeeded" : "Push Failed (" + pCode + ")");
+                        binding.tvGitChangesList.setText(pOut.isEmpty() ? "Pushed to origin." : pOut);
+                    }
+                });
+            }
         });
     }
 

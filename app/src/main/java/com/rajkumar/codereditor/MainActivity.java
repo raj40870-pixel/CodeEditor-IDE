@@ -1995,6 +1995,7 @@ public class MainActivity extends AppCompatActivity {
             ghVault.putSecret("pat_token", "");
             etGhToken.setText("");
             refresh.run();
+            if (gitHubController != null) gitHubController.clearSavedAccount();
             Toast.makeText(this, "GitHub token cleared", Toast.LENGTH_SHORT).show();
         });
         btnGhSave.setOnClickListener(v -> {
@@ -2002,8 +2003,8 @@ public class MainActivity extends AppCompatActivity {
             if (pat.isEmpty()) { Toast.makeText(this, "Enter a GitHub PAT", Toast.LENGTH_SHORT).show(); return; }
             ghVault.putSecret("pat_token", pat);
             refresh.run();
-            if (gitHubController != null) gitHubController.onTabOpened();
-            Toast.makeText(this, "GitHub PAT encrypted & saved", Toast.LENGTH_SHORT).show();
+            if (gitHubController != null) gitHubController.connectWithToken(pat);
+            Toast.makeText(this, "GitHub PAT encrypted & connecting...", Toast.LENGTH_SHORT).show();
         });
         d.show();
     }
